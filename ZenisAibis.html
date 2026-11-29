@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- APP_VERSION = "v11.62" -->
+<!-- APP_VERSION = "v11.63" -->
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -3652,7 +3652,7 @@ function _restoreBaselineSnapshot(){
 
 
 // ===== バージョン =====
-var APP_VERSION = "v11.62";
+var APP_VERSION = "v11.63";
 // 第150弾：データ世代識別の最小導入（フルバックアップ／復元の本体は第151弾）。
 // 既存カード・既存エクスポート形式は一切変更しない。将来の移行・復元判定のための識別子のみ。
 var CURRENT_SCHEMA_VERSION = 1;        // 新規カード作成時にだけ付与（既存カードへの遡及付与はしない）
@@ -8928,7 +8928,7 @@ var AIBIS_FAQ=[
     +'連れ出しの例：ショールーム・バスツアー・物件見学会・各種セミナー・スポーツ観戦など<br><br>'
     +'上り込みでお茶・雑談・お菓子。この関係を大切にしてね！'},
   {q:'ソーシャル',a:'ソーシャルスタイルは4タイプだよ！<br><b>ドライバー</b>…決断が早く結果重視。手短に要点を。<br><b>エクスプレッシブ</b>…感情豊か。共感を示して。<br><b>アナリティカル</b>…データ・論理重視。根拠をしっかり。<br><b>エミアブル</b>…協調性が高い。急がせず丁寧に。'},
-  {q:'Judgmentって何？',a:'Judgmentはお客様の現状を課長と協議して判定するもの。<br><br>【再訪Judgment】追客開始 / 継続訪問 / 打ち切り の3択<br>【追撃Judgment】A見込み / 追撃継続 / 変化待ち（長期継続）/ 打ち切り の4択<br><br>🔒 再訪Judgmentは再訪3回目（日付・訪問内容・録音要約のいずれか）を記録すると押せるよ。追撃カードの発行には先に再訪Judgmentが必要。15回目以降の追撃追加には追撃Judgmentが必要。<br>ボタンはもう一度押すと選択解除（未選択ならAIの判定を優先）。A見込み=A・追撃継続=B・変化待ち=C・打ち切り=X。<br><br>必ず課長との協議のうえで選択してね！'},
+  {q:'Judgmentって何？',a:'Judgmentはお客様の現状を課長と協議して判定するもの。<br><br>【再訪Judgment】追客開始 / 継続訪問 / 打ち切り の3択<br>【追撃Judgment】A見込み / 追撃継続 / 変化待ち（長期継続）/ 打ち切り の4択<br><br>🔒 再訪Judgmentは再訪3回目（日付・訪問内容・録音要約のいずれか）を記録すると押せるよ。追撃カードの発行には先に再訪Judgmentが必要。15回目以降の追撃追加には追撃Judgmentが必要。<br>ボタンはもう一度押すと選択解除（どちらも未選択ならランクは未判定。AIの判定はランクにならないよ）。再訪Judgmentは 追客開始=B・継続訪問=C・打ち切り=X、追撃Judgmentは A見込み=A・追撃継続=B・変化待ち=C・打ち切り=X。新しく押した方の判定がランクになるよ。<br><br>必ず課長との協議のうえで選択してね！'},
   {q:'スコアってどう計算するの？',a:function(){return isMgrUnlocked()?'提案依頼15点＋ステージ13点＋会話状況12点＋資産背景10点＋追客ランク8点＋連続留守4点（留守ゼロで満点・減点式）＋土地面積×路線価 約7.5点＋KP面談6点＋最寄駅±2点の合計で約78点満点！提案依頼の取得・連想到達・上り込み・資産背景が大きいお客様ほど高得点になるよ。スコア順の並び替えで今週誰に行くべきかが一目でわかるよ📊':'スコアは「今週どのお客様を優先するか」を見やすくする並び替え用の目安だよ📊 細かい配点は内部設定なので、まずはスコア順の上位から動いてみてね！';}},
   {q:'提案依頼ボタンって何？',a:'再訪タブの「連続留守カウント」の右にあるボタン！タップで ❌提案依頼未取得 ⇔ ⭕提案依頼取得 を切替。提案依頼の取得はお客様の意思表示なのでスコアが大きく上がるよ(+15)😊 ベストは「3:連想」でテストクロージングし、動機を引き上げながら取得すること💡 取得すると10客・40客リストにも⭕提案依頼が出るよ。'},
   {q:'駅徒歩フラグって何？',a:'計画地の最寄り駅からの徒歩区分だよ🚉 計画地の「🚉最寄り駅 徒歩」ボタンをタップで 未確認→〜10分→〜20分→21分以上 と切り替わるよ（同行ボタンと同じ要領）。〜10分は加点(+2)、21分以上は減点(-2)＆赤フラグ（一覧・課分析にも表示）。分数は地図で一度確認して印を付けるだけでOK😊'},
@@ -9261,32 +9261,35 @@ function _multiMgrOk(sel, retryCb){
   aibisConfirm('⚠ 選択に<b>複数の担当</b>のカードが含まれています<br><br>'+ms.map(function(x){return '・<b>'+e(x)+'</b>';}).join('<br>')+'<br><br>このまま送信しますか？<br><span style="font-size:12px;color:#718096">個別に送るなら、担当フィルタで対象者に絞ってから全選択してね。</span>', retryCb, '送信する', 'やめる');
   return false;
 }
-function _sendSelectedToEmail(toEmail, label, skipWarn, diffIds){
-  var ids=Object.keys(selectedIds);
+// landShown・差分の確認から確定したときの扱いは mailSelectedToManager と同じ（list_select_send.js。11/28 指摘直し）
+function _sendSelectedToEmail(toEmail, label, skipWarn, diffIds, landShown){
+  var ids=_sendSelIds(); // 土地以外の並べ替えでは土地見込みを外す（list_select_send.js）
   var isDiff=false, selected;
-  if(ids.length>0){ selected=cards.filter(function(c){ return selectedIds[c.id]; }); }
-  else if(Array.isArray(diffIds)){ isDiff=true; selected=cards.filter(function(c){ return diffIds.indexOf(c.id)>=0; }); if(selected.length===0){ toast('対象カードがありません'); return; } }
-  else { aibisAlert('送りたいカードにチェックを入れてね。<br>一緒に頑張ろう！☑'); return; }
+  if(Array.isArray(diffIds)){ isDiff=true; selected=cards.filter(function(c){ return diffIds.indexOf(c.id)>=0 && !_isLandLead(c); }); if(selected.length===0){ toast('対象カードがありません'); return; } }
+  else if(ids.length>0){ selected=cards.filter(_sendSelOk); }
+  else { if(!landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ _sendSelectedToEmail(toEmail,label,skipWarn,diffIds,true); }); return; } aibisAlert('送りたいカードにチェックを入れてね。<br>一緒に頑張ろう！☑'); return; } // 外して0枚になったら一言を出し、閉じてから0件の案内へ
   if(!skipWarn && !_multiMgrOk(selected, function(){ _sendSelectedToEmail(toEmail,label,true,diffIds); })) return;
+  if(!isDiff && !landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ _sendSelectedToEmail(toEmail,label,true,diffIds,true); }); return; }
   var bd=_bd(label?('staff_'+label):'staff', selected);
   // [SUPERSEDED DAN263再是正] 旧: ここ（送る前）で_markSent('staff_'+label, true)を呼んでいた。
   // DAN263再是正（Q4）: 進めるかどうかは今決め、基準時刻を進めるのはファイルを実際に渡したとき（onHandedOff）だけ。
   var advance263=false;
   if(isDiff && label) advance263=true;
   else if(label){
-    var allOf=cards.filter(function(c){ return (c.manager||'')===label; });
+    var allOf=cards.filter(function(c){ return (c.manager||'')===label && !_isLandLead(c); });
     var covered=allOf.length>0 && allOf.every(function(c){ return selected.indexOf(c)>=0; });
     if(covered) advance263=true;
   }
   _sendCards(selected, toEmail, selfEmail, 'To-Member', function(){ selectNone(); }, undefined, bd, undefined, function(){ if(advance263) _markSent('staff_'+label, true); });
 }
-function mailSelectedToStaff(){
-  var ids=Object.keys(selectedIds);
+function mailSelectedToStaff(landShown){
+  var ids=_sendSelIds(); // 土地以外の並べ替えでは土地見込みを外す。外して0件ならチェックなしと同じ流れ（list_select_send.js）
   if(cards&&cards.length===0){ aibisAlert('まだカードがないね。<br>最初の一人に会いに行こう！🌱'); return; }
   var list=(staffMails||[]).filter(function(s){ return s && s.name && s.email; });
   if(list.length===0){ aibisAlert('まず初期設定で担当者を登録してね。<br><br>⚙ 初期設定 →「担当者リスト」に<br>名前とメールアドレスを入れてね。'); return; }
   var noSel=(ids.length===0);
-  var selected=noSel?[]:cards.filter(function(c){ return selectedIds[c.id]; });
+  if(noSel && !landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ mailSelectedToStaff(true); }); return; } // 一言の小窓を閉じてから担当選びへ（11/28 指摘直し）
+  var selected=noSel?[]:cards.filter(_sendSelOk);
   var ms=_selMgrs(selected);
   var rec=(ms.length===1)?ms[0]:null;
   var btns=list.map(function(s){
@@ -9302,7 +9305,7 @@ function mailSelectedToStaff(){
 function _staffChangedSince(name){
   var t0=_lastSentAt('staff_'+name);
   if(!t0) return [];  // 初回は基準なし＝差分なし扱い。全件は「全選択」で。
-  return cards.filter(function(c){ if((c.manager||'')!==name) return false; var u=new Date(c.updated_at||c.created_at||0).getTime(); return u>t0; });
+  return cards.filter(function(c){ if((c.manager||'')!==name || _isLandLead(c)) return false; var u=new Date(c.updated_at||c.created_at||0).getTime(); return u>t0; });
 }
 function _staffDiffSend(email,name){
   var first=_lastSentAt('staff_'+name)===0;
@@ -9371,7 +9374,11 @@ var RANK_DESC={S:'S：積極提案',A:'A：積極追客',B:'B：継続追客',C:
 function _zjRankMaps(){
   return {
     mp:{'A見込み':'A','追撃継続':'B','変化待ち':'C','打ち切り':'X','訪問継続':'B','C染み込み':'C','S積極提案':'A'},
-    mr:{'追客開始':'B','打ち切り':'X'}
+    // [SUPERSEDED 継続訪問=C（2026-11-28）] 旧: mr:{'追客開始':'B','打ち切り':'X'}（継続訪問は写像不能でスキップ）。
+    //   不具合15①：課長が「継続訪問」を押しても協議ランクが「未判定」のままだった。高田さん決定で継続訪問は C。
+    //   既存の保存値は一括で書き換えない（押し直しで更新。第210弾 項1）。打ち切りの記録の互換は mgr_termination.js の
+    //   _mgrTermLegacyResolve241／_mgrTermResolveMatches241。
+    mr:{'追客開始':'B','継続訪問':'C','打ち切り':'X'}
   };
 }
 // atが「非空string かつ Date.parseで解釈可能」の場合だけそのまま返す。それ以外（未設定・
@@ -9381,7 +9388,7 @@ function _zjValidAt(a){
   return isNaN(Date.parse(a))?'':a;
 }
 // 「最新の、rank写像可能な人間Judgment」を返す。atが新しい順に候補を評価し、最初に写像表へ
-// 乗る値を採用する（継続訪問等の写像不能値はスキップして次候補へ）。両at無し・tie（同一at）は
+// 乗る値を採用する（写像表に無い値はスキップして次候補へ。継続訪問は2026-11-28からCに写す）。両at無し・tie（同一at）は
 // 現行固定優先PJ→RJを完全維持する（旧カード互換）。戻り値はAI fallbackを含まない
 // （AI fallbackはrecomputeRank()側で本helperの結果が空の場合だけ適用する）。
 function zJudgeResolveHumanRank(card){
@@ -15880,7 +15887,7 @@ function _jwReady(c){ return !!(c && _revisitCount(c)>=REVISIT_PHASE.times && St
 // 再訪並び替え用：初訪内容の記入 または 再訪記録ありで表示。追客判定(ジャッジ)を押した後でも再訪記録があれば外さない。回数=_revisitCount で 3→2→1→0 順 v9.61
 function _rvEligible(c){ if(!c) return false; return String(c.initial_content||'').trim()!==''||_revisitCount(c)>0; }
 function getSorted() {
-  var arr = cards.slice();
+  var arr = (sortKey==='lm'||sortKey==='lv'||sortKey==='ad'||sortKey==='dt'||sortKey==='pace') ? cards.slice() : cards.filter(function(c){ return !_isLandLead(c); }); // 土地見込みは土地・最新・住所・初訪・遅れの並べ替えのときだけ出す
   var dir = sortDir[sortKey]==='desc' ? -1 : 1;
   if (sortKey==='lv') {
     arr.sort(function(a,b){ var d=dir * getLastVD(b).localeCompare(getLastVD(a)); return d!==0?d:(_cTs(b)-_cTs(a)); });
@@ -16175,7 +16182,7 @@ function _lastSentAt(kind){ var ts=null; try{ ts=localStorage.getItem(_sentKey(k
 function _changedSince(kind){
   var t0=_lastSentAt(kind);
   if(!t0) return [];  // 初回は基準なし＝差分なし扱い。全件は「全選択」で送る。
-  return cards.filter(function(c){ var u=new Date(c.updated_at||c.created_at||0).getTime(); return u>t0; });
+  return cards.filter(function(c){ if(_isLandLead(c)) return false; var u=new Date(c.updated_at||c.created_at||0).getTime(); return u>t0; });
 }
 function _bd(kind, sel){  // 送信内訳：New=前回送信以降に作成 / Updated=以降に更新 / Forwarded=変更なし再送
   var t0=_lastSentAt(kind), n=0,u=0,f=0;
@@ -16186,9 +16193,17 @@ function _bd(kind, sel){  // 送信内訳：New=前回送信以降に作成 / Up
   });
   return {n:n,u:u,f:f};
 }
+// 全件の判定：今の cards のうち土地見込みでないカードの id が全部 list に入っている、かつそれが1枚以上（枚数で比べると、選んだカードが送り終わるまでに消されたとき全件扱いになるため id で比べる）
+function _coversAllNonLand(list){
+  if(!Array.isArray(cards) || !Array.isArray(list)) return false;
+  var have=Object.create(null); list.forEach(function(c){ if(c) have[c.id]=1; });
+  var n=0;
+  for(var i=0;i<cards.length;i++){ var c=cards[i]; if(!c || _isLandLead(c)) continue; n++; if(!have[c.id]) return false; }
+  return n>0;
+}
 function _markSent(kind,selected){
-  // 差分送信時、または全カード送信時のみ基準を更新（部分チェック送信では動かさない＝取りこぼし防止）
-  if(selected===true || (Array.isArray(selected)&&selected.length===cards.length)){
+  // 差分送信時、または土地見込みを除いた全件の送信時のみ基準を更新（部分チェック送信では動かさない＝取りこぼし防止）。土地見込みでないカードが0枚なら全件と見なさない
+  if(selected===true || (Array.isArray(selected)&&_coversAllNonLand(selected))){
     try{ localStorage.setItem(_sentKey(kind), new Date().toISOString()); }catch(_e){}
   }
 }
@@ -16241,7 +16256,7 @@ function _diffConfirm(kind,label,onGo){
   // 初回（基準なし）の案内は従来どおり（全選択で送る）。
   if(kind==='self' && !first){
     var have=Object.create(null); chg.forEach(function(c){ have[c.id]=1; });
-    _klogChangedCardIds259(kind).forEach(function(id){ if(!have[id]){ var c=cards.filter(function(x){ return x && x.id===id; })[0]; if(c){ chg.push(c); have[id]=1; } } });
+    _klogChangedCardIds259(kind).forEach(function(id){ if(!have[id]){ var c=cards.filter(function(x){ return x && x.id===id; })[0]; if(c && !_isLandLead(c)){ chg.push(c); have[id]=1; } } });
   }
   if(chg.length===0){
     var m=first
@@ -16264,11 +16279,33 @@ function toggleSelect(id){
 }
 // DAN244 INV-3: 全選択は「現在母集団で置換」（加算ではない）。INV-1（selectedIds⊆母集団）の
 // 下では加算と置換は同値だが、防御的に置換を採用する。
+// 土地以外の並べ替えでは母集団から土地見込み（_isLandLead）を除いた集合で置換する（11/26 高田さん承認・fix/land-lead-hide）。
 function selectAll(){
   var next={};
-  (lastVisible||[]).forEach(function(c){ next[c.id]=true; });
+  (lastVisible||[]).forEach(function(c){ if(sortKey!=='lm' && _isLandLead(c)) return; next[c.id]=true; });
   selectedIds=next;
   updateSelectCount(); renderCards();
+}
+// 送るときの選択：土地以外の並べ替えでは、手でチェックした物も含め土地見込み（_isLandLead）を外す（11/26 高田さん承認・fix/land-lead-hide）。
+// 外して0件になれば、呼び出し元（課長宛・自分宛・部下宛の入口 mailSelectedToStaff・_sendSelectedToEmail）で「0件選択」と同じ流れになる。
+// 送る中身は _sendSelOk で selectedIds を引き当てて選ぶ（数値 id の古いカードも選んだとおりに入る）。
+function _sendSelIds(){
+  var land=Object.create(null);
+  if(sortKey!=='lm') cards.forEach(function(c){ if(c && _isLandLead(c)) land[c.id]=1; });
+  return Object.keys(selectedIds).filter(function(id){ return !land[id]; });
+}
+function _sendSelOk(c){ return Object.prototype.hasOwnProperty.call(selectedIds, c.id) && !!selectedIds[c.id] && (sortKey==='lm' || !_isLandLead(c)); }
+// 送るときに外れる、手でチェックした土地見込みの枚数（土地〔lm〕では外さないので0）
+function _sendSelLandDropped(){
+  if(sortKey==='lm') return 0;
+  return cards.filter(function(c){ return c && _isLandLead(c) && Object.prototype.hasOwnProperty.call(selectedIds, c.id) && !!selectedIds[c.id]; }).length;
+}
+// 手で選んだ土地見込みが送るときに外れたら一言出す。外れた物が無ければ出さない（11/27 高田さん承認・fix/land-lead-hide）
+function _landDroppedToast(n){ if(n>0) toast('土地見込みは送りません'); }
+// あとに小窓が続く道の一言：toast は小窓の下に隠れるため小窓で出し、OK で閉じてから next へ進む（1回の送る操作で1回だけ。11/28 指摘直し）
+function _landDroppedAlert(next){
+  window._landDroppedNext=function(){ if(typeof closeAibisAlert==='function') closeAibisAlert(); if(next) next(); };
+  aibisAlert('土地見込みは送りません<br><br><button class="zfa-ok" onclick="_landDroppedNext()">OK</button>');
 }
 function selectNone(){
   selectedIds={}; updateSelectCount(); renderCards();
@@ -16379,10 +16416,10 @@ function _sendCards(selected, toEmail, ccEmail, subjPrefix, onDone, copyAddr, bd
    * DAN263再々是正（ChatGPT再々監査Q4）: aibis_last_backupは控えの催促（save_actions.jsの_lastBackupTs・backup_baseline.js）に
    * 使われるため、「やめる」・共有の取り消しでも進んでしまうと催促が消える。ファイルを実際に渡したとき
    * （_cardsHandedOff263：カードのDLを実行した・共有が完了した・カードだけの旧経路のDL）にだけ書く（_markLastExport263）。 */
-  var _allSelAtStart263=(Array.isArray(cards)&&cards.length>0&&Array.isArray(selected)&&selected.length===cards.length);
+  var _allSelAtStart263=_coversAllNonLand(selected);
   var tag=(subjPrefix||'AIBIS').replace(/\s+/g,'-');  // 種別タグ（英数字・ファイル名/件名で文字化けしない）
   var fn='AIBIS_'+tag+'_'+(uName||'staff')+'_'+APP_VERSION+'_'+selected.length+'cards_'+ts+'.json';
-  var _isAllSel=(Array.isArray(cards)&&cards.length>0&&Array.isArray(selected)&&selected.length===cards.length);
+  var _isAllSel=_coversAllNonLand(selected);
   var subj='AIBIS '+(subjPrefix||'')+' '+ts+' ('+selected.length+' cards'+(_isAllSel?' ALL':'')+')';
   var brk=bd?('\nNew:'+bd.n+'  Updated:'+bd.u+'  Forwarded:'+bd.f):'';
   var body='AIBIS '+(subjPrefix||'')+(_isAllSel?' [ALL選択]':'')+brk+'\n'+ts+(extraBody?('\n\n'+extraBody):'');
@@ -16463,7 +16500,7 @@ function _sendCards(selected, toEmail, ccEmail, subjPrefix, onDone, copyAddr, bd
    * スマホの共有が完了した）だけ。スマホの確認で「やめる」・共有の取り消しでは覚えない（次の送信でもう一度送る）。
    * [SUPERSEDED DAN263追加] 旧: proceedWithFiles内で共有／DLの前に_klogRememberSent259・repLogRememberSentを呼んでいた。 */
   var _cardHanded263=false;
-  // 全件カバーの書き出し＝完全な控え（部分送信では aibis_last_backup を更新しない＝取りこぼし防止）。渡したときだけ書く。
+  // 土地見込みを除いた全件カバーの書き出し＝完全な控え（部分送信では aibis_last_backup を更新しない＝取りこぼし防止）。渡したときだけ書く。
   function _markLastExport263(){
     try{var _nowISO=new Date().toISOString();localStorage.setItem('aibis_last_export',_nowISO);
       if(_allSelAtStart263){localStorage.setItem('aibis_last_backup',_nowISO);}
@@ -16693,26 +16730,29 @@ function _sendCards(selected, toEmail, ccEmail, subjPrefix, onDone, copyAddr, bd
     proceedWithFiles(photoResult.status==='ok');
   });
 }
-function mailSelectedToManager(skipWarn, diffIds){
+// landShown：この送る操作で土地見込みの一言をもう出した（1回だけにする）。差分の確認から確定したとき（diffIds）は確認した差分の id だけを送り、今のチェックを読み直さない（11/28 指摘直し）
+function mailSelectedToManager(skipWarn, diffIds, landShown){
   if(!mgrEmail){ aibisConfirm('課長（上司）のメールアドレスが未登録です。<br><br>⚙初期設定 →「上司のメールアドレス」に登録してね。', function(){ showSetup(); }, '設定を開く', '閉じる'); return; }
-  var ids=Object.keys(selectedIds);
+  var ids=_sendSelIds();
   var isDiff=false, selected;
-  if(ids.length>0){ selected=cards.filter(function(c){ return selectedIds[c.id]; }); }
-  else if(Array.isArray(diffIds)){ isDiff=true; selected=cards.filter(function(c){ return diffIds.indexOf(c.id)>=0; }); if(selected.length===0){ toast('対象カードがありません'); return; } }
-  else { _diffConfirm('mgr','課長',function(idsToSend){ mailSelectedToManager(skipWarn, idsToSend); }); return; }
+  if(Array.isArray(diffIds)){ isDiff=true; selected=cards.filter(function(c){ return diffIds.indexOf(c.id)>=0 && !_isLandLead(c); }); if(selected.length===0){ toast('対象カードがありません'); return; } }
+  else if(ids.length>0){ selected=cards.filter(_sendSelOk); }
+  else { if(!landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ mailSelectedToManager(skipWarn, diffIds, true); }); return; } _diffConfirm('mgr','課長',function(idsToSend){ mailSelectedToManager(skipWarn, idsToSend); }); return; }
   if(!skipWarn && !_multiMgrOk(selected, function(){ mailSelectedToManager(true, diffIds); })) return;
+  if(!isDiff && !landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ mailSelectedToManager(true, diffIds, true); }); return; }
   var bd=_bd('mgr', selected);
   // [SUPERSEDED DAN263再是正] 旧: _markSent('mgr', isDiff?true:selected);（送る前に基準時刻を進めていた）
   // DAN263再是正（Q4）: 基準時刻はファイルを実際に渡したとき（_sendCardsのonHandedOff）だけ進める。
   _sendCards(selected, mgrEmail, selfEmail, 'To-Boss', function(){ selectNone(); }, mgrEmail+(selfEmail?'; '+selfEmail:''), bd, undefined, function(){ _markSent('mgr', isDiff?true:selected); });
 }
-function mailSelectedToSelf(skipWarn, diffIds){
-  var ids=Object.keys(selectedIds);
+function mailSelectedToSelf(skipWarn, diffIds, landShown){
+  var ids=_sendSelIds();
   var isDiff=false, selected;
-  if(ids.length>0){ selected=cards.filter(function(c){ return selectedIds[c.id]; }); }
-  else if(Array.isArray(diffIds)){ isDiff=true; selected=cards.filter(function(c){ return diffIds.indexOf(c.id)>=0; }); if(selected.length===0){ toast('対象カードがありません'); return; } }
-  else { _diffConfirm('self', isMob?'PC':'スマホ', function(idsToSend){ mailSelectedToSelf(skipWarn, idsToSend); }); return; }
+  if(Array.isArray(diffIds)){ isDiff=true; selected=cards.filter(function(c){ return diffIds.indexOf(c.id)>=0 && !_isLandLead(c); }); if(selected.length===0){ toast('対象カードがありません'); return; } }
+  else if(ids.length>0){ selected=cards.filter(_sendSelOk); }
+  else { if(!landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ mailSelectedToSelf(skipWarn, diffIds, true); }); return; } _diffConfirm('self', isMob?'PC':'スマホ', function(idsToSend){ mailSelectedToSelf(skipWarn, idsToSend); }); return; }
   if(!skipWarn && !_multiMgrOk(selected, function(){ mailSelectedToSelf(true, diffIds); })) return;
+  if(!isDiff && !landShown && _sendSelLandDropped()>0){ _landDroppedAlert(function(){ mailSelectedToSelf(true, diffIds, true); }); return; }
   var bd=_bd('self', selected);
   // [SUPERSEDED DAN263再是正] 旧: _markSent('self', isDiff?true:selected);（送る前に基準時刻を進めていた）
   _sendCards(selected, selfEmail||'', '', (isMob?'Phone-to-PC':'PC-to-Phone'), function(){
@@ -20340,6 +20380,30 @@ function _mgrTermValidDateOnly241(s){
 var _MGR_TERM_PJS_ALLOWED241 = ['', 'A見込み', '追撃継続', '変化待ち', '訪問継続', 'C染み込み', 'S積極提案'];
 var _MGR_TERM_RJ_ALLOWED241 = ['', '追客開始', '継続訪問'];
 
+// ---- 継続訪問=C の前の記録との互換（2026-11-28 不具合15①・家法 第204弾 項3 の注記） ----
+// 写像表（_zjRankMaps）に「継続訪問:C」を足す前は、継続訪問は写像不能でスキップされていた。その頃に作られた
+// mgr_term.prev・保存済みの公式ランクは「継続訪問を飛ばした結果」を持つ。写像を変えたあとも、その記録を
+// 不整合にせず解除・復元・打ち切りできるよう、今の結果に加えて旧来の結果とも照合する。保存データは書き換えない。
+// card.revisit_judge が「継続訪問」のときだけ、それを空にして resolver を解いた結果（＝継続訪問を写像しなかった
+// 頃の結果）を返す。それ以外は null。写像表の写しは持たない（第204弾 項1：写像の正本は1つ）。
+function _mgrTermLegacyResolve241(card){
+  if(!card || card.revisit_judge!=='継続訪問') return null;
+  try{ return zJudgeResolveHumanRank({ pursuit_judge_sel: card.pursuit_judge_sel, pursuit_judge_sel_at: card.pursuit_judge_sel_at, revisit_judge: '', revisit_judge_at: '' }); }catch(_eLegacy241){ return null; }
+}
+// 今の resolver の結果か、上の旧来の結果のどちらかが rank・source とも一致すれば true。
+// 今の resolver が例外・空を返したときは、旧来の照合へ進まずに false（変更前と同じく fail-closed で中止）。
+// 限界（2026-11-28 Codex 指摘・了承済みの残り）：写像変更後に作った記録（prev.rj=継続訪問・pj=C）を、旧来の結果の
+// 組み合わせ（pj・src）へ手で書き換えた物は通る。書き換え後の値も写像変更前なら正当な状態で、保存データの形を
+// 変えずに見分ける手段が無いため（印を足すと保存データの形を変える直しになる）。
+function _mgrTermResolveMatches241(card, pj, src){
+  var r;
+  try{ r=zJudgeResolveHumanRank(card); }catch(_eMatch241){ return false; }
+  if(!r) return false;
+  if(r.rank===pj && r.source===src) return true;
+  var lg=_mgrTermLegacyResolve241(card);
+  return !!(lg && lg.rank===pj && lg.source===src);
+}
+
 // ---- mgr_term CORE metadata validator（是正第8回で新設・再利用可能な単一実装） ----
 // 責務：mgr_term自体のcore metadata（存在・型・v・at・by・prevの各フィールド・prevからの
 // resolver再計算一致）のみを検証する。current active（card側の現在値）は一切検証しない
@@ -20376,9 +20440,11 @@ function _mgrTermMetaCore241(c){
   // prev4値（pjs/pjs_at/rj/rj_at）から一時cardを構成し、resolverを再計算する。rank・source
   // ともにprev.pj／prev.srcと一致しない限りinconsistent（改ざん・手動編集の検知）。
   var tempCard241={ pursuit_judge_sel: prev.pjs, pursuit_judge_sel_at: prev.pjs_at, revisit_judge: prev.rj, revisit_judge_at: prev.rj_at };
-  var resolvedPrev241;
-  try{ resolvedPrev241=zJudgeResolveHumanRank(tempCard241); }catch(_eResolve241){ return {ok:false}; }
-  if(!resolvedPrev241 || resolvedPrev241.rank!==prev.pj || resolvedPrev241.source!==prev.src) return {ok:false};
+  // [SUPERSEDED 継続訪問=C（2026-11-28）] 旧: resolverの結果1つだけと照合していた
+  //   （var resolvedPrev241; try{ resolvedPrev241=zJudgeResolveHumanRank(tempCard241); }catch(_eResolve241){ return {ok:false}; }
+  //    if(!resolvedPrev241 || resolvedPrev241.rank!==prev.pj || resolvedPrev241.source!==prev.src) return {ok:false};）。
+  //   継続訪問を写像する前の prev も通すため、旧来の結果とも照合する（_mgrTermResolveMatches241）。
+  if(!_mgrTermResolveMatches241(tempCard241, prev.pj, prev.src)) return {ok:false};
   return {ok:true, mt:mt, prev:prev};
 }
 
@@ -20514,6 +20580,12 @@ function _mgrTermOnGate241(id){
   var curOfficial=(c.pursuit_judge===undefined)?'':c.pursuit_judge;
   var preRank=(preHuman&&preHuman.rank)||'';
   var preSource=(preHuman&&preHuman.source)||'';
+  // 継続訪問=C（2026-11-28）：写像を変える前に保存された公式ランク（継続訪問を飛ばした結果）なら、その結果を
+  // prev に入れて打ち切る（押し直しなしで打ち切れる。prev.pj は保存値と同じ＝解除で打ち切り前の値に戻る）。
+  if(curOfficial!==preRank){
+    var legacyHuman241=_mgrTermLegacyResolve241(candidate);
+    if(legacyHuman241 && curOfficial===(legacyHuman241.rank||'')){ preHuman=legacyHuman241; preRank=legacyHuman241.rank||''; preSource=legacyHuman241.source||''; }
+  }
   if(curOfficial!==preRank) return {ok:false, msg:_MGR_TERM_UNRESOLVED_MSG241};
   // 是正第1回：ON後にmgr_term.prevへ安全に格納できることを事前検証する。既存card値が
   // prev契約の許可値域・strict ISO UTC・実在日付のいずれかを満たさない場合は、推測補正
@@ -20662,11 +20734,12 @@ function _mgrTermConfirmedOff241(id){
   candidate.revisit_judge=prev.rj;
   candidate.revisit_judge_at=prev.rj_at;
   candidate.pursuit_judge_date=prev.pj_date;
-  var restored;
-  try{ restored=zJudgeResolveHumanRank(candidate); }catch(_eRestore241){ restored=null; }
   // 是正第1回（BLOCKER-1）：rankだけでなくsourceもprevと一致することを必須assertする。
-  if(!restored || restored.rank!==prev.pj || restored.source!==prev.src){ aibisAlert(e('復元後の判定確認に失敗したため中止しました。')); return; }
-  candidate.pursuit_judge=restored.rank;
+  // [SUPERSEDED 継続訪問=C（2026-11-28）] 旧: restored=zJudgeResolveHumanRank(candidate) の1つと照合し、
+  //   candidate.pursuit_judge=restored.rank としていた。継続訪問を写像する前の prev は旧来の結果とも照合し、
+  //   公式ランクは打ち切り前の値（prev.pj）へ戻す（旧来の記録でも確認文「ランク「prev.pj」へ戻します」と合う）。
+  if(!_mgrTermResolveMatches241(candidate, prev.pj, prev.src)){ aibisAlert(e('復元後の判定確認に失敗したため中止しました。')); return; }
+  candidate.pursuit_judge=prev.pj;
   delete candidate.mgr_term;
   _mgrTermSaveTransaction241(id, candidate, 'off');
 }
@@ -20704,11 +20777,11 @@ function _mgrTermConfirmedRecover241(id){
   candidate.revisit_judge=prev.rj;
   candidate.revisit_judge_at=prev.rj_at;
   candidate.pursuit_judge_date=prev.pj_date;
-  var restored;
-  try{ restored=zJudgeResolveHumanRank(candidate); }catch(_eRestoreRec241){ restored=null; }
   // rank・sourceともにprevと再一致することを必須assertする（既存OFF実装と同一方針）。
-  if(!restored || restored.rank!==prev.pj || restored.source!==prev.src){ aibisAlert(e('復元後の判定確認に失敗したため中止しました。')); return; }
-  candidate.pursuit_judge=restored.rank;
+  // [SUPERSEDED 継続訪問=C（2026-11-28）] 旧: restored=zJudgeResolveHumanRank(candidate) の1つと照合し、
+  //   candidate.pursuit_judge=restored.rank としていた。OFFと同じく旧来の結果とも照合し、prev.pj へ戻す。
+  if(!_mgrTermResolveMatches241(candidate, prev.pj, prev.src)){ aibisAlert(e('復元後の判定確認に失敗したため中止しました。')); return; }
+  candidate.pursuit_judge=prev.pj;
   delete candidate.mgr_term;
   // §3-C：復元後candidateがclassify()で'none'に確定することを実mutation前にassertする
   // （prevのterminal値（'打ち切り'）は_mgrTermMetaCore241の許可値域に含まれないため、
@@ -22492,13 +22565,16 @@ function renderBackupNudge(){
   if(!Array.isArray(cards)||cards.length===0){ hide(); return; }
   var now=Date.now(), DAY=86400000;
   var eff=_effectiveBackupBase(), t0=eff.t, never=(eff.source==='never'), atRisk, days;
+  // 土地見込みは「PCへ控える」（syncMailToSelf）で送らないので、未控えの枚数にも数えない
+  var cs=(typeof _isLandLead==='function')?cards.filter(function(c){ return !_isLandLead(c); }):cards;
+  if(cs.length===0){ hide(); return; }
   if(never){
-    atRisk=cards.length;
+    atRisk=cs.length;
     var earliest=now;
-    cards.forEach(function(c){ var cr=new Date(c.created_at||c.updated_at||now).getTime(); if(cr&&cr<earliest) earliest=cr; });
+    cs.forEach(function(c){ var cr=new Date(c.created_at||c.updated_at||now).getTime(); if(cr&&cr<earliest) earliest=cr; });
     days=Math.floor((now-earliest)/DAY);
   } else {
-    atRisk=cards.filter(function(c){ var u=new Date(c.updated_at||c.created_at||0).getTime(); return u>t0; }).length;
+    atRisk=cs.filter(function(c){ var u=new Date(c.updated_at||c.created_at||0).getTime(); return u>t0; }).length;
     days=Math.floor((now-t0)/DAY);
   }
   if(atRisk===0){ hide(); return; }                    // 未控えの変更がなければ出さない
@@ -23056,7 +23132,11 @@ function mkJson(){
 }
 function syncMailToSelf(){
   if(cards.length===0){toast('送信するカードがありません');return;}
+  // 土地見込みは並べ替えに関係なく外す（手で選んだ物ではないので一言は出さない。全部が土地見込みなら送らず一言だけ）（11/27 高田さん承認・fix/land-lead-hide）
+  (function(cards){ // 引数 cards は外の全カードを隠す：全カードを PC へは土地見込みを除いた全カード。check 第51弾16・19 の cards はこの並び
+  if(cards.length===0){_landDroppedToast(1);return;}
   _sendCards(cards, selfEmail||'', '', (isMob?'Phone-to-PC':'PC-to-Phone'), null, undefined, _bd('self',cards));  // 全カードを自分宛・他の送信ボタンと同一挙動
+  })(cards.filter(function(c){ return !_isLandLead(c); }));
 }
 
 // ===== 地図 =====
@@ -23465,15 +23545,12 @@ function planStreetView(fieldId){
   var home=(fid==='f_plan')?(document.getElementById('f_addr')?.value||'').trim():'';
   var q=(fid==='f_plan')?(_mapsCompletePlan(p, home)||p):(_mapsAddrNorm(p)||p);
   if(fid==='f_plan' && !_mapsPlanSyncOk(p, home)){
-    // [地図の区（町名から）] 計画地が町名だけ：空のタブを先に開き、町名から区を決めてから開く。決められなければ計画地の文字で検索。
-    var w0=null; try{ w0=window.open('about:blank','_blank'); }catch(e){ w0=null; }
-    toast('🌐 ストリートビューを準備中...');
-    var unk=function(qq){ toast(MAPS_WARD_UNKNOWN_SV_MSG); _mapsGoTab(w0, 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qq)); };
-    _mapsResolvePlan(p, home).then(function(r){
-      if(!r||!r.ok){ unk((r&&r.q)||q); return; }
-      if(isMob || r.lat==null){ _mapsGoTab(w0, 'https://www.google.com/maps?q='+encodeURIComponent(r.q)+'&layer=c'); return; }
-      _mapsGoTab(w0, 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+r.lat+','+r.lng+'&heading=0&pitch=0&fov=90');
-    }).catch(function(){ unk(q); });
+    // [SUPERSEDED 🌐 町名だけ（2026-11-28）] 旧: 空のタブ（about:blank）を先に開き、_mapsResolvePlan（地理院の住所検索）で
+    //   区を決めてから、そのタブをストリートビューへ移していた。Android の Chrome では空のタブが地図に変わらずに残ることがあり、
+    //   待ち時間もあって「押しても地図が出ない」報告になった（不具合15②）。
+    // 2026-11-28 高田さん決定：計画地が町名だけのときはストリートビューにせず、押した瞬間にそのエリアの地図（検索）を新しいタブで開く。
+    //   住所がそろっているとき（下の道）は今までどおりストリートビュー。
+    _mapsOpenNewTab('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q));
     return;
   }
   // スマホ: Mapsアプリが layer=c でSVに入る（実績あり）→従来どおり新しいタブ
@@ -31939,10 +32016,14 @@ function printPlanner(){
     +'<div style="page-break-before:always"><h2>エリア順 見込み一覧</h2><table><thead><tr><th>対象</th><th>住所（市区町・番地）</th><th>目的</th></tr></thead><tbody>'+planAreaRows()+'</tbody></table></div></body></html>';
   _planPrintFit(printHTMLDocument(html),mg);
 }
-function plannerToPhone(){
+function plannerToPhone(landShown){
   var ids=_plan.entries.filter(function(en){return en.cardId;}).map(function(en){return en.cardId;});
   if(!ids.length){ aibisAlert('予定表にお客様カードがありません（イベント・自由入力はカードがないため送れません）。'); return; }
   var sel=cards.filter(function(c){ return ids.indexOf(c.id)>=0; });
+  // 土地以外の並べ替えでは予定に入れた土地見込みを外す。外して0枚なら送らず toast の一言だけ（選んで送る入口と同じ。list_select_send.js）
+  // 一部だけ外れて送るときは、あとに送る小窓が続くため一言を小窓で出し、OK で閉じてから送る（landShown：一言を出した後の呼び直し。11/28 指摘直し）
+  var landN=(sortKey==='lm')?0:sel.filter(_isLandLead).length;
+  if(landN>0){ sel=sel.filter(function(c){ return !_isLandLead(c); }); if(!sel.length){ _landDroppedToast(landN); return; } if(!landShown){ _landDroppedAlert(function(){ plannerToPhone(true); }); return; } }
   /* 第166弾: 予定表はPC専用だが、Googleマップ順路を実際に使うのは現場スマホのため、
    * 送信内容（メール本文/共有テキスト）に当日のショットガン順路URLを含める。
    * スマホ側に新しい編集UIは作らない（本文中のURLをタップして開けるだけ）。 */
@@ -31988,6 +32069,7 @@ function mailCardToSelf(){
   if(!selfEmail){toast('設定で自分のメールアドレスを登録してください');showSetup();return;}
   collectForm();
   var c=cur; if(!c){toast('カードを開いてから送信してください');return;}
+  if(sortKey!=='lm' && _isLandLead(c)){ _landDroppedToast(1); return; }  // 土地以外の並べ替えでは土地見込みは送らない（選んで送る入口と同じ。list_select_send.js）
   _sendCards([c], selfEmail||'', '', (isMob?'Phone-to-PC':'PC-to-Phone'), null, undefined, _bd('self',[c]));  // 他の送信ボタンと同一挙動
 }
 window.mailCardToSelf=mailCardToSelf;
