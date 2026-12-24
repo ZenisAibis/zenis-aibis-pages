@@ -1,10 +1,10 @@
 {
   "main": {
-    "appVersion": "v11.63"
+    "appVersion": "v11.64"
   },
   "camera": {
-    "appVersion": "cam-v1.86"
+    "appVersion": "cam-v1.87"
   },
-  "dan": 284,
-  "generatedAt": "2026-11-29T13:03:08.425Z"
+  "dan": 285,
+  "generatedAt": "2026-12-23T16:06:03.095Z"
 }

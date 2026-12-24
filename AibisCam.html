@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- APP_VERSION = "cam-v1.86" -->
+<!-- APP_VERSION = "cam-v1.87" -->
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -227,6 +227,12 @@
   #mapEdit .vtop > .hb-counter{grid-column:3;justify-self:end}
   body.hand-right #mapEdit .vtop > .hb{grid-column:3;justify-self:end}
   body.hand-right #mapEdit .vtop > .hb-counter{grid-column:1;justify-self:start}
+  /* [dan285 T2-9是正] 題の箱（.cardchip）の幅が字の幅のまま（例: 222.078125px＝1/64pxの奇数倍）だと、
+     残りを分ける外側2列が1/64pxずれ、箱の中心が1/128px寄る（字体しだいで起きる）。
+     箱の幅を偶数の整数pxに固定して字の幅から切り離す（中央のauto列＝224px、外側2列は同じ幅）。
+     224＝16px×14字。奇数・小数にしない。副題は1行のまま（箱より広い字体では左右に同じだけはみ出す）。 */
+  #mapEdit .vtop > .cardchip{width:224px}
+  #mapEdit .vtop > .cardchip .sub{white-space:nowrap}
   .vacts{display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 16px)}
   .vbtn{flex:1;padding:13px;border-radius:12px;background:var(--panel2);font-size:14px;font-weight:800;text-align:center}
   .vbtn.danger{background:rgba(255,93,125,.16);color:var(--danger)}
@@ -489,7 +495,7 @@ if(Z_ALLOW.indexOf(location.hostname)<0){
    ※ prospect_cards_v1 には書き込まない（新規カード作成・PC連携は本体側）
    データ(set): {id,cardId,ts,addrType:'plan',lat,lng,acc,addr,addrPending,banchi,note,sent,photos:[{pid,full(Blob),thumb,w,h,size}]}
    ========================================================= */
-const APP_VERSION = "cam-v1.86";
+const APP_VERSION = "cam-v1.87";
 
 /* 第237弾 CP2: 利き手（prospect_hand_v1）read-only consumer。唯一の状態源は本体と共有する
    localStorageのprospect_hand_v1のみ。cameraはこのkeyへ一切書き込まない（新規key 0）。
@@ -1720,6 +1726,8 @@ function calcScoreParts(c){
   var assetScore=invScore+(laMap[c.land_asset]||0);
   // ⑧ 最寄り駅 徒歩区分（〜10分+2 / 21分以上-2）
   var ekiScore=(c.ekitoho==='〜10分')?2:(c.ekitoho==='21分以上')?-2:0;
+  // ⑧ 立地（賃料単価の欄 第4版 段4）：新しい欄が全部空か無効なら今の駅徒歩の点（ekiScore）をそのまま使う
+  var loc=rbLocPart(c), locScore=loc?loc.pt:ekiScore;
   // ⑨ 提案依頼取得（最重要15点）
   var proposalScore=c.proposal_req?15:0;
   // ⑩ 連続留守（4点スタートで減算）
@@ -1743,12 +1751,106 @@ function calcScoreParts(c){
    {lb:'👪 KP/所有者面談',pt:famScore,mx:6,why:'所有者'+(hasOwnerMet?'✓':'未')+'・KP'+(hasKpMet?'✓':'未')},
    {lb:'✅ 案件化充足',pt:amCardPt,mx:6,why:_isA?(_amSc>=3?'必須項目を取得（家族合意ほか）':(_amSc>0?'A見込みだが取得不足':'A見込みだが未取得＝見かけA')):'A見込み確定で対象'},
    {lb:'🚪 連続留守',pt:rusuScore,mx:4,why:(rusuN===0&&!_hasContact)?'未着手（訪問後に加点）':'留守'+rusuN+'回（減点式・留守ゼロで満点）'},
-   {lb:'🚉 駅徒歩',pt:ekiScore,mx:2,why:c.ekitoho||'未確認（±2点）'}
+   {lb:'🚉 立地',pt:locScore,mx:2,why:loc?loc.why:(c.ekitoho||'未確認（±2点）')}
   ];
-  var total=Math.max(0, Math.round(s+r+k+landFinal+famScore+assetScore+ekiScore+proposalScore+rusuScore+amCardPt));
+  var total=Math.max(0, Math.round(s+r+k+landFinal+famScore+assetScore+locScore+proposalScore+rusuScore+amCardPt));
   return {total:total,parts:parts};
 }
 function calcScore(c){ return calcScoreParts(c).total; }
+// ===== 賃料単価の欄 第4版 段3：文字（S〜E）の境目の表と関数（本体・カメラ共有。段4から calcScoreParts の⑧立地が rbLocPart を通して使う） =====
+// 賃料（円/㎡・案U）：上から順に当てる。ge＝以上・gt＝超・all＝残り全部
+var RB_RENT_BANDS=[{lab:'S',op:'ge',at:6000},{lab:'A',op:'ge',at:5500},{lab:'B',op:'gt',at:5000},{lab:'C',op:'gt',at:4000},{lab:'D',op:'gt',at:3000},{lab:'E',op:'all',at:null}];
+// 駅徒歩（分）：max 分以内。最後を超えたら RB_WALK_OVER
+var RB_WALK_BANDS=[{lab:'S',max:5},{lab:'A',max:10},{lab:'B',max:15},{lab:'C',max:20},{lab:'D',max:25},{lab:'E',max:30}];
+var RB_WALK_OVER='－';
+// 文字の点（⑧立地の点に使う）
+var RB_BAND_PT={S:5,A:4,B:3,C:2,D:1,E:1,'－':1};
+// 分が空のカードは駅徒歩の区分（ekitoho）をこの文字と読む
+var RB_EKITOHO_BAND={'〜10分':'S','〜20分':'B','21分以上':'D'};
+// 駅徒歩の分（ekitoho_min）：1〜99 の整数だけ有効（全角→半角・空白を落とし、末尾の「分」だけを落とす。途中の「分」は無効）。それ以外は ''
+// 受けるのは文字と有限の数だけ（配列・オブジェクト・true/false・NaN などは ''）
+function ekitohoMinNorm(v){
+  if(typeof v!=='string' && !(typeof v==='number' && isFinite(v))) return '';
+  var s=String(v).replace(/[０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); }).replace(/\s/g,'').replace(/分$/,'');
+  if(!/^\d+$/.test(s)) return '';
+  var n=parseInt(s,10);
+  return (n>=1 && n<=99)?String(n):'';
+}
+// 分から区分（10以下→〜10分／11〜20→〜20分／21以上→21分以上）。分が無効なら ''
+function ekitohoFromMin(v){
+  var m=ekitohoMinNorm(v); if(!m) return '';
+  var n=parseInt(m,10);
+  return n<=10?'〜10分':(n<=20?'〜20分':'21分以上');
+}
+// 賃料の額の文字：全角→半角・カンマと空白を落とし、末尾の「円」「円/㎡」「円/m2」などを落として、数字だけならその文字、それ以外は ''（保存の collectForm と rbYen が使う）
+// 受けるのは文字と有限の数だけ（配列・オブジェクト・true/false・NaN などは ''）
+function rbYenNorm(v){
+  if(typeof v!=='string' && !(typeof v==='number' && isFinite(v))) return '';
+  var s=String(v).replace(/[０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); }).replace(/[,，、\s]/g,'').replace(/円(?:[\/／](?:㎡|[mｍ][2²]))?$/,'');
+  return /^\d+$/.test(s)?s:'';
+}
+// 賃料の額：rbYenNorm で数字だけになり 1 以上の有限の整数なら数、それ以外は null
+function rbYen(v){
+  var s=rbYenNorm(v);
+  if(!s) return null;
+  var n=parseInt(s,10);
+  return (n>0 && isFinite(n))?n:null;
+}
+// 額（数・小数も可）の帯。数でなければ ''
+function rbRentBandOf(n){
+  if(typeof n!=='number' || !isFinite(n)) return '';
+  for(var i=0;i<RB_RENT_BANDS.length;i++){
+    var b=RB_RENT_BANDS[i];
+    if(b.op==='all' || (b.op==='ge' && n>=b.at) || (b.op==='gt' && n>b.at)) return b.lab;
+  }
+  return '';
+}
+// 1つの額の帯（有効な額でなければ ''）
+function rbRentBand(v){ var n=rbYen(v); return n===null?'':rbRentBandOf(n); }
+// 1K・1L・2L のうち有効な額だけの平均の帯（丸めずに帯へ。有効が0なら ''）
+function rbRentAvgBand(c){
+  var a=[];
+  [c&&c.chinryo_1k,c&&c.chinryo_1l,c&&c.chinryo_2l].forEach(function(v){ var n=rbYen(v); if(n!==null) a.push(n); });
+  if(!a.length) return '';
+  return rbRentBandOf(a.reduce(function(x,y){ return x+y; },0)/a.length);
+}
+// 分の帯（有効な分だけ。30分を超えたら RB_WALK_OVER。無効は ''）
+function rbWalkBandMin(v){
+  var m=ekitohoMinNorm(v); if(!m) return '';
+  var n=parseInt(m,10);
+  for(var i=0;i<RB_WALK_BANDS.length;i++){ if(n<=RB_WALK_BANDS[i].max) return RB_WALK_BANDS[i].lab; }
+  return RB_WALK_OVER;
+}
+// カードの分が有効で区分（ekitoho）とそろっていればその分（整えた文字）、それ以外は ''（開くとき・徒歩の帯・立地・印刷が使う判定はここ1か所）
+function rbMinAgreed(c){
+  var m=ekitohoMinNorm(c&&c.ekitoho_min);
+  return (m && ekitohoFromMin(m)===((c&&c.ekitoho)||''))?m:'';
+}
+// カードの徒歩の帯：有効な分があり区分と食い違わなければ分の帯、そうでなければ区分（ekitoho）を読み替え、どちらも無ければ ''
+function rbWalkBand(c){
+  var m=rbMinAgreed(c);
+  if(m) return rbWalkBandMin(m);
+  var k=(c&&c.ekitoho)||'';
+  return Object.prototype.hasOwnProperty.call(RB_EKITOHO_BAND,k)?RB_EKITOHO_BAND[k]:'';
+}
+// ===== 賃料単価の欄 第4版 段4：立地の点（⑧ 駅徒歩±2 の枠を置き換える。mx は 2 のまま） =====
+// 文字の点（RB_BAND_PT）から：両方あれば（0.5×小さい方＋0.5×2つの平均）−3、片方だけなら残り1つ−3、両方空（null）なら0。丸めない（−2〜+2）
+function rbLocPt(a,b){
+  if(a==null && b==null) return 0;
+  if(a==null) return b-3;
+  if(b==null) return a-3;
+  return 0.5*Math.min(a,b)+0.5*((a+b)/2)-3;
+}
+// カードの立地：新しい欄（chinryo_1k・chinryo_1l・chinryo_2l・ekitoho_min）が全部空か無効なら null（＝今の駅徒歩の点をそのまま使う）。
+// 分は区分（ekitoho）と食い違えば空として扱う（rbWalkBand と同じ）。why は「賃料 B・徒歩 A」（空の側は出さない）
+function rbLocPart(c){
+  var rl=rbRentAvgBand(c);
+  var minOk=!!rbMinAgreed(c);
+  if(!rl && !minOk) return null;
+  var wl=rbWalkBand(c);
+  var why=[]; if(rl) why.push('賃料 '+rl); if(wl) why.push('徒歩 '+wl);
+  return {pt:rbLocPt(rl?RB_BAND_PT[rl]:null, wl?RB_BAND_PT[wl]:null), why:why.join('・')};
+}
 
 /* ==== 第191弾: 住所ソート基礎関数の共有化（camera-address-sort-unify） ====
  * 目的：カメラ側住所ソートを本体の第171弾住所ソート契約（source/main/ui/addr_sort.js）へ
@@ -2137,8 +2239,8 @@ $("vDelPhoto").addEventListener("click",()=>{
 function loadLeaflet(){
   return new Promise((res,rej)=>{
     if(window.L) return res();
-    const css=document.createElement("link"); css.rel="stylesheet"; css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
-    const js=document.createElement("script"); js.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; js.onload=()=>res(); js.onerror=()=>rej(new Error("leaflet")); document.head.appendChild(js);
+    const css=document.createElement("link"); css.rel="stylesheet"; css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; css.integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="; css.crossOrigin=""; document.head.appendChild(css);
+    const js=document.createElement("script"); js.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; js.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="; js.crossOrigin=""; js.onload=()=>res(); js.onerror=()=>rej(new Error("leaflet")); document.head.appendChild(js);
   });
 }
 $("vFix").addEventListener("click",async()=>{
