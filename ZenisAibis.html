@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- APP_VERSION = "v11.63" -->
+<!-- APP_VERSION = "v11.64" -->
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1554,7 +1554,7 @@ body.is-mob .mob-menu{display:inline-block}
    - @media screen and (min-width:769px) 限定／スマホ・印刷・HTML・JS不変
 ========================================================= */
 @media screen and (min-width:769px),screen and (pointer:fine),screen and (pointer:none){
-  #editView div[style*="grid-template-columns"]:has(input:not([type=checkbox]):not([type=radio]), select):not(:has(.pbtn)):not(:has(#f_addr)):not(:has(#f_plan)):not(:has(textarea)):not(:has(#f_kouzou)):not(:has(#f_m2tanka)):not(:has(#f_oldrent)):not(:has(#f_landasset)):not(:has(#f_rosenka)):not(:has(#f_kb)):not(:has(#f_kuushitsu)):not(:has(#f_name)):not(:has(#f_tel)){
+  #editView div[style*="grid-template-columns"]:has(input:not([type=checkbox]):not([type=radio]), select):not(:has(.pbtn)):not(:has(#f_addr)):not(:has(#f_plan)):not(:has(textarea)):not(:has(#f_kouzou)):not(:has(#f_chusharyo)):not(:has(#f_oldrent)):not(:has(#f_landasset)):not(:has(#f_rosenka)):not(:has(#f_kb)):not(:has(#f_kuushitsu)):not(:has(#f_name)):not(:has(#f_tel)){
     display:flex!important;
     flex-wrap:wrap!important;
     gap:10px 16px!important;
@@ -2269,6 +2269,38 @@ body.is-mob .mob-menu{display:inline-block}
   .zdash-rep .z-pill,.zdash-mgr .z-pill{--z-amber:var(--z-warn-ink);--z-lime:var(--z-xp-ink)}
   .zdash-rep .z-sub>b,.zdash-mgr .z-sub>b{--z-lime:var(--z-xp-ink)}
 }
+/* ===== 賃料単価の欄 第4版 段2（feature/rent-band・2026-12-13 高田さん承認〔窓口からの承認〕）：計画規模の中の 1K・1L・2L の賃料（円/㎡）と駅徒歩の分。
+   .pc-plan の外の塊（.rb-plan）をクラスで組む（インラインの grid-template-columns・isMob の分けは使わない）。幅が狭いときは縦に積み、769px 以上は左に賃料・右に駅徒歩 */
+.rb-plan{margin-bottom:8px;min-width:0}
+.rb-head{font-size:12px;font-weight:700;color:var(--za-mute)}
+.rb-note{margin:2px 0 0;font-size:11px;line-height:1.45;color:var(--za-mute)}
+.rb-nw{white-space:nowrap}
+.rb-row{display:grid;grid-template-columns:52px minmax(0,1fr) 56px;column-gap:6px;align-items:center;margin-top:6px}
+.rb-key{display:flex;flex-direction:column;justify-content:center;min-height:40px;margin:0;line-height:1.2;white-space:nowrap}
+.rb-key b{font-size:13px;font-weight:700;color:var(--za-ink)}
+.rb-sz{font-size:11px;font-weight:400;color:var(--za-mute)}
+.rb-walk{margin-top:12px}
+.rb-walk .rb-row{margin-top:0}
+.rb-walk .rb-note{margin-top:4px}
+/* 段3：文字の札（「賃料 A」「徒歩 B」）。追客ランクの色は使わず、枠線と文字で示す（背景色なし）。空なら枠も出さない。
+   欄を離れて文字が変わったときだけ1回動く（動きを減らす設定では動かない） */
+.rb-band{display:inline-flex;align-items:center;justify-content:center;gap:3px;box-sizing:border-box;width:56px;height:24px;border-radius:6px;line-height:1;color:var(--za-ink)}
+.rb-band small{font-size:11px;font-weight:700;color:var(--za-mute)}
+.rb-band b{font-size:15px;font-weight:800}
+.rb-band-S{border:3px double var(--za-navy)}
+.rb-band-A{border:2px solid var(--za-navy)}
+.rb-band-B{border:1px solid var(--za-navy2)}
+.rb-band-C{border:1px solid var(--za-line-strong)}
+.rb-band-D{border:1px dashed var(--za-line-strong);color:var(--za-mute)}
+.rb-band-E{border:1px dotted var(--za-line-strong);color:var(--za-mute)}
+.rb-band-N{border:1px dotted var(--za-line-mid);color:var(--za-mute)}
+.rb-band.rb-hop{animation:rb-hop var(--za-dur-once) ease-out 1}
+@keyframes rb-hop{0%{transform:translateY(0)}30%{transform:translateY(-4px)}60%{transform:translateY(0)}80%{transform:translateY(-1px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){ .rb-band.rb-hop{animation:none} }
+@media screen and (min-width:769px){
+  .rb-plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
+  .rb-walk{margin-top:0;padding-top:42px}
+}
 
 </style>
 </head>
@@ -2765,7 +2797,7 @@ body.is-mob .mob-menu{display:inline-block}
       <div class="mttl" onclick="mtoggle(this)">🎭 ロープレ <span class="marr">▶</span></div>
       <div class="mbdy" style="display:none">
         <b style="color:#553c9a">ロープレとは</b><br>
-        「💭 戦略協議」の会話考察が訪問の<b>会話設計書</b>を作るのに対し、ロープレは外部の会話AI（ChatGPT・Copilotなど）を<b>顧客役</b>にして、次回訪問前にその場で練習するための機能です。「💭 戦略協議」パネル内、深掘り欄の下に単独で配置されています。<br><br>
+        「💭 戦略協議」の会話考察が訪問の<b>会話設計書</b>を作るのに対し、ロープレは外部の会話AI（会社のCopilot）を<b>顧客役</b>にして、次回訪問前にその場で練習するための機能です。「💭 戦略協議」パネル内、深掘り欄の下に単独で配置されています。<br><br>
         <b style="color:#553c9a">操作手順</b><br>
         ① 「🎭 ロープレ抽出」を押す<br>
         ② プレビューが表示されるので内容を確認し、「確認して出力」でtxtを保存<br>
@@ -2846,7 +2878,7 @@ body.is-mob .mob-menu{display:inline-block}
           <div class="msubttl" onclick="mtoggle(this)" style="color:#b7791f">🛠 ④ 使い方（抽出・AI分析・印刷） <span class="marr">▶</span></div>
           <div class="msubbdy" style="display:none">
             ・担当者セレクトで担当を選んでも「1対1」が開く（朝3分・月1回は課全体のまま）<br>
-            ・「🤖 分析用に抽出」→「🤖 AI分析」でCopilot等に依頼（出力は次回アクション中心の指示形式）／AI結果の貼り付け欄あり<br>
+            ・「🤖 分析用に抽出」→「🤖 AI分析」で会社のCopilotに依頼（出力は次回アクション中心の指示形式）／AI結果の貼り付け欄あり<br>
             ・🖨 レポート印刷 → 課全体なら「課のレポート」（1枚目に課の要約、続いて担当ごとに半ページ、最後にAI所見）、担当を選ぶと「○○さんのレポート」をA4で印刷（AI分析を貼り付けていなくても印刷でき、AI所見の章は「AI 所見なし」）
           </div>
         </div>
@@ -2961,7 +2993,7 @@ body.is-mob .mob-menu{display:inline-block}
           <div class="msubbdy" style="display:none">
             初期設定の保存先の設定で、前に使っていたファイルを選ぶと、<b>選んだ瞬間にそのファイルの中身が空になります</b>（Chromeの仕様です）。
             前のファイルを使いたいときは、初期設定の「📂 前のファイルを使う」から選んでください。<br>
-            ⋮その他 →「🗑 全データをクリア」をしたときも、いつもの保存先のファイルは空になります。消した直後なら「↩ 直前の一括削除を取り消す」で戻せます。<br><br>
+            ⋮その他 →「🗑 全データをクリア」をしたときも、いつもの保存先のファイルは空になります。消した直後なら「↩ 直前の一括削除を取り消す」で戻せます。取り消し用の控え（消したカードと写真）は、この端末の中に残ります。<br><br>
             <b style="color:#2c5282">空になってしまったら</b><br>
             ・予備の保存先のファイルを一覧の「📥 読込」で読み込む（予備の保存先には、最後に一覧の「💾 保存」を押したときの内容が入っています）<br>
             ・まるごと引っ越しファイルから戻す（戻す操作はPCの初期設定からできます）
@@ -3287,20 +3319,20 @@ body.is-mob .mob-menu{display:inline-block}
     <div class="sec">
       <div class="stitle">■ 会社のCopilot URL設定</div>
       <label>Copilot URL <span style="font-size:11px;color:#718096">（変更がある場合のみ入力）</span></label>
-      <input type="url" id="sCopilotUrl" placeholder="https://copilot.microsoft.com/" style="font-size:13px">
+      <input type="url" id="sCopilotUrl" placeholder="https://m365.cloud.microsoft/chat" style="font-size:13px">
       <p class="ht" style="margin-top:4px">未入力の場合はデフォルトのURLを使用します。<br>戦略協議の使い方はマニュアルまたはアイビスへ。</p>
     </div>
     <div class="sec">
       <div class="stitle">■ ロープレAI宛先設定</div>
       <p class="ht" style="margin-bottom:8px">ロープレ抽出したTXTを添付・読み込ませて使う外部AIを2つまで登録できます。どちらを使うかは抽出のたびに聞かれません。</p>
       <label>ロープレAI① 表示名</label>
-      <input type="text" id="sRoleplayAiName1" placeholder="例：ChatGPT" style="font-size:13px">
+      <input type="text" id="sRoleplayAiName1" placeholder="例：会社のCopilot" style="font-size:13px">
       <label style="margin-top:6px;display:block">ロープレAI① URL</label>
-      <input type="url" id="sRoleplayAiUrl1" placeholder="https://chat.openai.com/" style="font-size:13px">
+      <input type="url" id="sRoleplayAiUrl1" placeholder="https://m365.cloud.microsoft/chat" style="font-size:13px">
       <label style="margin-top:10px;display:block">ロープレAI② 表示名</label>
-      <input type="text" id="sRoleplayAiName2" placeholder="例：Gemini" style="font-size:13px">
+      <input type="text" id="sRoleplayAiName2" placeholder="使わないときは空欄" style="font-size:13px">
       <label style="margin-top:6px;display:block">ロープレAI② URL</label>
-      <input type="url" id="sRoleplayAiUrl2" placeholder="https://gemini.google.com/" style="font-size:13px">
+      <input type="url" id="sRoleplayAiUrl2" placeholder="使わないときは空欄" style="font-size:13px">
     </div>
     </div><!-- /setupColB --></div><!-- /setup-cols -->
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
@@ -3428,6 +3460,8 @@ function calcScoreParts(c){
   var assetScore=invScore+(laMap[c.land_asset]||0);
   // ⑧ 最寄り駅 徒歩区分（〜10分+2 / 21分以上-2）
   var ekiScore=(c.ekitoho==='〜10分')?2:(c.ekitoho==='21分以上')?-2:0;
+  // ⑧ 立地（賃料単価の欄 第4版 段4）：新しい欄が全部空か無効なら今の駅徒歩の点（ekiScore）をそのまま使う
+  var loc=rbLocPart(c), locScore=loc?loc.pt:ekiScore;
   // ⑨ 提案依頼取得（最重要15点）
   var proposalScore=c.proposal_req?15:0;
   // ⑩ 連続留守（4点スタートで減算）
@@ -3451,12 +3485,106 @@ function calcScoreParts(c){
    {lb:'👪 KP/所有者面談',pt:famScore,mx:6,why:'所有者'+(hasOwnerMet?'✓':'未')+'・KP'+(hasKpMet?'✓':'未')},
    {lb:'✅ 案件化充足',pt:amCardPt,mx:6,why:_isA?(_amSc>=3?'必須項目を取得（家族合意ほか）':(_amSc>0?'A見込みだが取得不足':'A見込みだが未取得＝見かけA')):'A見込み確定で対象'},
    {lb:'🚪 連続留守',pt:rusuScore,mx:4,why:(rusuN===0&&!_hasContact)?'未着手（訪問後に加点）':'留守'+rusuN+'回（減点式・留守ゼロで満点）'},
-   {lb:'🚉 駅徒歩',pt:ekiScore,mx:2,why:c.ekitoho||'未確認（±2点）'}
+   {lb:'🚉 立地',pt:locScore,mx:2,why:loc?loc.why:(c.ekitoho||'未確認（±2点）')}
   ];
-  var total=Math.max(0, Math.round(s+r+k+landFinal+famScore+assetScore+ekiScore+proposalScore+rusuScore+amCardPt));
+  var total=Math.max(0, Math.round(s+r+k+landFinal+famScore+assetScore+locScore+proposalScore+rusuScore+amCardPt));
   return {total:total,parts:parts};
 }
 function calcScore(c){ return calcScoreParts(c).total; }
+// ===== 賃料単価の欄 第4版 段3：文字（S〜E）の境目の表と関数（本体・カメラ共有。段4から calcScoreParts の⑧立地が rbLocPart を通して使う） =====
+// 賃料（円/㎡・案U）：上から順に当てる。ge＝以上・gt＝超・all＝残り全部
+var RB_RENT_BANDS=[{lab:'S',op:'ge',at:6000},{lab:'A',op:'ge',at:5500},{lab:'B',op:'gt',at:5000},{lab:'C',op:'gt',at:4000},{lab:'D',op:'gt',at:3000},{lab:'E',op:'all',at:null}];
+// 駅徒歩（分）：max 分以内。最後を超えたら RB_WALK_OVER
+var RB_WALK_BANDS=[{lab:'S',max:5},{lab:'A',max:10},{lab:'B',max:15},{lab:'C',max:20},{lab:'D',max:25},{lab:'E',max:30}];
+var RB_WALK_OVER='－';
+// 文字の点（⑧立地の点に使う）
+var RB_BAND_PT={S:5,A:4,B:3,C:2,D:1,E:1,'－':1};
+// 分が空のカードは駅徒歩の区分（ekitoho）をこの文字と読む
+var RB_EKITOHO_BAND={'〜10分':'S','〜20分':'B','21分以上':'D'};
+// 駅徒歩の分（ekitoho_min）：1〜99 の整数だけ有効（全角→半角・空白を落とし、末尾の「分」だけを落とす。途中の「分」は無効）。それ以外は ''
+// 受けるのは文字と有限の数だけ（配列・オブジェクト・true/false・NaN などは ''）
+function ekitohoMinNorm(v){
+  if(typeof v!=='string' && !(typeof v==='number' && isFinite(v))) return '';
+  var s=String(v).replace(/[０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); }).replace(/\s/g,'').replace(/分$/,'');
+  if(!/^\d+$/.test(s)) return '';
+  var n=parseInt(s,10);
+  return (n>=1 && n<=99)?String(n):'';
+}
+// 分から区分（10以下→〜10分／11〜20→〜20分／21以上→21分以上）。分が無効なら ''
+function ekitohoFromMin(v){
+  var m=ekitohoMinNorm(v); if(!m) return '';
+  var n=parseInt(m,10);
+  return n<=10?'〜10分':(n<=20?'〜20分':'21分以上');
+}
+// 賃料の額の文字：全角→半角・カンマと空白を落とし、末尾の「円」「円/㎡」「円/m2」などを落として、数字だけならその文字、それ以外は ''（保存の collectForm と rbYen が使う）
+// 受けるのは文字と有限の数だけ（配列・オブジェクト・true/false・NaN などは ''）
+function rbYenNorm(v){
+  if(typeof v!=='string' && !(typeof v==='number' && isFinite(v))) return '';
+  var s=String(v).replace(/[０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); }).replace(/[,，、\s]/g,'').replace(/円(?:[\/／](?:㎡|[mｍ][2²]))?$/,'');
+  return /^\d+$/.test(s)?s:'';
+}
+// 賃料の額：rbYenNorm で数字だけになり 1 以上の有限の整数なら数、それ以外は null
+function rbYen(v){
+  var s=rbYenNorm(v);
+  if(!s) return null;
+  var n=parseInt(s,10);
+  return (n>0 && isFinite(n))?n:null;
+}
+// 額（数・小数も可）の帯。数でなければ ''
+function rbRentBandOf(n){
+  if(typeof n!=='number' || !isFinite(n)) return '';
+  for(var i=0;i<RB_RENT_BANDS.length;i++){
+    var b=RB_RENT_BANDS[i];
+    if(b.op==='all' || (b.op==='ge' && n>=b.at) || (b.op==='gt' && n>b.at)) return b.lab;
+  }
+  return '';
+}
+// 1つの額の帯（有効な額でなければ ''）
+function rbRentBand(v){ var n=rbYen(v); return n===null?'':rbRentBandOf(n); }
+// 1K・1L・2L のうち有効な額だけの平均の帯（丸めずに帯へ。有効が0なら ''）
+function rbRentAvgBand(c){
+  var a=[];
+  [c&&c.chinryo_1k,c&&c.chinryo_1l,c&&c.chinryo_2l].forEach(function(v){ var n=rbYen(v); if(n!==null) a.push(n); });
+  if(!a.length) return '';
+  return rbRentBandOf(a.reduce(function(x,y){ return x+y; },0)/a.length);
+}
+// 分の帯（有効な分だけ。30分を超えたら RB_WALK_OVER。無効は ''）
+function rbWalkBandMin(v){
+  var m=ekitohoMinNorm(v); if(!m) return '';
+  var n=parseInt(m,10);
+  for(var i=0;i<RB_WALK_BANDS.length;i++){ if(n<=RB_WALK_BANDS[i].max) return RB_WALK_BANDS[i].lab; }
+  return RB_WALK_OVER;
+}
+// カードの分が有効で区分（ekitoho）とそろっていればその分（整えた文字）、それ以外は ''（開くとき・徒歩の帯・立地・印刷が使う判定はここ1か所）
+function rbMinAgreed(c){
+  var m=ekitohoMinNorm(c&&c.ekitoho_min);
+  return (m && ekitohoFromMin(m)===((c&&c.ekitoho)||''))?m:'';
+}
+// カードの徒歩の帯：有効な分があり区分と食い違わなければ分の帯、そうでなければ区分（ekitoho）を読み替え、どちらも無ければ ''
+function rbWalkBand(c){
+  var m=rbMinAgreed(c);
+  if(m) return rbWalkBandMin(m);
+  var k=(c&&c.ekitoho)||'';
+  return Object.prototype.hasOwnProperty.call(RB_EKITOHO_BAND,k)?RB_EKITOHO_BAND[k]:'';
+}
+// ===== 賃料単価の欄 第4版 段4：立地の点（⑧ 駅徒歩±2 の枠を置き換える。mx は 2 のまま） =====
+// 文字の点（RB_BAND_PT）から：両方あれば（0.5×小さい方＋0.5×2つの平均）−3、片方だけなら残り1つ−3、両方空（null）なら0。丸めない（−2〜+2）
+function rbLocPt(a,b){
+  if(a==null && b==null) return 0;
+  if(a==null) return b-3;
+  if(b==null) return a-3;
+  return 0.5*Math.min(a,b)+0.5*((a+b)/2)-3;
+}
+// カードの立地：新しい欄（chinryo_1k・chinryo_1l・chinryo_2l・ekitoho_min）が全部空か無効なら null（＝今の駅徒歩の点をそのまま使う）。
+// 分は区分（ekitoho）と食い違えば空として扱う（rbWalkBand と同じ）。why は「賃料 B・徒歩 A」（空の側は出さない）
+function rbLocPart(c){
+  var rl=rbRentAvgBand(c);
+  var minOk=!!rbMinAgreed(c);
+  if(!rl && !minOk) return null;
+  var wl=rbWalkBand(c);
+  var why=[]; if(rl) why.push('賃料 '+rl); if(wl) why.push('徒歩 '+wl);
+  return {pt:rbLocPt(rl?RB_BAND_PT[rl]:null, wl?RB_BAND_PT[wl]:null), why:why.join('・')};
+}
 
 // ===== スコア計算（優先順位） =====
 // 第154弾: calcScoreParts / calcScore / _amScore は shared score モジュールに共有化済み
@@ -3480,7 +3608,7 @@ function paintScoreWhy(){
 function showScoreWhy(){
   if(!cur) return;
   var d=calcScoreParts(cur);
-  var adv={'⭐ 提案依頼':'連想(3)でテストクロージング→提案依頼の取得を','🗣 会話状況':'次の一段（立ち話→玄関内→連れ出し→上り込み）を狙う','👪 KP/所有者面談':'KP・所有者との面談を設定する','🧠 心理ステージ':'動機引上げの投げかけで次のステージへ','💰 資産背景':'保有物量・土地資産規模をヒアリング','🏷 追客ランク':'再訪3回の中で追客判定を','🌍 土地×路線価':'面積・路線価を入力／確認','🚪 連続留守':'時間帯・曜日を変えて訪問','🚉 駅徒歩':'地図で徒歩分数を一度確認'};
+  var adv={'⭐ 提案依頼':'連想(3)でテストクロージング→提案依頼の取得を','🗣 会話状況':'次の一段（立ち話→玄関内→連れ出し→上り込み）を狙う','👪 KP/所有者面談':'KP・所有者との面談を設定する','🧠 心理ステージ':'動機引上げの投げかけで次のステージへ','💰 資産背景':'保有物量・土地資産規模をヒアリング','🏷 追客ランク':'再訪3回の中で追客判定を','🌍 土地×路線価':'面積・路線価を入力／確認','🚪 連続留守':'時間帯・曜日を変えて訪問','🚉 立地':'地図で徒歩分数を一度確認'};
   var gaps=d.parts.map(function(p){return {p:p,g:p.mx-p.pt};}).filter(function(o){return o.g>0.5;}).sort(function(a,b){return b.g-a.g;}).slice(0,2);
   aibisAlert('<b>⭐ スコア内訳：'+_tempBand(cur)[0]+' '+d.total+'<small>/78</small></b>'
    +'<div style="text-align:left;margin-top:8px;max-height:46vh;overflow:auto">'
@@ -3652,7 +3780,7 @@ function _restoreBaselineSnapshot(){
 
 
 // ===== バージョン =====
-var APP_VERSION = "v11.63";
+var APP_VERSION = "v11.64";
 // 第150弾：データ世代識別の最小導入（フルバックアップ／復元の本体は第151弾）。
 // 既存カード・既存エクスポート形式は一切変更しない。将来の移行・復元判定のための識別子のみ。
 var CURRENT_SCHEMA_VERSION = 1;        // 新規カード作成時にだけ付与（既存カードへの遡及付与はしない）
@@ -8854,7 +8982,10 @@ var AIBIS_FAQ=[
   {q:'🚀 まずこれだけ！（3分で読める）',a:'<b>アイビスで毎日やること5つ</b><br><br>①朝：<b>🎯 作戦盤</b>で今日行くお客様を確認（PCなら📅で予定表まで作れるよ）<br>②新しい見込みは、スマホの<b>z.Aibisタイトルをタップ</b>して<b>⚡光速入力モード</b>で登録<br>③訪問したら：<b>ステージ</b>と<b>会話内容</b>を更新——書くのは「投げかけ→相手の反応」！次回の予定・やることも入れる<br>④再訪3回したら<b>追客判定</b>（S〜X）を必ず付ける<br>⑤ときどき：初期設定の<b>📦 まるごと引っ越しファイル</b>を作る（スマホは「📧 PCへ」で送る）<br><br><b>補足：</b>光速入力モードは最初のカードを素早く作るための入口。詳しい情報はあとから通常カードで追記できます。<br>迷ったらカードの<b>戦略協議</b>でAIに相談してね😊'},
   {q:'音声入力のコツは?',a:'話し始めたら最後まで一気に話し切ってね！🎤<br><br>途中でどもったり間が空いてしまうと、そこで認識が切れてしまうよ。「しゃべれるところまで一気に」がポイント。<br><br>空白や句読点もちゃんと認識してくれるから、ゆっくりでも一息で話せる分だけ話してね。何度かに分けて入力すればOK😊<br><br>骨さえつかめば簡単だよ！'},
   {q:'どんなのが候補?',a:'見込み候補は2タイプだよ！<br><br>🏠 <b>問題感知型</b><br>会話や土地・建物を見たときに、担当者が「あ、ここ問題あるな」とイメージが浮かぶ人。お客様自身はまだ気づいていなくてもOK！<br>例：「この建物そろそろ限界だな」「相続大丈夫かな」「この土地もったいないな」「子供たちに財産残せるかな」など、担当者がピンとくる人が狙い目！<br><br>💰 <b>資産家型</b><br>いかにもお金持ちさん。広い土地・古い建物・複数の不動産を持っていそうな方。車・家・庭・服装・言葉遣いから感じ取れるよ。ニーズは潜在的でもアプローチ価値は大きい！<br><br>どちらも「担当者がピンときた直感」を大切にしてね🎯'},
-  {q:'聞くべき事は?',a:'初回訪問で必ず確認したい3点！これは暗記してね🧚<br><br>👨‍👩‍👧‍👦 <b>① 家族構成</b><br>同居・別居・人数・年齢層。相続人が何人いるか、誰がキーパーソンかを把握する。<br><br>🗾 <b>② 土地の量</b><br>何筆持っているか、広さはどのくらいか。路線価エリアかどうかも重要。<br><br>📋 <b>③ 土地の持ち方</b><br>自己所有か共有名義か。共有なら誰と持っているか。抵当権・借地・底地はないか。<br><br>この3点が分かれば提案の方向性が見えてくるよ！最初の会話でさりげなく聞いてみてね。'},
+  {q:'聞くべき事は?',a:'初回訪問で必ず確認したい3点！これは暗記してね🧚<br><br>👨‍👩‍👧‍👦 <b>① 家族構成</b><br>同居・別居・人数・年齢層。相続人が何人いるか、誰がキーパーソンかを把握する。<br><br>🗾 <b>② 土地の量</b><br>何筆持っているか、広さはどのくらいか。路線価エリアかどうかも重要。<br><br>📋 <b>③ 土地の持ち方</b><br>自己所有か共有名義か。共有なら誰と持っているか。抵当権・借地・底地はないか。<br><br>この3点が分かれば提案の方向性が見えてくるよ！最初の会話でさりげなく聞いてみてね。<br><br>『十箇条:家族』『十箇条:土地の量』『十箇条:持ち方』のボタンで、それぞれの十箇条を出せます🧚'},
+  {q:'十箇条:家族',a:'<b>👨‍👩‍👧‍👦 家族構成の十箇条</b><br>訪問前に自分で考える問い（お客様にそのまま聞くリストではありません）<br><br>① 財産を一番託したい相手は誰だろう？<br>② 誰の将来を一番心配しているんだろう？<br>③ 今日の判断に影響しそうな家族は誰だろう？<br>④ 今の話に出てこない家族に理由はあるだろうか？<br>⑤ 何の負担を誰に負わせたくないと思っているだろう？<br>⑥ 最後に決めるのは本人だろうか、別の誰かだろうか？<br>⑦ 法定相続人は全員つかめているだろうか？（前の配偶者との子・養子・代襲）<br>⑧ 家族の仲や温度差はどうなっているだろう？<br>⑨ この話がまとまったら、誰が一番ほっとするだろう？<br>⑩ 将来どんな家族像を守りたいんだろう？',exact:true},
+  {q:'十箇条:土地の量',a:'<b>🗾 土地の量の十箇条</b><br>訪問前に自分で考える問い（お客様にそのまま聞くリストではありません）<br><br>① 財産の全体像はどうなっているんだろう？<br>② 評価額で見ると、どの土地が重いんだろう？<br>③ 負担だと感じている部分はどこだろう？<br>④ 手放してよい土地と譲れない土地の線はどこだろう？<br>⑤ 増やす・減らす・組み替える、どれに近いだろう？<br>⑥ 相続税の見込みと納税資金は足りているだろう？<br>⑦ 今の収入と支出のバランスはどう見えてるだろう？<br>⑧ 固定資産税や修繕を、この先何年払い続けられるだろう？<br>⑨ 残す順番を考えているだろうか？<br>⑩ 借入金・保証・未登記など、表に出ていない負担はないだろうか？',exact:true},
+  {q:'十箇条:持ち方',a:'<b>📋 土地の持ち方の十箇条</b><br>訪問前に自分で考える問い（お客様にそのまま聞くリストではありません）<br><br>① なぜ今の形を続けているんだろう？<br>② この土地で一番守りたいものは何だろう？<br>③ 名義は単独だろうか、誰かとの共有だろうか？<br>④ 誰の影響で持ち方が決まったんだろう？<br>⑤ 貸している土地・借りている土地（借地・底地）はあるだろうか？<br>⑥ 過去に売る・貸す・建てる話を断ったことはあるだろうか？<br>⑦ 先代・親族・隣地・借り手と約束や取り決めはあるだろうか？<br>⑧ 遺言や生前の取り決めはしてあるだろうか？<br>⑨ 子や孫にどう語りたいんだろう？<br>⑩ 今のままでいい理由は何だろう？',exact:true},
   {q:'生産緑地について',a:'生産緑地の解除・相続対策は、専用ナビでチェックできるよ！🌿<br><br><button onclick="window.openRyokuchiNavi()" style="background:#2f7a57;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">🌿 生産緑地ナビを開く</button><br><br>状況（死亡／生前に宅地化）を選ぶと、解除できるか・納税猶予の打ち切り・利子税・段取りまで案内するよ。基本／リスク／一部解除／用語／2022年問題の解説もあるよ📖'},
   {q:'高田',a:'高田課長は、いつもみんなのことを真剣に考えて、全力でサポートしようと頑張ってる人だよ🧚 困ったことがあれば遠慮なく相談してね。きっと力になってくれるはず！一緒に良い追客にしていこう！'},
   {q:'好きなタイプ',a:aibisLikeAnswer},
@@ -8882,7 +9013,7 @@ var AIBIS_FAQ=[
   {q:'PCにデータを送るには？',a:function(){return isMob?'チェックを入れて「📧 PCへ」を押してメーラーで送信！PCで「📥 読込」→マージを選べば統合されるよ😊':'スマホから「📧 PCへ」で送ってもらって、PC版で📥読込→マージを選択してね。';}},
   {q:'課長へ送るには？',a:function(){return isMob?'チェックを入れて「📧 課長へ」を押してメーラーで送信するだけ！送るファイルは会社のメール（Outlook）で課長へ。LINE・SMS・個人のメールには添付しないでください。':'部下が「📧 課長へ」で送ってくるよ。PC版で📥読込→マージまたは上書きを選んでね。送るファイルは会社のメール（Outlook）で課長へ。LINE・SMS・個人のメールには添付しないでください。';}},
   {q:'初期設定を変えたい',a:function(){return isMob?'⋮その他→⚙初期設定から変更できるよ！名前・メールアドレス・役職・課名を確認してね。':'ヘッダーの⚙ボタンまたは⋮その他→⚙初期設定から変更できるよ！異動時はここで支店・課名を変更してね。';}},
-  {q:'全データを消したい',a:function(){return isMob?'⋮その他→🗑全データをクリアで消せるよ。消す前に「📧 PCへ」で控えを送っておいてね！':'⋮その他→🗑全データをクリアで消せるよ。<br><br>⚠ 消すと<b>いつもの保存先のファイル（OneDrive）も空になる</b>から、そのファイルを読込しても戻せないよ。消した直後なら「↩ 直前の一括削除を取り消す」で戻せるよ。<br>消す前に、初期設定の「📦 まるごと引っ越しファイルを作成」で控えを作っておいてね！';}},
+  {q:'全データを消したい',a:function(){return isMob?'⋮その他→🗑スマホをリセットで消せるよ。消す前に「📧 PCへ」で控えを送っておいてね！<br>消したあとも、取り消し用の控え（消したカードと写真）はこのスマホの中に残るよ。':'⋮その他→🗑全データをクリアで消せるよ。<br><br>⚠ 消すと<b>いつもの保存先のファイル（OneDrive）も空になる</b>から、そのファイルを読込しても戻せないよ。消した直後なら「↩ 直前の一括削除を取り消す」で戻せるよ。取り消し用の控え（消したカードと写真）はこのPCの中に残るよ。<br>消す前に、初期設定の「📦 まるごと引っ越しファイルを作成」で控えを作っておいてね！';}},
   {q:'いつもの保存先って何？',a:'PC版でOneDriveに置く、いつも使うファイルのことだよ！保存するたびに自動で書き込まれるよ。<br><br>初期設定の「💾 いつもの保存先を設定」から設定できるよ。OneDrive の「ドキュメント」の中に「アイビス」フォルダを作って、そこを選んでね。ファイル名はz-aibis_氏名.jsonで自動入力されるから変更不要！<br><br>⚠ このファイルを削除すると全データが消えるから絶対に削除しないでね！'},
   {q:'保存できないときは？',a:function(){
     return isMob
@@ -8895,8 +9026,8 @@ var AIBIS_FAQ=[
   {q:'バージョンアップするには？',a:function(){ return isMgrUnlocked()?'Claudeに修正を頼んで、GitHubに上書きするだけ！みんな次回アクセスで自動的に最新版になるよ👏':'アップデートは課長が管理しているよ😊 アプリを開き直すだけで、いつでも自動的に最新版が使えるから安心してね！'; }},
   {q:'マニュアルはどこ？',a:function(){return isMob?'⋮その他→📖マニュアルから見れるよ！タイトルをタップすると詳細が開くよ。':'⋮その他→📖マニュアルから見れるよ！各セクションをクリックすると詳細が開くよ。';}},
   {q:'戦略協議ってどう使うの？',a:'戦略協議は、お客様の情報をAI（会社のCopilot）に分析してもらう機能だよ！<br><br>①カードの「💭 戦略協議」タブを開く<br>②「📎 プロンプト抽出」を押す → 分析用のファイル（txt）が保存されるよ（氏名・住所などは自動でマスク。自由入力欄の固有名詞は残ることがあるから、添付前に中身を確認してね）<br>③「🤖 AI分析」でCopilotを開き、②のファイルを添付して「添付の指示に従って分析してください」とだけ送る<br>④返ってきた回答をまるごと「💭 総合戦略協議 − 貼り付け欄」に貼り付ける → 次回作戦・会話考察などのテーマへ自動で振り分けられるよ<br><br>さらに深掘りしたいときは「🔍 追加分析」を開いて、<b>次回作戦・会話考察・相続シナリオ</b>から選び、その中の「📎 プロンプト抽出」→「🤖 AI分析」で同じ手順。相続シナリオは家族人数を把握すると選べるよ🔒<br><br>貼り付けるとAIの参考ランクが「🤖 AI分析」の欄に出るよ。正式な追客ランクは課長との協議（Judgment）で決めてね🧚'},
-  {q:'外部連携で情報はどこに行く？',a:'アイビスの基本データは<b>この端末の中だけ</b>に保存されるよ（サーバ送信なし）。<br><br>ただし次の機能を<b>自分で使ったとき</b>は、入力内容の一部が外部サービスへ渡るよ：<br>・🤖 AI分析（Copilot等への貼り付け／ファイル添付）<br>・🗺 地図・ストリートビュー表示<br>・📧 メール送信／同期<br><br>顧客情報を扱うときは「簡易匿名化」と貼り付け前の内容確認を習慣に。会社で認められた環境で使ってね！'},
-  {q:'アイビスは開発が止まっても使える？',a:'公開ページが残っている限り使えるよ！設計から「長く使い続けられる」ことを大事にしてるんだ💪<br><br>・<b>サーバ・ログインは不要</b>：決められたアドレス（URL）のページをChromeで開くだけで全機能が動く。データをサーバへ送ることもない<br>・<b>データは端末内</b>（localStorage）＋保存先のファイルやまるごと引っ越しファイルで控えを取れる<br>・<b>戦略協議のプロンプトは汎用テキスト</b>：CopilotでもChatGPTでも将来のAIでも使える<br>・課長機能が無くても担当ひとりで「カード作成→作戦盤→予定表→AI壁打ち→判定→印刷」が全部回る<br><br><b>保管の心得</b>：アイビスのHTMLファイルを別の場所にコピーしても、決められたアドレス以外では開けないよ（勝手に使われないための仕組み）。守るべきなのは<b>データの控え</b>。保存先のファイルと、写真・営業の記録まで入る「📦 まるごと引っ越しファイル」をこまめに残しておこう。'},
+  {q:'外部連携で情報はどこに行く？',a:'アイビスの基本データは<b>この端末の中</b>に保存され、会社のサーバへ自動では送らないよ。<br><br>ただし次の機能を<b>自分で使ったとき</b>は、入力内容の一部が外部サービスへ渡るよ：<br>・🤖 AI分析（会社のCopilotへの貼り付け／ファイル添付）<br>・🌐🚗🚉🗺 地図・経路・最寄り駅・ピン・ストリートビュー表示：住所の文字や位置（緯度経度）が国土地理院・OpenStreetMap・Google マップなどへ渡る<br>・📷 カメラ：位置つきで撮ると、撮った場所の位置が住所を調べるため国土地理院へ渡る。位置を直す地図では、その場所の地図を読むため OpenStreetMap に位置のおおよそが渡る。「🗺 地図」のボタンでは Google マップに座標が渡る<br>・📧 メール送信／同期<br><br>顧客情報を扱うときは「簡易匿名化」と貼り付け前の内容確認を習慣に。会社で認められた環境で使ってね！'},
+  {q:'アイビスは開発が止まっても使える？',a:'公開ページが残っていて、Chrome で開ければ、基本の機能は使える作りにしているよ。設計から「長く使い続けられる」ことを大事にしてるんだ💪<br><br>・<b>会社のサーバ・ログインは不要</b>：決められたアドレス（URL）のページをChromeで開いて使う。データを会社のサーバへ自動で送るしくみは入れていない（地図・最寄り駅・カメラの住所の取得・AI など一部の機能は外部のサービスを使う→「外部連携で情報はどこに行く？」）<br>・<b>データは端末内</b>（localStorage）＋保存先のファイルやまるごと引っ越しファイルで控えを取れる<br>・<b>戦略協議のプロンプトは汎用テキスト</b>：会社のCopilotに貼り付けて使える形にしている<br>・課長機能が無くても担当ひとりで「カード作成→作戦盤→予定表→判定→印刷」を進められる。AI壁打ちは外部のAIサービスが使えることが前提<br><br><b>保管の心得</b>：アイビスのHTMLファイルを別の場所にコピーしても、決められたアドレス以外では開けない作りにしているよ（勝手に使われないための仕組み）。守るべきなのは<b>データの控え</b>。保存先のファイルと、写真・営業の記録まで入る「📦 まるごと引っ越しファイル」をこまめに残しておこう。'},
   {q:'追客ランクって何？',a:'S〜EとXの7段階でお客様への訪問頻度・状況を表すよ！<br><br>'
     +'<b>S：積極提案</b>　お客様が主体的に動いている・クロージング射程内（2日に1回〜毎日）<br>'
     +'<b>A：積極追客</b>　動機醸成が見えてきた・本物の提案依頼が取れそう（週1回・7日以内）<br>'
@@ -8929,9 +9060,9 @@ var AIBIS_FAQ=[
     +'上り込みでお茶・雑談・お菓子。この関係を大切にしてね！'},
   {q:'ソーシャル',a:'ソーシャルスタイルは4タイプだよ！<br><b>ドライバー</b>…決断が早く結果重視。手短に要点を。<br><b>エクスプレッシブ</b>…感情豊か。共感を示して。<br><b>アナリティカル</b>…データ・論理重視。根拠をしっかり。<br><b>エミアブル</b>…協調性が高い。急がせず丁寧に。'},
   {q:'Judgmentって何？',a:'Judgmentはお客様の現状を課長と協議して判定するもの。<br><br>【再訪Judgment】追客開始 / 継続訪問 / 打ち切り の3択<br>【追撃Judgment】A見込み / 追撃継続 / 変化待ち（長期継続）/ 打ち切り の4択<br><br>🔒 再訪Judgmentは再訪3回目（日付・訪問内容・録音要約のいずれか）を記録すると押せるよ。追撃カードの発行には先に再訪Judgmentが必要。15回目以降の追撃追加には追撃Judgmentが必要。<br>ボタンはもう一度押すと選択解除（どちらも未選択ならランクは未判定。AIの判定はランクにならないよ）。再訪Judgmentは 追客開始=B・継続訪問=C・打ち切り=X、追撃Judgmentは A見込み=A・追撃継続=B・変化待ち=C・打ち切り=X。新しく押した方の判定がランクになるよ。<br><br>必ず課長との協議のうえで選択してね！'},
-  {q:'スコアってどう計算するの？',a:function(){return isMgrUnlocked()?'提案依頼15点＋ステージ13点＋会話状況12点＋資産背景10点＋追客ランク8点＋連続留守4点（留守ゼロで満点・減点式）＋土地面積×路線価 約7.5点＋KP面談6点＋最寄駅±2点の合計で約78点満点！提案依頼の取得・連想到達・上り込み・資産背景が大きいお客様ほど高得点になるよ。スコア順の並び替えで今週誰に行くべきかが一目でわかるよ📊':'スコアは「今週どのお客様を優先するか」を見やすくする並び替え用の目安だよ📊 細かい配点は内部設定なので、まずはスコア順の上位から動いてみてね！';}},
+  {q:'スコアってどう計算するの？',a:function(){return isMgrUnlocked()?'提案依頼15点＋ステージ13点＋会話状況12点＋資産背景10点＋追客ランク8点＋連続留守4点（留守ゼロで満点・減点式）＋土地面積×路線価 約7.5点＋KP面談6点＋立地±2点の合計で約78点満点！提案依頼の取得・連想到達・上り込み・資産背景が大きいお客様ほど高得点になるよ。スコア順の並び替えで今週誰に行くべきかが一目でわかるよ📊':'スコアは「今週どのお客様を優先するか」を見やすくする並び替え用の目安だよ📊 細かい配点は内部設定なので、まずはスコア順の上位から動いてみてね！';}},
   {q:'提案依頼ボタンって何？',a:'再訪タブの「連続留守カウント」の右にあるボタン！タップで ❌提案依頼未取得 ⇔ ⭕提案依頼取得 を切替。提案依頼の取得はお客様の意思表示なのでスコアが大きく上がるよ(+15)😊 ベストは「3:連想」でテストクロージングし、動機を引き上げながら取得すること💡 取得すると10客・40客リストにも⭕提案依頼が出るよ。'},
-  {q:'駅徒歩フラグって何？',a:'計画地の最寄り駅からの徒歩区分だよ🚉 計画地の「🚉最寄り駅 徒歩」ボタンをタップで 未確認→〜10分→〜20分→21分以上 と切り替わるよ（同行ボタンと同じ要領）。〜10分は加点(+2)、21分以上は減点(-2)＆赤フラグ（一覧・課分析にも表示）。分数は地図で一度確認して印を付けるだけでOK😊'},
+  {q:'立地の点って何？',a:'スコアの「🚉 立地」は、計画地の賃料と駅からの近さを合わせて見る枠だよ🚉 計画規模に入れた賃料（1K・1L・2L）の文字と駅徒歩の分の文字から出して、両方あるときは低い方を重めに見るよ。片方だけならその文字だけで決まるよ。賃料も分も空のカードは、計画地の「🚉最寄り駅 徒歩」ボタンの区分で今までどおり決まるよ（未確認は0点）。駅から遠い区分は赤フラグ（一覧・課分析にも表示）。分数は地図で一度確認して入れるだけでOK😊'},
   {q:'現在地ボタンって何？',a:'初訪タブの住所欄の下にある📍現在地取得ボタン！GPSで現在地を取得して住所をクリップボードにコピーするよ。訪問先でそのまま貼り付けて使えるね😊'},
   {q:'光速入力モードって何？',a:'訪問の合間に、スマホで見込みカードをサッと作るための入力モードだよ⚡<br>氏名・現状・住所（自宅）・計画地・購買心理ステージ・会話状況・計画地備考だけを入力できるよ。<br>詳しい情報は、あとで通常の見込みカードから追記してね😊'},
   {q:'光速入力モードはどこから開く？',a:'スマホの一覧画面で、上部の<b>z.Aibisタイトルをタップ</b>すると開くよ⚡<br>PCでは表示されないから、PCは従来どおり「＋新規」を使ってね。'},
@@ -8980,8 +9111,8 @@ var AIBIS_FAQ=[
 ];
 function getAibisQuick(){
   return isMob
-    ?['どんなのが候補?','聞くべき事は?','自己分析ダッシュボードって何？','生産緑地について','購買心理とは?','会話状況とは?','戦略協議ってどう使うの？','保存ってどうやるの？','印刷ってどう使うの？','PCにデータを送るには？','音声入力のコツは?','困ったとき']
-    :['どんなのが候補?','聞くべき事は?','自己分析ダッシュボードって何？','生産緑地について','購買心理とは?','会話状況とは?','戦略協議ってどう使うの？','保存ってどうやるの？','印刷ってどう使うの？','利回り','音声入力のコツは?','困ったとき'];
+    ?['どんなのが候補?','十箇条:家族','十箇条:土地の量','十箇条:持ち方','自己分析ダッシュボードって何？','生産緑地について','購買心理とは?','会話状況とは?','戦略協議ってどう使うの？','保存ってどうやるの？','印刷ってどう使うの？','PCにデータを送るには？','音声入力のコツは?','困ったとき']
+    :['どんなのが候補?','十箇条:家族','十箇条:土地の量','十箇条:持ち方','自己分析ダッシュボードって何？','生産緑地について','購買心理とは?','会話状況とは?','戦略協議ってどう使うの？','保存ってどうやるの？','印刷ってどう使うの？','利回り','音声入力のコツは?','困ったとき'];
 }
 var aibisChatLog=[];
 
@@ -9100,6 +9231,7 @@ function sendAibisMsg(){
   var matched=null;
   for(var i=0;i<AIBIS_FAQ.length;i++){
     var fq=AIBIS_FAQ[i].q.toLowerCase();
+    if(AIBIS_FAQ[i].exact){ if(qLow===fq){ matched=AIBIS_FAQ[i]; break; } continue; }
     if(qLow===fq||qLow.indexOf(fq)>=0||fq.indexOf(qLow)>=0){ matched=AIBIS_FAQ[i]; break; }
   }
   var fb=['うーん、それはまだ私の知識にないかも😊 マニュアルの「🆘 困ったとき」を見てみてね！','その用語はまだ勉強中だよ😓 マニュアルの「🆘 困ったとき」を見てみてね！','マニュアルの「🆘 困ったとき」を見てみてね😊'];
@@ -15739,6 +15871,27 @@ function lastContactDays(c){
 // 放置検知（心理0-3の再訪客が“無に帰す”前に。初期客ほど猶予短い・暫定値）
 var NEGLECT_GRACE=[12,14,21,14]; // stage 0,1,2,3 の最終接触許容日数
 function isNeglected03(c){ var st=+(c.stage||0); if(st>3) return false; var d=lastContactDays(c); if(d<0) return false; return d > (NEGLECT_GRACE[st]||14); }
+/* ===== #74 初期見込みの長期無接触（2026-12-09 高田さん「#74 作り始めていいよ。」・決めはすべて仮） =====
+ * 1か月＝担当への声かけ、2か月＝課長による担当見直しの候補。知らせるだけで、担当は自動で替えない。
+ * 決めはこの1つの設定に集める（変えるときはこの行を直して出し直す。画面からは変えない＝保存データの形を変えない）。
+ *   nudge/review：声かけ・見直しの日数（以上）／maxStage：初期見込み＝心理ステージ0〜この値
+ *   skipRanks：外す追客ランク／skipDrop：打ち切り（ZWL.isDrop）／skipPark：寝かせ（ZWL.tempoDiff の park）
+ *   skipWait：時期待ち（d_trigger_when が今月より先の年月）／skipLandLead：土地見込み
+ * 日数は lastContactDays（放置注意・無接触21日と同じ数え方。留守は数えない・先の日付の行があれば出ない）。
+ * 担当替えで日数を0に戻す仕組みは保存データの形の変更なので、ここには入れない（別の承認）。 */
+var INITIAL_IDLE={nudge:30, review:60, maxStage:2, skipRanks:['A','S','E','X'], skipDrop:true, skipPark:true, skipWait:true, skipLandLead:true};
+function _zWaitTiming(c){ var w=String((c&&c.d_trigger_when)||''); if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(w)) return false; return w>_zToday10().slice(0,7); }
+function zInitialIdle(c){
+  var S=INITIAL_IDLE; if(!c) return null;
+  var st=+(c.stage||0); if(!(Number.isInteger(st)&&st>=0&&st<=S.maxStage)) return null;
+  if(S.skipRanks.indexOf(String(c.pursuit_judge||''))>=0) return null;
+  if(S.skipDrop&&typeof ZWL!=='undefined'&&ZWL.isDrop(c)) return null;
+  if(S.skipLandLead&&typeof _isLandLead==='function'&&_isLandLead(c)) return null;
+  if(S.skipPark&&typeof ZWL!=='undefined'&&ZWL.tempoDiff(c).state==='park') return null;
+  if(S.skipWait&&_zWaitTiming(c)) return null;
+  var d=lastContactDays(c); if(d<S.nudge) return null;
+  return {days:d, level:(d>=S.review?'review':'nudge')};
+}
 /* ===== Phase3: 契約前進チェックリスト（既存データのみ・入力欄追加なし） ===== */
 function zContractGaps(c){
   var st=+(c.stage||0), fut=_zAppoDates(c).some(function(d){return d>=_zToday10();});
@@ -21395,7 +21548,7 @@ window.clickCardTab=clickCardTab;
 // ===== フォーム =====
 var TF = ['f_disc','f_name','f_social','f_genjo','f_tel','f_addr','f_plan',
   'f_sreason','f_soutei','f_oldrent','f_parking','f_jitaku','f_ryokuchi','f_landasset','f_rosenka','f_chishaku','f_m2','f_maguchi','f_youto',
-  'f_kb','f_ky','f_chiku','f_kuushitsu','f_kuushitsu_aki','f_kuubi','f_fambiko','f_kouzou','f_kosu','f_kai','f_prate','f_m2tanka','f_chusharyo',
+  'f_kb','f_ky','f_chiku','f_kuushitsu','f_kuushitsu_aki','f_kuubi','f_fambiko','f_kouzou','f_kosu','f_kai','f_prate','f_chinryo_1k','f_chinryo_1l','f_chinryo_2l','f_ekitoho_min','f_chusharyo',
   'f_content','f_rjdate','f_pjdate','f_r4eyes','f_p4eyes','f_content_rec','f_dtrigger','f_dtrigger_when',
   'f_am_fund','f_am_nouki_when','f_tk_key',
   'f_ai_summary','f_ai_memo'];
@@ -21408,7 +21561,7 @@ var TFmap = {
   f_kb:'kenpei_b', f_ky:'kenpei_y', f_chiku:'chikunen',
   f_kuushitsu:'kuushitsu', f_kuushitsu_aki:'kuushitsu_aki', f_kuubi:'kuushitsu_bikou', f_fambiko:'family_bikou',
   f_kouzou:'kouzou', f_kosu:'kosu', f_kai:'kaisuu', f_prate:'prate',
-  f_m2tanka:'m2tanka', f_chusharyo:'chusharyo',
+  f_chinryo_1k:'chinryo_1k', f_chinryo_1l:'chinryo_1l', f_chinryo_2l:'chinryo_2l', f_ekitoho_min:'ekitoho_min', f_chusharyo:'chusharyo',
   f_content:'initial_content', f_dtrigger:'d_trigger', f_dtrigger_when:'d_trigger_when',
   f_am_fund:'am_fund', f_am_nouki_when:'am_nouki_when',
   f_tk_key:'tk_key',
@@ -21544,11 +21697,18 @@ function fillForm(c) {
     var key=TFmap[fid];
     var val=c[key]||'';
     // 金額フィールドはカンマ付きで表示
-    if(['rosenka','m2tanka','chusharyo'].indexOf(key)>=0 && val!==''){
+    if(['rosenka','chusharyo'].indexOf(key)>=0 && val!==''){
       val=Number(String(val).replace(/,/g,'')).toLocaleString('ja-JP');
     }
+    // 賃料：文字はそのまま、それ以外は rbYenNorm で有効な額のときだけ出す（配列・オブジェクトなどは空で出す）
+    if(['chinryo_1k','chinryo_1l','chinryo_2l'].indexOf(key)>=0 && typeof c[key]!=='string') val=(typeof rbYenNorm==='function')?rbYenNorm(c[key]):'';
     el.value=val;
   });
+  // 駅徒歩の分：有効な分（1〜99）だけ出す。分から導いた区分が保存の区分（ekitoho）と食い違えば、区分を正として分の欄を空で出す
+  var _ekm=document.getElementById('f_ekitoho_min');
+  if(_ekm && typeof rbMinAgreed==='function'){ _ekm.value=rbMinAgreed(c); }
+  // 賃料と徒歩の文字の札（段3）：開いたときは描くだけ（動かさない）
+  if(typeof paintRentBands==='function') paintRentBands(false);
   // メール：保存値を ID＋ドメイン に分解
   (function(){
     var elc=document.getElementById('f_email_local'); if(!elc) return;
@@ -21627,9 +21787,13 @@ function collectForm() {
   if(c.name) c.name=c.name.replace(/[\s　]+/g,'');
   ['address','plan_address'].forEach(function(k){ if(c[k]) c[k]=cleanAddr(c[k]); });
   // 金額フィールドのカンマを除去して保存
-  ['rosenka','m2tanka','chusharyo'].forEach(function(k){
+  ['rosenka','chusharyo'].forEach(function(k){
     if(c[k]) c[k]=String(c[k]).replace(/,/g,'');
   });
+  // 1K・1L・2L の賃料（円/㎡）は半角数字だけで保存（全角→半角・カンマと空白・末尾の「円」「円/㎡」などを落とす。shared/score.js の rbYenNorm）。数字だけにならなければ空
+  if(typeof rbYenNorm==='function') ['chinryo_1k','chinryo_1l','chinryo_2l'].forEach(function(k){ c[k]=rbYenNorm(c[k]); });
+  // 駅徒歩の分は 1〜99 の整数の文字列（それ以外は空）。有効な分があれば区分（ekitoho）も導き直す。分が空なら区分は変えない
+  if(typeof ekitohoMinNorm==='function'){ c.ekitoho_min=ekitohoMinNorm(c.ekitoho_min); if(c.ekitoho_min) c.ekitoho=ekitohoFromMin(c.ekitoho_min); }
   var hz=document.getElementById('f_hatazao'); c.hatazao=hz?hz.checked:false;
   var _pq=document.getElementById('f_proposal_quality'); if(_pq) c.proposal_req_quality=_pq.value;
   var _pp=document.getElementById('f_post_proposal'); if(_pp) c.post_proposal_status=_pp.value;
@@ -22890,6 +23054,8 @@ function confirmImport(imp){
   }
   var _sl1c=_sealedFor1c(imp); // 段階1c: 封筒から開けたカードを含むときは送り手の扱いを出す
   if(_sl1c){ msg+='<br><br>'+_sealedSenderNotes1c(_sl1c).map(function(l){ return e(l); }).join('<br>'); }
+  var _dup74=_overwriteDupCount74(imp); // #74 段0: 上書きで同じ ID のカードが2枚になるときは件数だけを知らせる（上書きを選べるときだけ。封筒ですでにマージだけなら出さない）
+  if(_dup74 && isMgrUnlocked() && !(_sl1c && (_sl1c.unregistered || _sl1c.revoked || _sl1c.plain || Object.keys(_sl1c.mismatch||{}).length))){ msg+='<br><br>'+e('⚠ この端末では別の担当になっている同じカードが'+_dup74+'件あります。上書きすると同じカードが2枚になるため、マージだけで読み込みます（上書きは選べません）'); }
   msg+='<br><br>'
     +'<div style="display:flex;gap:8px;margin-top:4px">'
     +'<button onclick="closeAibisAlert();doMerge(window._pendingImport)" class="bp" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">はい、読み込む</button>'
@@ -22897,6 +23063,15 @@ function confirmImport(imp){
     +'</div>';
   window._pendingImport=imp;
   aibisAlert(msg);
+}
+// #74 段0（2026-12-09 高田さん承認）: 上書きは取り込む担当名と同じ担当のカードを消して足すだけで ID を見ない。同じ ID の今のカードが取り込む担当名の
+// どれでもない担当（＝消されずに残る）なら同じ ID のカードが2枚になるので、その取り込むカードの件数を返す（0 なら上書きを選べる）。今すでに端末にある同じ ID の2枚は直さない（消さない）
+function _overwriteDupCount74(imp){
+  var names=[], left=[], n=0; // left: 消されずに残るカードの ID（doMerge と同じく === で比べる。数の 1 と文字の "1" は別）
+  imp.forEach(function(c){ var m=c.manager||''; if(m && names.indexOf(m)<0) names.push(m); });
+  (Array.isArray(cards)?cards:[]).forEach(function(c){ if(c && c.id!=null && names.indexOf(c.manager||'')<0) left.push(c.id); });
+  imp.forEach(function(c){ if(c && c.id!=null && left.indexOf(c.id)>=0) n++; });
+  return n;
 }
 function askMergeMode(imp){
   var names=[];
@@ -22907,6 +23082,7 @@ function askMergeMode(imp){
   var isManager=isMgrUnlocked();
   if(!isManager||cards.length===0) return Promise.resolve('merge');
   var _sl1c=_sealedFor1c(imp); if(_sl1c && (_sl1c.unregistered || _sl1c.revoked || _sl1c.plain || Object.keys(_sl1c.mismatch||{}).length)) return Promise.resolve('merge'); // 段階1c: 未登録の端末からの封筒は上書きを選べない（段階1d-5: 取り消した端末・担当名の食い違いも。段3: 平文と一緒に選んだときも）  [SUPERSEDED 段階1d] 旧: if(_sl1c && _sl1c.unregistered)  [SUPERSEDED 段階1d] 旧: if(_sl1c && (_sl1c.unregistered || _sl1c.revoked || Object.keys(_sl1c.mismatch||{}).length))
+  if(_overwriteDupCount74(imp)) return Promise.resolve('merge'); // #74 段0: 上書きで同じ ID のカードが2枚になるときは上書きを選べない（知らせは confirmImport）
   var nameStr=names.map(function(x){return e(nmSan(x));}).join('・');
 
   return new Promise(function(resolve){
@@ -23920,6 +24096,19 @@ function buildInitVisitHTML(c,opt){
   var maeHTML=maeList.map(function(m){return '<span class="pbtn'+(maefuri.indexOf(m)>=0?' active':'')+'">'+e(m)+'</span>';}).join('');
   var pj=c.pursuit_judge||'';
   var pjColor=(typeof RANK_COLOR!=="undefined"&&RANK_COLOR[pj])||'rgba(255,255,255,0.4)';
+  /* 賃料単価の欄 第4版 段5：計画規模に固定の4行（1K・1L・2L の賃料〔円/㎡〕と駅徒歩の分）。空でも4行（手書き用の下線）。
+   * 値と文字は shared/score.js の関数で出す（徒歩の文字は画面の札・スコアと同じ rbWalkBand。分の値は区分とそろうときだけ）。白黒の文字と下線だけ・立地は載せない */
+  var _rbMin=rbMinAgreed(c);
+  var rbRowsHTML=[['1K',rbYen(c.chinryo_1k),'円/㎡','賃料'],['1L',rbYen(c.chinryo_1l),'円/㎡','賃料'],['2L',rbYen(c.chinryo_2l),'円/㎡','賃料'],['駅徒歩',_rbMin,'分','徒歩']].map(function(r){
+    var v=(r[1]===null||r[1]==='')?'':String(r[1]);
+    var lab=r[3]==='徒歩'?rbWalkBand(c):(v?rbRentBandOf(r[1]):'');
+    if(v && r[3]==='賃料') v=v.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return '<div class="rbp-row" style="display:flex;align-items:flex-end;gap:3pt;font-size:9pt;line-height:1.2;white-space:nowrap">'
+      +'<span style="width:10mm;font-weight:700">'+e(r[0])+'</span>'
+      +'<span class="rbp-v" style="display:inline-block;width:16mm;min-height:4mm;border-bottom:0.75pt solid;text-align:right;padding-right:1mm">'+e(v)+'</span>'
+      +'<span>'+e(r[2])+'</span><span style="margin-left:2mm">'+e(r[3])+'</span>'
+      +'<span class="rbp-b" style="display:inline-block;width:5mm;min-height:4mm;border-bottom:0.75pt solid;text-align:center;font-weight:700">'+e(lab)+'</span></div>';
+  }).join('');
   var html=opt.noTitle?'':('<div class="h2 init">📋 見込みカード'+(pj?'<span style="margin-left:auto;font-size:22pt;font-weight:900;color:'+pjColor+'">'+pj+'</span>':'')+'</div>');
   html+='<div class="sec"><div class="row3">'
     +'<div class="field"><span class="label">氏名</span><span class="val">'+(c.name?e(c.name)+'様':'')+'</span></div>'
@@ -23958,7 +24147,7 @@ function buildInitVisitHTML(c,opt){
     +'<div class="field"><span class="label">構造</span><span class="val">'+e(c.kouzou)+'</span></div>'
     +'<div class="field"><span class="label">戸並び</span><span class="val">'+e(c.kosu)+'</span></div>'
     +'<div class="field"><span class="label">階数</span><span class="val">'+e(c.kaisuu)+'</span></div>'
-    +'</div></div>'
+    +'</div>'+rbRowsHTML+'</div>'
     +'</div>'
     +'<div class="sec green" style="margin-bottom:0"><div class="stitle">🚶 行動プロセス</div>'
     +'<div style="margin-bottom:1.5mm"><span class="label">会話状況</span><div class="stsel">'+kaiwaHTML+'</div></div>'
@@ -24618,18 +24807,79 @@ function getAlias(realName){
   }
   return window._aliasMap[realName];
 }
+// 区市町村の名前の表（プロンプト抽出で住所を伏せる所だけで使う。住所ソートには使わない。カメラの aibis_muni_v1 とは別）
+// 出典：政府統計の総合窓口(e-Stat)「市区町村を探す」（https://www.e-stat.go.jp/municipalities/cities/areacode）を加工して作成・基準日 2026-12-13
+// 1行が1つの都道府県：[都道府県, 空白区切りの名前]。名前は市（政令市は市まで）・東京都の特別区・郡＋町村（郡の無い町村は入れない）
+// 社名の略称の見張り（check 30b）に当たる3つ（大阪府の市1つ・沖縄県島尻郡の村2つ。名前に社名の略称の字を含む）は入れていない。この3つの住所は（所在略）になる
+var _MUNI_TBL=[
+['北海道','札幌市 函館市 小樽市 旭川市 室蘭市 釧路市 帯広市 北見市 夕張市 岩見沢市 網走市 留萌市 苫小牧市 稚内市 美唄市 芦別市 江別市 赤平市 紋別市 士別市 名寄市 三笠市 根室市 千歳市 滝川市 砂川市 歌志内市 深川市 富良野市 登別市 恵庭市 伊達市 北広島市 石狩市 北斗市'],
+['青森県','青森市 弘前市 八戸市 黒石市 五所川原市 十和田市 三沢市 むつ市 つがる市 平川市 東津軽郡平内町 東津軽郡今別町 東津軽郡蓬田村 東津軽郡外ヶ浜町 西津軽郡鰺ヶ沢町 西津軽郡深浦町 中津軽郡西目屋村 南津軽郡藤崎町 南津軽郡大鰐町 南津軽郡田舎館村 北津軽郡板柳町 北津軽郡鶴田町 北津軽郡中泊町 上北郡野辺地町 上北郡七戸町 上北郡六戸町 上北郡横浜町 上北郡東北町 上北郡六ヶ所村 上北郡おいらせ町 下北郡大間町 下北郡東通村 下北郡風間浦村 下北郡佐井村 三戸郡三戸町 三戸郡五戸町 三戸郡田子町 三戸郡南部町 三戸郡階上町 三戸郡新郷村'],
+['岩手県','盛岡市 宮古市 大船渡市 花巻市 北上市 久慈市 遠野市 一関市 陸前高田市 釜石市 二戸市 八幡平市 奥州市 滝沢市 岩手郡雫石町 岩手郡葛巻町 岩手郡岩手町 紫波郡紫波町 紫波郡矢巾町 和賀郡西和賀町 胆沢郡金ケ崎町 西磐井郡平泉町 気仙郡住田町 上閉伊郡大槌町 下閉伊郡山田町 下閉伊郡岩泉町 下閉伊郡田野畑村 下閉伊郡普代村 九戸郡軽米町 九戸郡野田村 九戸郡九戸村 九戸郡洋野町 二戸郡一戸町'],
+['宮城県','仙台市 石巻市 塩竈市 気仙沼市 白石市 名取市 角田市 多賀城市 岩沼市 登米市 栗原市 東松島市 大崎市 富谷市 刈田郡蔵王町 刈田郡七ヶ宿町 柴田郡大河原町 柴田郡村田町 柴田郡柴田町 柴田郡川崎町 伊具郡丸森町 亘理郡亘理町 亘理郡山元町 宮城郡松島町 宮城郡七ヶ浜町 宮城郡利府町 黒川郡大和町 黒川郡大郷町 黒川郡大衡村 加美郡色麻町 加美郡加美町 遠田郡涌谷町 遠田郡美里町 牡鹿郡女川町 本吉郡南三陸町'],
+['秋田県','秋田市 能代市 横手市 大館市 男鹿市 湯沢市 鹿角市 由利本荘市 潟上市 大仙市 北秋田市 にかほ市 仙北市 鹿角郡小坂町 北秋田郡上小阿仁村 山本郡藤里町 山本郡三種町 山本郡八峰町 南秋田郡五城目町 南秋田郡八郎潟町 南秋田郡井川町 南秋田郡大潟村 仙北郡美郷町 雄勝郡羽後町 雄勝郡東成瀬村'],
+['山形県','山形市 米沢市 鶴岡市 酒田市 新庄市 寒河江市 上山市 村山市 長井市 天童市 東根市 尾花沢市 南陽市 東村山郡山辺町 東村山郡中山町 西村山郡河北町 西村山郡西川町 西村山郡朝日町 西村山郡大江町 北村山郡大石田町 最上郡金山町 最上郡最上町 最上郡舟形町 最上郡真室川町 最上郡大蔵村 最上郡鮭川村 最上郡戸沢村 東置賜郡高畠町 東置賜郡川西町 西置賜郡小国町 西置賜郡白鷹町 西置賜郡飯豊町 東田川郡三川町 東田川郡庄内町 飽海郡遊佐町'],
+['福島県','福島市 会津若松市 郡山市 いわき市 白河市 須賀川市 喜多方市 相馬市 二本松市 田村市 南相馬市 伊達市 本宮市 伊達郡桑折町 伊達郡国見町 伊達郡川俣町 安達郡大玉村 岩瀬郡鏡石町 岩瀬郡天栄村 南会津郡下郷町 南会津郡檜枝岐村 南会津郡只見町 南会津郡南会津町 耶麻郡北塩原村 耶麻郡西会津町 耶麻郡磐梯町 耶麻郡猪苗代町 河沼郡会津坂下町 河沼郡湯川村 河沼郡柳津町 大沼郡三島町 大沼郡金山町 大沼郡昭和村 大沼郡会津美里町 西白河郡西郷村 西白河郡泉崎村 西白河郡中島村 西白河郡矢吹町 東白川郡棚倉町 東白川郡矢祭町 東白川郡塙町 東白川郡鮫川村 石川郡石川町 石川郡玉川村 石川郡平田村 石川郡浅川町 石川郡古殿町 田村郡三春町 田村郡小野町 双葉郡広野町 双葉郡楢葉町 双葉郡富岡町 双葉郡川内村 双葉郡大熊町 双葉郡双葉町 双葉郡浪江町 双葉郡葛尾村 相馬郡新地町 相馬郡飯舘村'],
+['茨城県','水戸市 日立市 土浦市 古河市 石岡市 結城市 龍ケ崎市 下妻市 常総市 常陸太田市 高萩市 北茨城市 笠間市 取手市 牛久市 つくば市 ひたちなか市 鹿嶋市 潮来市 守谷市 常陸大宮市 那珂市 筑西市 坂東市 稲敷市 かすみがうら市 桜川市 神栖市 行方市 鉾田市 つくばみらい市 小美玉市 東茨城郡茨城町 東茨城郡大洗町 東茨城郡城里町 那珂郡東海村 久慈郡大子町 稲敷郡美浦村 稲敷郡阿見町 稲敷郡河内町 結城郡八千代町 猿島郡五霞町 猿島郡境町 北相馬郡利根町'],
+['栃木県','宇都宮市 足利市 栃木市 佐野市 鹿沼市 日光市 小山市 真岡市 大田原市 矢板市 那須塩原市 さくら市 那須烏山市 下野市 河内郡上三川町 芳賀郡益子町 芳賀郡茂木町 芳賀郡市貝町 芳賀郡芳賀町 下都賀郡壬生町 下都賀郡野木町 塩谷郡塩谷町 塩谷郡高根沢町 那須郡那須町 那須郡那珂川町'],
+['群馬県','前橋市 高崎市 桐生市 伊勢崎市 太田市 沼田市 館林市 渋川市 藤岡市 富岡市 安中市 みどり市 北群馬郡榛東村 北群馬郡吉岡町 多野郡上野村 多野郡神流町 甘楽郡下仁田町 甘楽郡南牧村 甘楽郡甘楽町 吾妻郡中之条町 吾妻郡長野原町 吾妻郡嬬恋村 吾妻郡草津町 吾妻郡高山村 吾妻郡東吾妻町 利根郡片品村 利根郡川場村 利根郡昭和村 利根郡みなかみ町 佐波郡玉村町 邑楽郡板倉町 邑楽郡明和町 邑楽郡千代田町 邑楽郡大泉町 邑楽郡邑楽町'],
+['埼玉県','さいたま市 川越市 熊谷市 川口市 行田市 秩父市 所沢市 飯能市 加須市 本庄市 東松山市 春日部市 狭山市 羽生市 鴻巣市 深谷市 上尾市 草加市 越谷市 蕨市 戸田市 入間市 朝霞市 志木市 和光市 新座市 桶川市 久喜市 北本市 八潮市 富士見市 三郷市 蓮田市 坂戸市 幸手市 鶴ヶ島市 日高市 吉川市 ふじみ野市 白岡市 北足立郡伊奈町 入間郡三芳町 入間郡毛呂山町 入間郡越生町 比企郡滑川町 比企郡嵐山町 比企郡小川町 比企郡川島町 比企郡吉見町 比企郡鳩山町 比企郡ときがわ町 秩父郡横瀬町 秩父郡皆野町 秩父郡長瀞町 秩父郡小鹿野町 秩父郡東秩父村 児玉郡美里町 児玉郡神川町 児玉郡上里町 大里郡寄居町 南埼玉郡宮代町 北葛飾郡杉戸町 北葛飾郡松伏町'],
+['千葉県','千葉市 銚子市 市川市 船橋市 館山市 木更津市 松戸市 野田市 茂原市 成田市 佐倉市 東金市 旭市 習志野市 柏市 勝浦市 市原市 流山市 八千代市 我孫子市 鴨川市 鎌ケ谷市 君津市 富津市 浦安市 四街道市 袖ケ浦市 八街市 印西市 白井市 富里市 南房総市 匝瑳市 香取市 山武市 いすみ市 大網白里市 印旛郡酒々井町 印旛郡栄町 香取郡神崎町 香取郡多古町 香取郡東庄町 山武郡九十九里町 山武郡芝山町 山武郡横芝光町 長生郡一宮町 長生郡睦沢町 長生郡長生村 長生郡白子町 長生郡長柄町 長生郡長南町 夷隅郡大多喜町 夷隅郡御宿町 安房郡鋸南町'],
+['東京都','千代田区 中央区 港区 新宿区 文京区 台東区 墨田区 江東区 品川区 目黒区 大田区 世田谷区 渋谷区 中野区 杉並区 豊島区 北区 荒川区 板橋区 練馬区 足立区 葛飾区 江戸川区 八王子市 立川市 武蔵野市 三鷹市 青梅市 府中市 昭島市 調布市 町田市 小金井市 小平市 日野市 東村山市 国分寺市 国立市 福生市 狛江市 東大和市 清瀬市 東久留米市 武蔵村山市 多摩市 稲城市 羽村市 あきる野市 西東京市 西多摩郡瑞穂町 西多摩郡日の出町 西多摩郡檜原村 西多摩郡奥多摩町'],
+['神奈川県','横浜市 川崎市 相模原市 横須賀市 平塚市 鎌倉市 藤沢市 小田原市 茅ヶ崎市 逗子市 三浦市 秦野市 厚木市 大和市 伊勢原市 海老名市 座間市 南足柄市 綾瀬市 三浦郡葉山町 高座郡寒川町 中郡大磯町 中郡二宮町 足柄上郡中井町 足柄上郡大井町 足柄上郡松田町 足柄上郡山北町 足柄上郡開成町 足柄下郡箱根町 足柄下郡真鶴町 足柄下郡湯河原町 愛甲郡愛川町 愛甲郡清川村'],
+['新潟県','新潟市 長岡市 三条市 柏崎市 新発田市 小千谷市 加茂市 十日町市 見附市 村上市 燕市 糸魚川市 妙高市 五泉市 上越市 阿賀野市 佐渡市 魚沼市 南魚沼市 胎内市 北蒲原郡聖籠町 西蒲原郡弥彦村 南蒲原郡田上町 東蒲原郡阿賀町 三島郡出雲崎町 南魚沼郡湯沢町 中魚沼郡津南町 刈羽郡刈羽村 岩船郡関川村 岩船郡粟島浦村'],
+['富山県','富山市 高岡市 魚津市 氷見市 滑川市 黒部市 砺波市 小矢部市 南砺市 射水市 中新川郡舟橋村 中新川郡上市町 中新川郡立山町 下新川郡入善町 下新川郡朝日町'],
+['石川県','金沢市 七尾市 小松市 輪島市 珠洲市 加賀市 羽咋市 かほく市 白山市 能美市 野々市市 能美郡川北町 河北郡津幡町 河北郡内灘町 羽咋郡志賀町 羽咋郡宝達志水町 鹿島郡中能登町 鳳珠郡穴水町 鳳珠郡能登町'],
+['福井県','福井市 敦賀市 小浜市 大野市 勝山市 鯖江市 あわら市 越前市 坂井市 吉田郡永平寺町 今立郡池田町 南条郡南越前町 丹生郡越前町 三方郡美浜町 大飯郡高浜町 大飯郡おおい町 三方上中郡若狭町'],
+['山梨県','甲府市 富士吉田市 都留市 山梨市 大月市 韮崎市 南アルプス市 北杜市 甲斐市 笛吹市 上野原市 甲州市 中央市 西八代郡市川三郷町 南巨摩郡早川町 南巨摩郡身延町 南巨摩郡南部町 南巨摩郡富士川町 中巨摩郡昭和町 南都留郡道志村 南都留郡西桂町 南都留郡忍野村 南都留郡山中湖村 南都留郡鳴沢村 南都留郡富士河口湖町 北都留郡小菅村 北都留郡丹波山村'],
+['長野県','長野市 松本市 上田市 岡谷市 飯田市 諏訪市 須坂市 小諸市 伊那市 駒ヶ根市 中野市 大町市 飯山市 茅野市 塩尻市 佐久市 千曲市 東御市 安曇野市 南佐久郡小海町 南佐久郡川上村 南佐久郡南牧村 南佐久郡南相木村 南佐久郡北相木村 南佐久郡佐久穂町 北佐久郡軽井沢町 北佐久郡御代田町 北佐久郡立科町 小県郡青木村 小県郡長和町 諏訪郡下諏訪町 諏訪郡富士見町 諏訪郡原村 上伊那郡辰野町 上伊那郡箕輪町 上伊那郡飯島町 上伊那郡南箕輪村 上伊那郡中川村 上伊那郡宮田村 下伊那郡松川町 下伊那郡高森町 下伊那郡阿南町 下伊那郡阿智村 下伊那郡平谷村 下伊那郡根羽村 下伊那郡下條村 下伊那郡売木村 下伊那郡天龍村 下伊那郡泰阜村 下伊那郡喬木村 下伊那郡豊丘村 下伊那郡大鹿村 木曽郡上松町 木曽郡南木曽町 木曽郡木祖村 木曽郡王滝村 木曽郡大桑村 木曽郡木曽町 東筑摩郡麻績村 東筑摩郡生坂村 東筑摩郡山形村 東筑摩郡朝日村 東筑摩郡筑北村 北安曇郡池田町 北安曇郡松川村 北安曇郡白馬村 北安曇郡小谷村 埴科郡坂城町 上高井郡小布施町 上高井郡高山村 下高井郡山ノ内町 下高井郡木島平村 下高井郡野沢温泉村 上水内郡信濃町 上水内郡小川村 上水内郡飯綱町 下水内郡栄村'],
+['岐阜県','岐阜市 大垣市 高山市 多治見市 関市 中津川市 美濃市 瑞浪市 羽島市 恵那市 美濃加茂市 土岐市 各務原市 可児市 山県市 瑞穂市 飛騨市 本巣市 郡上市 下呂市 海津市 羽島郡岐南町 羽島郡笠松町 養老郡養老町 不破郡垂井町 不破郡関ケ原町 安八郡神戸町 安八郡輪之内町 安八郡安八町 揖斐郡揖斐川町 揖斐郡大野町 揖斐郡池田町 本巣郡北方町 加茂郡坂祝町 加茂郡富加町 加茂郡川辺町 加茂郡七宗町 加茂郡八百津町 加茂郡白川町 加茂郡東白川村 可児郡御嵩町 大野郡白川村'],
+['静岡県','静岡市 浜松市 沼津市 熱海市 三島市 富士宮市 伊東市 島田市 富士市 磐田市 焼津市 掛川市 藤枝市 御殿場市 袋井市 下田市 裾野市 湖西市 伊豆市 御前崎市 菊川市 伊豆の国市 牧之原市 賀茂郡東伊豆町 賀茂郡河津町 賀茂郡南伊豆町 賀茂郡松崎町 賀茂郡西伊豆町 田方郡函南町 駿東郡清水町 駿東郡長泉町 駿東郡小山町 榛原郡吉田町 榛原郡川根本町 周智郡森町'],
+['愛知県','名古屋市 豊橋市 岡崎市 一宮市 瀬戸市 半田市 春日井市 豊川市 津島市 碧南市 刈谷市 豊田市 安城市 西尾市 蒲郡市 犬山市 常滑市 江南市 小牧市 稲沢市 新城市 東海市 大府市 知多市 知立市 尾張旭市 高浜市 岩倉市 豊明市 日進市 田原市 愛西市 清須市 北名古屋市 弥富市 みよし市 あま市 長久手市 愛知郡東郷町 西春日井郡豊山町 丹羽郡大口町 丹羽郡扶桑町 海部郡大治町 海部郡蟹江町 海部郡飛島村 知多郡阿久比町 知多郡東浦町 知多郡南知多町 知多郡美浜町 知多郡武豊町 額田郡幸田町 北設楽郡設楽町 北設楽郡東栄町 北設楽郡豊根村'],
+['三重県','津市 四日市市 伊勢市 松阪市 桑名市 鈴鹿市 名張市 尾鷲市 亀山市 鳥羽市 熊野市 いなべ市 志摩市 伊賀市 桑名郡木曽岬町 員弁郡東員町 三重郡菰野町 三重郡朝日町 三重郡川越町 多気郡多気町 多気郡明和町 多気郡大台町 度会郡玉城町 度会郡度会町 度会郡大紀町 度会郡南伊勢町 北牟婁郡紀北町 南牟婁郡御浜町 南牟婁郡紀宝町'],
+['滋賀県','大津市 彦根市 長浜市 近江八幡市 草津市 守山市 栗東市 甲賀市 野洲市 湖南市 高島市 東近江市 米原市 蒲生郡日野町 蒲生郡竜王町 愛知郡愛荘町 犬上郡豊郷町 犬上郡甲良町 犬上郡多賀町'],
+['京都府','京都市 福知山市 舞鶴市 綾部市 宇治市 宮津市 亀岡市 城陽市 向日市 長岡京市 八幡市 京田辺市 京丹後市 南丹市 木津川市 乙訓郡大山崎町 久世郡久御山町 綴喜郡井手町 綴喜郡宇治田原町 相楽郡笠置町 相楽郡和束町 相楽郡精華町 相楽郡南山城村 船井郡京丹波町 与謝郡伊根町 与謝郡与謝野町'],
+['大阪府','大阪市 堺市 岸和田市 豊中市 池田市 吹田市 泉大津市 高槻市 貝塚市 守口市 枚方市 茨木市 八尾市 泉佐野市 富田林市 寝屋川市 河内長野市 松原市 和泉市 箕面市 柏原市 羽曳野市 門真市 摂津市 高石市 藤井寺市 東大阪市 泉南市 四條畷市 交野市 大阪狭山市 阪南市 三島郡島本町 豊能郡豊能町 豊能郡能勢町 泉北郡忠岡町 泉南郡熊取町 泉南郡田尻町 泉南郡岬町 南河内郡太子町 南河内郡河南町 南河内郡千早赤阪村'],
+['兵庫県','神戸市 姫路市 尼崎市 明石市 西宮市 洲本市 芦屋市 伊丹市 相生市 豊岡市 加古川市 赤穂市 西脇市 宝塚市 三木市 高砂市 川西市 小野市 三田市 加西市 丹波篠山市 養父市 丹波市 南あわじ市 朝来市 淡路市 宍粟市 加東市 たつの市 川辺郡猪名川町 多可郡多可町 加古郡稲美町 加古郡播磨町 神崎郡市川町 神崎郡福崎町 神崎郡神河町 揖保郡太子町 赤穂郡上郡町 佐用郡佐用町 美方郡香美町 美方郡新温泉町'],
+['奈良県','奈良市 大和高田市 大和郡山市 天理市 橿原市 桜井市 五條市 御所市 生駒市 香芝市 葛城市 宇陀市 山辺郡山添村 生駒郡平群町 生駒郡三郷町 生駒郡斑鳩町 生駒郡安堵町 磯城郡川西町 磯城郡三宅町 磯城郡田原本町 宇陀郡曽爾村 宇陀郡御杖村 高市郡高取町 高市郡明日香村 北葛城郡上牧町 北葛城郡王寺町 北葛城郡広陵町 北葛城郡河合町 吉野郡吉野町 吉野郡大淀町 吉野郡下市町 吉野郡黒滝村 吉野郡天川村 吉野郡野迫川村 吉野郡十津川村 吉野郡下北山村 吉野郡上北山村 吉野郡川上村 吉野郡東吉野村'],
+['和歌山県','和歌山市 海南市 橋本市 有田市 御坊市 田辺市 新宮市 紀の川市 岩出市 海草郡紀美野町 伊都郡かつらぎ町 伊都郡九度山町 伊都郡高野町 有田郡湯浅町 有田郡広川町 有田郡有田川町 日高郡美浜町 日高郡日高町 日高郡由良町 日高郡印南町 日高郡みなべ町 日高郡日高川町 西牟婁郡白浜町 西牟婁郡上富田町 西牟婁郡すさみ町 東牟婁郡那智勝浦町 東牟婁郡太地町 東牟婁郡古座川町 東牟婁郡北山村 東牟婁郡串本町'],
+['鳥取県','鳥取市 米子市 倉吉市 境港市 岩美郡岩美町 八頭郡若桜町 八頭郡智頭町 八頭郡八頭町 東伯郡三朝町 東伯郡湯梨浜町 東伯郡琴浦町 東伯郡北栄町 西伯郡日吉津村 西伯郡大山町 西伯郡南部町 西伯郡伯耆町 日野郡日南町 日野郡日野町 日野郡江府町'],
+['島根県','松江市 浜田市 出雲市 益田市 大田市 安来市 江津市 雲南市 仁多郡奥出雲町 飯石郡飯南町 邑智郡川本町 邑智郡美郷町 邑智郡邑南町 鹿足郡津和野町 鹿足郡吉賀町 隠岐郡海士町 隠岐郡西ノ島町 隠岐郡知夫村 隠岐郡隠岐の島町'],
+['岡山県','岡山市 倉敷市 津山市 玉野市 笠岡市 井原市 総社市 高梁市 新見市 備前市 瀬戸内市 赤磐市 真庭市 美作市 浅口市 和気郡和気町 都窪郡早島町 浅口郡里庄町 小田郡矢掛町 真庭郡新庄村 苫田郡鏡野町 勝田郡勝央町 勝田郡奈義町 英田郡西粟倉村 久米郡久米南町 久米郡美咲町 加賀郡吉備中央町'],
+['広島県','広島市 呉市 竹原市 三原市 尾道市 福山市 府中市 三次市 庄原市 大竹市 東広島市 廿日市市 安芸高田市 江田島市 安芸郡府中町 安芸郡海田町 安芸郡熊野町 安芸郡坂町 山県郡安芸太田町 山県郡北広島町 豊田郡大崎上島町 世羅郡世羅町 神石郡神石高原町'],
+['山口県','下関市 宇部市 山口市 萩市 防府市 下松市 岩国市 光市 長門市 柳井市 美祢市 周南市 山陽小野田市 大島郡周防大島町 玖珂郡和木町 熊毛郡上関町 熊毛郡田布施町 熊毛郡平生町 阿武郡阿武町'],
+['徳島県','徳島市 鳴門市 小松島市 阿南市 吉野川市 阿波市 美馬市 三好市 勝浦郡勝浦町 勝浦郡上勝町 名東郡佐那河内村 名西郡石井町 名西郡神山町 那賀郡那賀町 海部郡牟岐町 海部郡美波町 海部郡海陽町 板野郡松茂町 板野郡北島町 板野郡藍住町 板野郡板野町 板野郡上板町 美馬郡つるぎ町 三好郡東みよし町'],
+['香川県','高松市 丸亀市 坂出市 善通寺市 観音寺市 さぬき市 東かがわ市 三豊市 小豆郡土庄町 小豆郡小豆島町 木田郡三木町 香川郡直島町 綾歌郡宇多津町 綾歌郡綾川町 仲多度郡琴平町 仲多度郡多度津町 仲多度郡まんのう町'],
+['愛媛県','松山市 今治市 宇和島市 八幡浜市 新居浜市 西条市 大洲市 伊予市 四国中央市 西予市 東温市 越智郡上島町 上浮穴郡久万高原町 伊予郡松前町 伊予郡砥部町 喜多郡内子町 西宇和郡伊方町 北宇和郡松野町 北宇和郡鬼北町 南宇和郡愛南町'],
+['高知県','高知市 室戸市 安芸市 南国市 土佐市 須崎市 宿毛市 土佐清水市 四万十市 香南市 香美市 安芸郡東洋町 安芸郡奈半利町 安芸郡田野町 安芸郡安田町 安芸郡北川村 安芸郡馬路村 安芸郡芸西村 長岡郡本山町 長岡郡大豊町 土佐郡土佐町 土佐郡大川村 吾川郡いの町 吾川郡仁淀川町 高岡郡中土佐町 高岡郡佐川町 高岡郡越知町 高岡郡檮原町 高岡郡日高村 高岡郡津野町 高岡郡四万十町 幡多郡大月町 幡多郡三原村 幡多郡黒潮町'],
+['福岡県','北九州市 福岡市 大牟田市 久留米市 直方市 飯塚市 田川市 柳川市 八女市 筑後市 大川市 行橋市 豊前市 中間市 小郡市 筑紫野市 春日市 大野城市 宗像市 太宰府市 古賀市 福津市 うきは市 宮若市 嘉麻市 朝倉市 みやま市 糸島市 那珂川市 糟屋郡宇美町 糟屋郡篠栗町 糟屋郡志免町 糟屋郡須恵町 糟屋郡新宮町 糟屋郡久山町 糟屋郡粕屋町 遠賀郡芦屋町 遠賀郡水巻町 遠賀郡岡垣町 遠賀郡遠賀町 鞍手郡小竹町 鞍手郡鞍手町 嘉穂郡桂川町 朝倉郡筑前町 朝倉郡東峰村 三井郡大刀洗町 三潴郡大木町 八女郡広川町 田川郡香春町 田川郡添田町 田川郡糸田町 田川郡川崎町 田川郡大任町 田川郡赤村 田川郡福智町 京都郡苅田町 京都郡みやこ町 築上郡吉富町 築上郡上毛町 築上郡築上町'],
+['佐賀県','佐賀市 唐津市 鳥栖市 多久市 伊万里市 武雄市 鹿島市 小城市 嬉野市 神埼市 神埼郡吉野ヶ里町 三養基郡基山町 三養基郡上峰町 三養基郡みやき町 東松浦郡玄海町 西松浦郡有田町 杵島郡大町町 杵島郡江北町 杵島郡白石町 藤津郡太良町'],
+['長崎県','長崎市 佐世保市 島原市 諫早市 大村市 平戸市 松浦市 対馬市 壱岐市 五島市 西海市 雲仙市 南島原市 西彼杵郡長与町 西彼杵郡時津町 東彼杵郡東彼杵町 東彼杵郡川棚町 東彼杵郡波佐見町 北松浦郡小値賀町 北松浦郡佐々町 南松浦郡新上五島町'],
+['熊本県','熊本市 八代市 人吉市 荒尾市 水俣市 玉名市 山鹿市 菊池市 宇土市 上天草市 宇城市 阿蘇市 天草市 合志市 下益城郡美里町 玉名郡玉東町 玉名郡南関町 玉名郡長洲町 玉名郡和水町 菊池郡大津町 菊池郡菊陽町 阿蘇郡南小国町 阿蘇郡小国町 阿蘇郡産山村 阿蘇郡高森町 阿蘇郡西原村 阿蘇郡南阿蘇村 上益城郡御船町 上益城郡嘉島町 上益城郡益城町 上益城郡甲佐町 上益城郡山都町 八代郡氷川町 葦北郡芦北町 葦北郡津奈木町 球磨郡錦町 球磨郡多良木町 球磨郡湯前町 球磨郡水上村 球磨郡相良村 球磨郡五木村 球磨郡山江村 球磨郡球磨村 球磨郡あさぎり町 天草郡苓北町'],
+['大分県','大分市 別府市 中津市 日田市 佐伯市 臼杵市 津久見市 竹田市 豊後高田市 杵築市 宇佐市 豊後大野市 由布市 国東市 東国東郡姫島村 速見郡日出町 玖珠郡九重町 玖珠郡玖珠町'],
+['宮崎県','宮崎市 都城市 延岡市 日南市 小林市 日向市 串間市 西都市 えびの市 北諸県郡三股町 西諸県郡高原町 東諸県郡国富町 東諸県郡綾町 児湯郡高鍋町 児湯郡新富町 児湯郡西米良村 児湯郡木城町 児湯郡川南町 児湯郡都農町 東臼杵郡門川町 東臼杵郡諸塚村 東臼杵郡椎葉村 東臼杵郡美郷町 西臼杵郡高千穂町 西臼杵郡日之影町 西臼杵郡五ヶ瀬町'],
+['鹿児島県','鹿児島市 鹿屋市 枕崎市 阿久根市 出水市 指宿市 西之表市 垂水市 薩摩川内市 日置市 曽於市 霧島市 いちき串木野市 南さつま市 志布志市 奄美市 南九州市 伊佐市 姶良市 鹿児島郡三島村 鹿児島郡十島村 薩摩郡さつま町 出水郡長島町 姶良郡湧水町 曽於郡大崎町 肝属郡東串良町 肝属郡錦江町 肝属郡南大隅町 肝属郡肝付町 熊毛郡中種子町 熊毛郡南種子町 熊毛郡屋久島町 大島郡大和村 大島郡宇検村 大島郡瀬戸内町 大島郡龍郷町 大島郡喜界町 大島郡徳之島町 大島郡天城町 大島郡伊仙町 大島郡和泊町 大島郡知名町 大島郡与論町'],
+['沖縄県','那覇市 宜野湾市 石垣市 浦添市 名護市 糸満市 沖縄市 豊見城市 うるま市 宮古島市 南城市 国頭郡国頭村 国頭郡大宜味村 国頭郡東村 国頭郡今帰仁村 国頭郡本部町 国頭郡恩納村 国頭郡宜野座村 国頭郡金武町 国頭郡伊江村 中頭郡読谷村 中頭郡嘉手納町 中頭郡北谷町 中頭郡北中城村 中頭郡中城村 中頭郡西原町 島尻郡与那原町 島尻郡南風原町 島尻郡渡嘉敷村 島尻郡座間味村 島尻郡粟国村 島尻郡渡名喜村 島尻郡伊平屋村 島尻郡伊是名村 島尻郡久米島町 島尻郡八重瀬町 宮古郡多良間村 八重山郡竹富町 八重山郡与那国町']
+];
 function maskAddress(addr){
   if(!addr) return '未入力';
-  // 「丁目」まで残す
-  var m=addr.match(/^(.+?[都道府県].+?[市区町村郡].+?[0-9０-９]+丁目)/);
-  if(m) return m[1];
-  // 丁目なければ市区町村まで
-  var m2=addr.match(/^(.+?[都道府県])(.+?[市区町村郡])/);
-  if(m2) return m2[1]+m2[2];
-  // それもなければ数字より前で切る（番地を出さない。直し1 段1-2）
-  var i=addr.search(/[0-9０-９]/);
-  if(i>=0) return addr.substring(0,i);
-  return addr.substring(0,10);
+  // 住所欄・計画地欄は区市町村の名前の表（_MUNI_TBL）と頭から照らし、表の字（都道府県＋名前）だけを出す。町名・丁目・番地・号・建物名・字は出さない
+  // 都道府県は表の47の名前で頭から照らす（無くてもよい）。表はキーで引かず、配列の前方一致で長い名前を採る。ヶ／ケだけ同じとみなす
+  try{
+    var s=String(addr).replace(/^\s+/,''), pf='', rows=_MUNI_TBL;
+    for(var i=0;i<_MUNI_TBL.length;i++){
+      if(s.indexOf(_MUNI_TBL[i][0])===0){ pf=_MUNI_TBL[i][0]; rows=[_MUNI_TBL[i]]; s=s.substring(pf.length).replace(/^\s+/,''); break; }
+    }
+    var k=s.replace(/ヶ/g,'ケ'), best='';
+    for(var r=0;r<rows.length;r++){
+      var a=String(rows[r][1]).split(' ');
+      for(var j=0;j<a.length;j++){
+        if(a[j].length>best.length&&k.indexOf(a[j].replace(/ヶ/g,'ケ'))===0) best=a[j];
+      }
+    }
+    if(best) return pf+best;
+  }catch(_e){}
+  // 表と一致しない・表が無いときは何も残さない
+  return '（所在略）';
 }
 function _anonScrub(t,c){
  try{
@@ -24771,7 +25021,7 @@ function genPrompt(anon,presetOverride){
   var dispName = anon ? getAlias(c.name) : (c.name||'未入力');
   var dispAddr = anon ? maskAddress(c.address) : (c.address||'未入力');
   var dispPlan = anon ? maskAddress(c.plan_address) : (c.plan_address||'未入力');
-  var dispMgr  = anon ? (uName||c.manager||'担当') : ((c.branch||branch)+' '+(c.section||section)+' '+(c.manager||uName));
+  var dispMgr  = anon ? '担当A' : ((c.branch||branch)+' '+(c.section||section)+' '+(c.manager||uName));
   genPrompt._anon=null;
   if(anon){ if(typeof _aiAnonCard!=='function'){ genPrompt._anon={error:true}; return ''; } try{ var _ac=_aiAnonCard(c); if(!_ac){ genPrompt._anon={error:true}; return ''; } c=_ac.card; genPrompt._anon={omitted:_ac.omitted}; }catch(_e){ genPrompt._anon={error:true}; return ''; } }
   // 家族
@@ -24789,7 +25039,8 @@ function genPrompt(anon,presetOverride){
     if(f.kp) sub.push('KP');
     if(f.children) sub.push('子'+f.children+'人');
     var addrTxt=f.addr2||f.kyojuu||'';
-    if(addrTxt) sub.push('居住:'+(anon?maskAddress(addrTxt):addrTxt));
+    // 匿名化のとき、居住の5語（family_base.js の並びと同じ）と完全に同じ値だけそのまま出し、ほかは住所として伏せる
+    if(addrTxt) sub.push('居住:'+(anon?(['同居','近居','別居','死亡','未確認'].indexOf(addrTxt)>=0?addrTxt:maskAddress(addrTxt)):addrTxt));
     var note=f.note||f.bikou||'';
     return '  ・'+line+(sub.length?' ／ '+sub.join(' ／ '):'')+( note?'\n    備考：'+note:'');
   };
@@ -24894,7 +25145,7 @@ function genPrompt(anon,presetOverride){
     lines.push('◆【情報不足の扱い】初訪内容が「（未入力）」・録音要約が無い・基本入力率が60%以下のカードは“情報不足”。安易にB以上にせず、C以下に置いた上で、不足項目と次に確認すべきことを具体的に挙げる（情報不足を理由にDとはしない。Dは時期待ちの判定）');
   }
   lines.push('');
-  if(anon) lines.push('※ 簡易匿名化済み：氏名・住所・電話・郵便番号・メール・家族名は自動マスク。自由記述内の固有名詞は残る場合があります');
+  if(anon) lines.push('※ 簡易匿名化済み：氏名・電話・郵便番号・メール・家族名は自動マスク。住所欄・計画地欄・家族の居住は、区市町村の名前の表と照らして区市町村まで残し、それより下（町名・番地など）は伏せています（家族の居住が「同居・近居・別居・死亡・未確認」のどれかなら、そのまま出します。表に無い書き方は（所在略）。北海道と東京都の島しょ部の町村は表に無いため（所在略）になり、郡を書かない町村なども、正しく書いても（所在略）になることがあります）。自由記述内の町名・固有名詞は残る場合があります');
   lines.push('');
   lines.push('━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   lines.push('■ 担当：'+dispMgr);
@@ -24951,7 +25202,8 @@ function genPrompt(anon,presetOverride){
   lines.push('');
   lines.push('■ 計画規模イメージ');
   lines.push('  構造：'+(c.kouzou||'未')+'　戸並び：'+(c.kosu?c.kosu+'戸':'未')+'　階：'+(c.kaisuu||'未')+'　P率：'+(c.prate||'未'));
-  lines.push('  賃料㎡単価：'+(c.m2tanka||'未')+'円　駐車料：'+(c.chusharyo||'未')+'円');
+  var _rbY=function(v){ return (typeof rbYenNorm==='function' && rbYenNorm(v))||'未'; }; // 賃料は有効な額（数字だけ）のときだけ出す。無効・空は「未」
+  lines.push('  賃料㎡単価：1K '+_rbY(c.chinryo_1k)+'円　1L '+_rbY(c.chinryo_1l)+'円　2L '+_rbY(c.chinryo_2l)+'円　駐車料：'+(c.chusharyo||'未')+'円');
   lines.push('');
   lines.push('■ 行動プロセス');
   lines.push('  会話状況：'+(Array.isArray(c.kaiwa)?c.kaiwa.join(' → '):(c.kaiwa||'未入力')));
@@ -25337,7 +25589,7 @@ function genPrompt(anon,presetOverride){
 function doCopy(p, label){
   if(/簡易匿名化/.test(String(label||''))&&!window._anonNote){
     window._anonNote=1;
-    setTimeout(function(){ try{ aibisAlert('🛡 <b>簡易匿名化について</b><br>氏名・住所・電話・郵便番号・メール・家族名は自動でマスクしますが、<b>自由入力欄に書かれた固有名詞などは残る場合があります</b>。<br><br>AIに貼り付ける前に内容を一度確認し、会社で認められたAI環境で使用してください。'); }catch(_e){} },600);
+    setTimeout(function(){ try{ aibisAlert('🛡 <b>簡易匿名化について</b><br>氏名・電話・郵便番号・メール・家族名は自動でマスクし、住所欄・計画地欄・家族の居住は区市町村の名前の表と照らして区市町村まで残し、それより下（町名・番地など）は伏せます（家族の居住が「同居・近居・別居・死亡・未確認」のどれかなら、そのまま出します。表に無い書き方は（所在略）。北海道と東京都の島しょ部の町村は表に無いため（所在略）になり、郡を書かない町村なども、正しく書いても（所在略）になることがあります）が、<b>自由入力欄に書かれた町名・固有名詞などは残る場合があります</b>。<br><br>AIに貼り付ける前に内容を一度確認し、会社で認められたAI環境で使用してください。'); }catch(_e){} },600);
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(p).then(function(){
@@ -25455,7 +25707,7 @@ function _promptFileGo(){
     var a=document.createElement('a'); a.href=url; a.download=fn;
     document.body.appendChild(a); a.click();
     setTimeout(function(){ try{document.body.removeChild(a);URL.revokeObjectURL(url);}catch(_e){} },400);
-    aibisAlert('📎 <b>'+e(fn)+'</b> を保存しました。<br><br>CopilotやチャットAIに<b>ファイルを添付</b>して、チャット欄には<br><br><b>「添付の指示に従って分析してください」</b><br><br>とだけ送ればOK。長文の貼り付けは不要です。<br><br>🛡 簡易匿名化：自由入力欄の固有名詞は残る場合があります。添付前に内容を確認してください。'+(_an&&_an.omitted>0?'<br><br>🛡 個人情報の疑いがある行を '+_an.omitted+' 行省略しました。':''));
+    aibisAlert('📎 <b>'+e(fn)+'</b> を保存しました。<br><br>会社のCopilotに<b>ファイルを添付</b>して、チャット欄には<br><br><b>「添付の指示に従って分析してください」</b><br><br>とだけ送ればOK。長文の貼り付けは不要です。<br><br>🛡 簡易匿名化：自由入力欄の固有名詞は残る場合があります。添付前に内容を確認してください。'+(_an&&_an.omitted>0?'<br><br>🛡 個人情報の疑いがある行を '+_an.omitted+' 行省略しました。':''));
   }catch(ex){ toast('⚠ ファイル作成に失敗しました'); }
 }
 window.promptToFile=promptToFile; window._promptFileGo=_promptFileGo;
@@ -28029,6 +28281,14 @@ function _nextMove(c){
  if(!((c.family||[]).some(function(x){return x.met&&(x.owner||x.kp);}))) return ['決裁者(KP)との面談を設定','「ご決断には、どなたのご意向が大切ですか?」'];
  return ['現状の不安を深掘り','「今のお悩みで、一番大きいのは何ですか?」'];
 }
+// #74 初期見込みの無接触（1対1 の札）：zInitialIdle で review＝担当見直しの候補・nudge＝担当への声かけに分け、日数の多い順に。知らせるだけで保存しない
+// 受け取る物：カードのままでよい（土地見込みなどは zInitialIdle の中で外す）
+function _zInitialIdleList(cards){
+ var o={review:[],nudge:[]};
+ (cards||[]).forEach(function(c){var r=zInitialIdle(c);if(r)o[r.level].push({c:c,d:r.days});});
+ o.review.sort(function(a,b){return b.d-a.d;}); o.nudge.sort(function(a,b){return b.d-a.d;});
+ return o;
+}
 function renderAnalysis(){
  if(!isMgrUnlocked()) return;
  var host=document.getElementById('cmdCenter'); if(!host) return;
@@ -28237,6 +28497,14 @@ var achH=reps.map(function(r){var bs=_achBadges(g[r]);if(!bs.length)return '';re
  var _cardInsights=_zc('🧠','傾向と対策（AIインサイト）','データから打ち手を自動抽出。',ins,'z-cf');
  // 段階4: 放置危険・契約前進・家族合意は 1対1 の札（選んだ範囲 t1。課全体のときは前と同じ全カード）
  var dangerCard=_zc('🚨','放置危険アラート','このままだと流れる見込み。<br>至急→要フォロー→注意の順。タップでカードへ。',zDangerCardHTML(t1,true),'z-cf'); var contractCard=_zc('✅','契約前進チェックリスト','契約に進むための不足を1行で。<br>不足が少ない順＝契約に近い。','<div class="z-list2">'+zContractListHTML(t1,true)+'</div>','z-cf'); var familyCard=_zc('👪','家族合意マップ','賛成●/反対●/未接触○・決裁者・KP・次に会う人。反対や未接触決裁者を優先。','<div class="z-list2">'+zFamilyMapHTML(t1,true)+'</div>','z-cf');
+ // #74: 初期見込みの無接触は 1対1 の札（選んだ範囲 t1。課全体のときは全担当）。日数の文字は INITIAL_IDLE から作る。知らせるだけで担当は替えない
+ var idleCard=typeof zInitialIdle==='function'?(function(){
+   var g=_zInitialIdleList(t1), S=INITIAL_IDLE, showMgr=one==='all';
+   var tiles='<div class="z-tiles"><div class="z-tile"><b style="color:var(--z-danger)">'+g.review.length+'</b><span>見直しの候補</span></div><div class="z-tile"><b style="color:var(--z-warn-ink)">'+g.nudge.length+'</b><span>声かけ</span></div></div>';
+   function tier(k,lab,list){ return list.length?'<div data-z-idle="'+k+'" style="margin-top:8px"><div class="z-sub"><b>'+lab+'</b> '+list.length+'件</div><div class="z-list2">'+list.slice(0,6).map(function(o){var c=o.c;return '<div data-z-idle-row style="padding:7px 0;border-bottom:1px solid var(--z-line)"><b style="font-size:13px;color:var(--z-ink);cursor:pointer" onclick="zJumpCard(\''+_jid(c)+'\')">'+e(c.name||'無名')+'様 ›</b> <span style="font-size:11px;color:var(--z-mut)">'+(showMgr&&c.manager?e(c.manager)+'・':'')+'無接触 '+o.d+'日・追客 '+e(c.pursuit_judge||'-')+'</span></div>';}).join('')+'</div>'+(list.length>6?'<div class="z-sub" data-z-idle-more>ほか '+(list.length-6)+' 件</div>':'')+'</div>':''; }
+   var body=(g.review.length||g.nudge.length)?tiles+tier('review','担当見直しの候補（無接触 '+S.review+'日以上）',g.review)+tier('nudge','担当への声かけ（無接触 '+S.nudge+'日以上 '+S.review+'日未満）',g.nudge):tiles+'<div class="z-empty">無接触 '+S.nudge+'日以上の初期見込みはありません◎</div>';
+   return _zc('📭','初期見込みの無接触','最後の接触から '+S.review+'日以上は担当見直しの候補、'+S.nudge+'日以上は担当への声かけ。<br>知らせるだけで、担当は自動で替えません。放置危険アラートと同じ数え方（最後の接触から。留守は数えない）。',body,'z-cf');
+ })():'';
  var _coachChk={'入力薄':'土地・家族・現状が空のカードを1枚埋めたか','A/S放置':'A/S案件に次回アポが入っているか','追客遅れ':'再訪アポを先に1本決めたか','連想前停滞':'「相続の困りごと」を聞けたか','提案依頼弱':'連想到達カードで提案依頼を打診したか','家族未把握':'家族構成を1件ヒアリングしたか'};
  function _jid(c){return _zJid(c);}
  var _llCard=(function(){
@@ -28293,7 +28561,7 @@ var achH=reps.map(function(r){var bs=_achBadges(g[r]);if(!bs.length)return '';re
  var oneH=(function(){
    var pick='<div class="z-mpick no-print" role="group" aria-label="担当を選ぶ（1対1）">'+['all'].concat(reps).map(function(r){ return '<button type="button" class="z-mpk" data-z-rep="'+eAttr(r)+'" aria-pressed="'+(r===one?'true':'false')+'" onclick="zMgrPick(this,\'one\')">'+(r==='all'?'':_av(r))+e(r==='all'?'課全体':r)+'</button>'; }).join('')+'</div>';
    if(one==='all') return pick+'<div class="z-sub z-mhint">担当を選ぶと、その人の HUD・次のクエスト・カードの質・今日話すこと・本人の今日の3手・6軸・本人のマップが出ます（朝3分・月1回は課全体のまま）。</div>'
-     +tidyH+'<div class="z-bento">'+coachCard+readyCard+contractCard+familyCard+clockCard+dangerCard+'</div>';
+     +tidyH+'<div class="z-bento">'+coachCard+readyCard+contractCard+familyCard+clockCard+dangerCard+idleCard+'</div>';
    var mine1=t1.filter(function(c){return !_isLandLead(c);});
    var band='<div class="z-mband" role="status"><span><b>'+e(one)+'</b>さんを表示中</span><button type="button" class="z-mback no-print" data-z-rep="all" onclick="zMgrPick(this,\'am\')">課全体へ</button></div>';
    var hd=_zRepHud(t1,one,curMonth); // 段階5b-2：HUD の数字は印刷の担当の半ページと同じ関数から
@@ -28321,7 +28589,7 @@ var achH=reps.map(function(r){var bs=_achBadges(g[r]);if(!bs.length)return '';re
    var ax=_zSixAxes(t1);
    var six=_zc('🧭','成長の6軸','今月だけ（先月との比べは出さない）。','<div class="z-radar-wrap">'+_zRadar(ax,null)+'<div class="z-radar-leg">'+ax.map(function(x){return '<div><i style="background:'+x[2]+'"></i><b>'+x[1]+'</b> '+x[0]+'</div>';}).join('')+'</div></div>','z-c2');
    var mapCard=_zAreaCard('one', t1, '担当：'+e(one), 'zSetAreaOne');
-   return band+pick+hud+'<div class="z-bento">'+talk+mv+readyCard+contractCard+familyCard+clockCard+dangerCard+six+mapCard+'</div>';
+   return band+pick+hud+'<div class="z-bento">'+talk+mv+readyCard+contractCard+familyCard+clockCard+dangerCard+idleCard+six+mapCard+'</div>';
  })();
  // ----- 月1回（課全体）：先頭近くに育成クエスト・カードの質・マップ（高田さん確定）。着地予測は点線の枠でたたむ -----
  var _cardQuality=_segCard('z-mqual z-s6','📐 カードの質','品質ピラミッド｜未入力の傾向｜入力充実度。','qual',[['py','ピラミッド'],['bl','未入力の傾向'],['in','入力充実度']],[bodyQuality,_blankCard,_inpCard]);
@@ -28384,13 +28652,25 @@ window.zMgrPick=function(el,tab){
 };
 
 // 外の AI への抽出の仮名化（S4a・2026-10-23 高田さん承認）：お客様の名前はロープレと同じ仮のフルネーム（pseudoNameFor）にする。
-// 同じ抽出の中では used で重ならないようにし、作れないときは「顧客N」（実名に戻さない）。社員名は残す。仮名は毎回その場で計算し、端末に書かない。
+// 同じ抽出の中では used で重ならないようにし、作れないときは「顧客N」（実名に戻さない）。社員名は担当A・B…に替える（_aiStaffMap）。仮名は毎回その場で計算し、端末に書かない。
+// [SUPERSEDED 担当の実名を担当A・B に 2026-12-10] 旧文（逐語保存）：同じ抽出の中では used で重ならないようにし、作れないときは「顧客N」（実名に戻さない）。社員名は残す。仮名は毎回その場で計算し、端末に書かない。
 var _AI_PN_NOTE='※ お客様の名前はすべて仮名です（実在の名前ではありません）。答えの中でも、この仮名と順位で書いてください。';
 function _aiPseudo(c, used, n){
   var p=null;
   if(typeof pseudoNameFor==='function'){ try{ p=pseudoNameFor(c, used)||null; }catch(_e){ p=null; } }
   if(p){ used.push(p.full); return {label:p.full, call:p.call}; }
   return {label:'顧客'+n, call:'顧客'+n+'さん'};
+}
+// 担当の札（fix/ai-staff-anon・2026-12-10 高田さん承認「担当の実名だけ今すぐ」）：渡された担当の並びどおりに 担当A・B…Z・AA・AB… を振る。
+// 札はその場で計算し、端末に書かない（元に戻す表は _aiPnMap.staff にメモリだけ）。
+function _aiStaffMap(names){
+  var m=Object.create(null);
+  names.forEach(function(nm, i){
+    var s='', k=i+1;
+    while(k>0){ k--; s=String.fromCharCode(65+k%26)+s; k=Math.floor(k/26); }
+    m[nm]='担当'+s;
+  });
+  return m;
 }
 // 担当の狙い：匿名化→遮断に当たれば省略→当たらなければ仮名に置き換える。部品が無いときは付けない。
 function _aiAim(c, ps){
@@ -28437,7 +28717,7 @@ function _aiPnLine(){
   var sel=document.getElementById('analysisMember');
   var key=sel?sel.value:'all';
   if(!_aiPnMap || _aiPnMap.key!==key || !_aiPnMap.rows.length) return '';
-  return '　／　仮名の対応：'+_aiPnMap.rows.map(function(r){ return r.n+'位 '+r.label+'＝'+r.real; }).join('／');
+  return (_aiPnMap.staff&&_aiPnMap.staff.length?'　／　担当の対応：'+_aiPnMap.staff.map(function(r){ return r.label+'＝'+r.real; }).join('／'):'')+'　／　仮名の対応：'+_aiPnMap.rows.map(function(r){ return r.n+'位 '+r.label+'＝'+r.real; }).join('／');
 }
 // 担当の壁打ちの対応表。抽出に成功したときの「N. 仮名＝本当の名前」をメモリだけに持つ（端末に書かない）。
 var _aiSelfPnMap=[];
@@ -28455,7 +28735,7 @@ function copyAnalysisPrompt(){
   var target=pk.target, scored=pk.scored;
   var n=target.length;
   if(!n){ toast('対象カードがありません'); return; }
-  var pnRows=[];
+  var pnRows=[], staffRows=[];
 
   var scoredE=scored.filter(function(c){ return !_isLandLead(c); }), nE=scoredE.length;
   var avgScore=nE?Math.round(scoredE.reduce(function(s,c){ return s+c._score; },0)/nE*10)/10:0;
@@ -28500,7 +28780,8 @@ function copyAnalysisPrompt(){
     // 担当者個別フィードバック
     prompt+='あなたは土地活用会社の相続コンサルタント課長です。部下一人の見込み客データを分析し、本人に見せる育成フィードバックを作成してください。\n\n';
     prompt+='【判断軸】購買心理8段階（3連想で提案依頼取得が最重要）。会話状況は上り込みが信頼のゴール。ヒアリング最重要は家族構成・土地の量・土地の持ち方。追客ランク別に訪問ペースを変える（S=2日、A=7日、B=14日、C=30日、D=60日。再訪客は発掘14日以内に3回が別基準）。D＝時期待ち（相続発生・契約満了等のトリガー明記必須）であり将来の契約在庫として価値がある。直近訪問記録に断り・時期待ちのシグナルがあれば降格を優先し、全体をA・Bに寄せない。他社の話はニーズ顕在化＝攻め時であり降格要因にしない（他社成約・着工のみX）。私たちは建築営業ではなく承継の相談相手：焦った営業・煽る指導は推奨せず、家族の納得形成の進み具合を評価軸に含める。\n\n';
-    prompt+='【担当者別フィードバック：'+memberName+'】\n';
+    var mLabel=_aiStaffMap([memberName])[memberName]; staffRows.push({label:mLabel, real:memberName});
+    prompt+='【担当者別フィードバック：'+mLabel+'】\n';
     prompt+='━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
     prompt+='■ 基本データ\n';
     prompt+='  担当件数：'+n+'件　平均スコア：'+avgScore+'/78点（土地見込みを除く'+nE+'件）\n';
@@ -28521,11 +28802,12 @@ function copyAnalysisPrompt(){
       prompt+='  '+(i+1)+'位 '+e(ps.label)+'｜'+stageNames[+(c.stage||0)]+'｜追客'+(c.pursuit_judge||'未')+'｜最終接触'+lastContactDays(c)+'日｜アポ'+(_zAppoDates(c).some(function(d){return d>=_pToday;})?'有':'無')+'｜提案依頼'+(c.proposal_req?'○':'✕')+'｜家族'+(c.family_headcount?'○':'✕')+'｜KP'+((c.family||[]).some(function(x){return x.met&&(x.owner||x.kp);})?'○':'✕')+'｜スコア'+c._score+_aiAim(c, ps)+'\n';
     });
     prompt+='\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
-    prompt+='上記のデータを踏まえて、'+memberName+'さんへのフィードバックを作成してください。\n\n';
+    prompt+='上記のデータを踏まえて、'+mLabel+'さんへのフィードバックを作成してください。\n\n';
     prompt+=outInstr;
   } else {
     // 課全体分析
     var members=[]; cards.forEach(function(c){ var m=c.manager||''; if(m&&members.indexOf(m)<0) members.push(m); }); members.sort();
+    var sm=_aiStaffMap(members); members.forEach(function(m){ staffRows.push({label:sm[m], real:m}); });
     prompt+='あなたは土地活用会社の相続コンサルタント課長です。課全体の見込み客データを分析し、課の方向性と強化ポイントを示してください。\n\n';
     prompt+='【判断軸】購買心理8段階（3連想で提案依頼取得が最重要）。会話状況は上り込みが信頼のゴール。ヒアリング最重要は家族構成・土地の量・土地の持ち方。追客ランク別に訪問ペースを変える。D＝時期待ち（トリガー明記必須・将来の契約在庫）。降格シグナル（断り・時期待ち）を優先し、全体をA・Bに寄せない。他社の話は顕在化＝攻め時（成約のみX）。焦った営業を推奨せず、家族の納得形成を評価軸に含める。\n\n';
     prompt+='【課全体の見込み客分析】\n';
@@ -28543,14 +28825,14 @@ function copyAnalysisPrompt(){
       var ms=mc.map(function(c){return calcScore(c);});
       var ma=ms.length?Math.round(ms.reduce(function(a,b){return a+b;},0)/ms.length*10)/10:0;
       var mlate=mc.filter(function(c){return calcPaceOverrate(c)>1;}).length;
-      prompt+='  '+m+'：'+mc.length+'件　平均'+ma+'点　ペース遅れ'+mlate+'件\n';
+      prompt+='  '+sm[m]+'：'+mc.length+'件　平均'+ma+'点　ペース遅れ'+mlate+'件\n';
     });
     prompt+='\n'+_AI_PN_NOTE+'\n■ スコア上位10件\n';
     var used=[];
     pk.top.forEach(function(c,i){
       var ps=_aiPseudo(c, used, i+1);
       pnRows.push({n:i+1, label:ps.label, real:c.name||'（名前なし）'});
-      prompt+='  '+(i+1)+'位 '+e(ps.label)+' ['+e(c.manager||'')+']｜'+stageNames[+(c.stage||0)]+'｜追客'+(c.pursuit_judge||'未')+'｜最終接触'+lastContactDays(c)+'日｜アポ'+(_zAppoDates(c).some(function(d){return d>=_pToday;})?'有':'無')+'｜提案依頼'+(c.proposal_req?'○':'✕')+'｜家族'+(c.family_headcount?'○':'✕')+'｜スコア'+c._score+_aiAim(c, ps)+'\n';
+      prompt+='  '+(i+1)+'位 '+e(ps.label)+' ['+e(c.manager?(sm[c.manager]||''):'')+']｜'+stageNames[+(c.stage||0)]+'｜追客'+(c.pursuit_judge||'未')+'｜最終接触'+lastContactDays(c)+'日｜アポ'+(_zAppoDates(c).some(function(d){return d>=_pToday;})?'有':'無')+'｜提案依頼'+(c.proposal_req?'○':'✕')+'｜家族'+(c.family_headcount?'○':'✕')+'｜スコア'+c._score+_aiAim(c, ps)+'\n';
     });
     prompt+='\n━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
     prompt+='上記のデータを踏まえて、課長視点で以下を分析してください：\n\n';
@@ -28558,7 +28840,7 @@ function copyAnalysisPrompt(){
   }
 
   navigator.clipboard.writeText(prompt).then(function(){
-    _aiPnMap={key:isMember?memberName:'all', rows:pnRows};
+    _aiPnMap={key:isMember?memberName:'all', rows:pnRows, staff:staffRows};
     aibisToast('📋 '+(isMember?memberName+'担当':'課全体')+'を抽出！AI分析に貼ってね');
   }).catch(function(){
     toast('コピーできませんでした');
@@ -32119,7 +32401,13 @@ function _devDefaultsData(){
     ['土地×路線価','面積0〜5点 × 路線価係数0.7〜1.5 最大約7.5点','確定','40坪未満0点・500坪超は4点に抑制。アセット系は対象外'],
     ['KP/所有者面談','所有者面談＋KP面談 最大6点','確定',''],
     ['連続留守','4点スタートの減点式 [4,3,2,1,0,0]','確定','留守ゼロで満点'],
-    ['駅徒歩','〜10分 +2 / 21分以上 -2','確定','']
+    ['立地','賃料と徒歩の文字の点から（0.5×小さい方＋0.5×2つの平均）−3 で −2〜+2','確定','片方だけなら残り1つ−3・両方空なら0。賃料も分も空なら駅徒歩の区分（〜10分 +2 / 21分以上 -2）']
+   ]},
+   {g:'🔤 賃料・徒歩の文字（S〜E）',note:'計画規模の 1K・1L・2L（円/㎡）と駅徒歩の分の文字。境目は shared/score.js の表（RB_RENT_BANDS・RB_WALK_BANDS）から出す。文字は固定の目安（評価ではない）。',items:[
+    ['賃料（円/㎡）',RB_RENT_BANDS.map(function(b){ return b.lab+' '+(b.op==='all'?'それ以下':b.at+(b.op==='ge'?'以上':'超')); }).join(' ／ '),'確定','1K・1L・2L は行ごとに1文字。平均は有効な額だけで出し、丸めずに帯へ'],
+    ['駅徒歩（分）',RB_WALK_BANDS.map(function(b){ return b.lab+' '+b.max+'分以内'; }).join(' ／ ')+' ／ '+RB_WALK_OVER+' '+RB_WALK_BANDS[RB_WALK_BANDS.length-1].max+'分超','確定',''],
+    ['分が空のとき',Object.keys(RB_EKITOHO_BAND).map(function(k){ return k+'='+RB_EKITOHO_BAND[k]; }).join(' ／ '),'確定','駅徒歩の区分（ekitoho）を読み替える'],
+    ['文字の点',Object.keys(RB_BAND_PT).map(function(k){ return k+RB_BAND_PT[k]; }).join(' ／ '),'確定','立地の点で使う']
    ]},
    {g:'🏃 訪問ペース（日数上限）',note:'PACE_LIMIT / REVISIT_PHASE / NEGLECT_GRACE（コード内グローバル変数）',items:[
     ['推奨訪問ペース','S='+PACE_LIMIT.S+' / A='+PACE_LIMIT.A+' / B='+PACE_LIMIT.B+' / C='+PACE_LIMIT.C+' / D='+PACE_LIMIT.D+'日','確定','超過で遅れ判定。個人差は一律運用'],
@@ -32615,7 +32903,7 @@ window.loadFile=loadFile; window.chooseSave=chooseSave; window.onFileImport=onFi
 // （削除が完了した場合にのみUndoが使える、という条件文へ言い換える）。
 function clearAllCards(){
   if(cards.length===0){toast('削除するカードがありません');return;}
-  aibisAlert('全'+cards.length+'件のカードデータを削除するよ⚠<br><span style="font-size:12px;color:#718096">カードと紐付く写真も一緒に削除します（未紐付けの写真は対象外）。削除が完了した場合は「↩ 直前の一括削除を取り消す」から復元できます。</span><br><br>'
+  aibisAlert('全'+cards.length+'件のカードデータを削除するよ⚠<br><span style="font-size:12px;color:#718096">カードと紐付く写真も一緒に削除します（未紐付けの写真は対象外）。削除できたときは「↩ 直前の一括削除を取り消す」から復元できます。取り消し用の控え（消したカードと写真）は、この端末の中に残ります。</span><br><br>'
     +'<div style="display:flex;gap:8px;margin-top:8px">'
     +'<button onclick="closeAibisAlert();clearAllCards2()" class="bd za-dlg-danger" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">削除する</button>'
     +'<button onclick="closeAibisAlert()" class="bc za-dlg-no" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">やめる</button>'
@@ -32647,7 +32935,7 @@ function doClearAllCards(){
       _clearBackupBaseline();
       localStorage.removeItem('aibis_backup_nudge_dismissed');
     }catch(_e){}
-    toast('✅ 全データを削除しました（紐付き写真も削除済み。↩ 直前の一括削除を取り消すから復元できます）');
+    toast('✅ 全データを削除しました（カードと紐付き写真。取り消し用の控えはこの端末に残ります。↩ 直前の一括削除を取り消すから復元できます）');
     showList();
   });
 }
@@ -32660,8 +32948,9 @@ function resetSmartphone(){
     var warn = unsent>0 ? ('<div style="background:#fff5f5;border:1px solid #feb2b2;border-radius:6px;padding:8px;margin:8px 0;color:#c53030;font-size:12px;line-height:1.6">⚠ まだPCへ書き出していない写真が <b>'+unsent+'件</b> あります。<br>先に「📧 PCへ」で送ってください。</div>') : '';
     aibisAlert('スマホのデータをリセットするよ⚠<br><br>'
       +'カード <b>'+cards.length+'件</b>（紐付く写真 '+linkedN+'件を含む）を消去します。'+(unlinkedN?('<br><span style="font-size:12px;color:#718096">未紐付けの写真 '+unlinkedN+'件は対象外（インボックスに残ります）。</span>'):'')+'<br>'
+      +'取り消し用の控え（このスマホの中）に、消したカードと写真が残ります。これは取り消すためだけの物で、PCへの控えの代わりにはなりません。<br>'
       +'翌日まっさらで始めたいときや、PCで削除したカードを反映したいときに使うよ。<br>'+warn
-      +'必ず先に「📧 PCへ」で控えを送ってね！<br><br>控えは送った？<br><br>'
+      +'必ず先に「📧 PCへ」でPCへの控えを送ってね！<br><br>PCへの控えは送った？<br><br>'
       +'<div style="display:flex;gap:8px;margin-top:8px">'
       +'<button onclick="closeAibisAlert();resetSmartphone2()" class="bd za-dlg-danger" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">送った・リセット</button>'
       +'<button onclick="closeAibisAlert()" class="bc za-dlg-no" style="flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">やめる</button>'
@@ -32693,7 +32982,7 @@ function doResetSmartphone(){
       localStorage.removeItem('aibis_backup_nudge_dismissed');
     }catch(_e){}
     renderList();
-    toast('✅ リセット完了（↩ 直前の一括削除を取り消すから復元できます）。PCから最新データを「添付から読込」してください');
+    toast('✅ リセット完了：カードと紐付く写真を消しました（取り消し用の控えはこのスマホに残ります。↩ 直前の一括削除を取り消すから復元できます）。PCから最新データを「添付から読込」してください');
     try{ if(typeof renderInboxBody==='function')renderInboxBody(); }catch(_e2){}
   });
 }
@@ -33156,7 +33445,8 @@ var aibisKeys = (function () {
   /* この端末の鍵を作って置く。
    * opts.pid：人 ID（呼ぶ側が決める）／opts.makeDevice：鍵を作る関数（既定は aibisSealed.makeDevice）
    * 戻り：{ok:true, record, persisted}（persisted が false なら呼ぶ側が案内を出す）
-   *       {ok:false, reason:'no_pid'|'no_maker'|'exists'|'error', detail?}。すでに鍵があれば上書きしない */
+   *       {ok:false, reason:'no_pid'|'no_maker'|'exists'|'error', step?, name?, detail?}。すでに鍵があれば上書きしない
+   *       step（error のとき）：'read'（置き場を開く）／'make'（鍵を作る）／'save'（置く）。name：元のエラー名（画面で理由を出すため。S1） */
   async function create(opts) {
     opts = opts || {};
     var pid = opts.pid;
@@ -33164,10 +33454,13 @@ var aibisKeys = (function () {
     var maker = opts.makeDevice;
     if (typeof maker !== 'function' && typeof aibisSealed !== 'undefined' && aibisSealed && typeof aibisSealed.makeDevice === 'function') maker = aibisSealed.makeDevice;
     if (typeof maker !== 'function') return { ok: false, reason: 'no_maker' };
+    var step = 'read';
     try {
       if (await read()) return { ok: false, reason: 'exists' };
+      step = 'make';
       var device = await maker();
       var record = { pid: pid, created: new Date().toISOString(), device: device };
+      step = 'save';
       var db = await openDb();
       try {
         var added = await new Promise(function (resolve, reject) {
@@ -33188,7 +33481,7 @@ var aibisKeys = (function () {
       var persisted = await askPersist();
       return { ok: true, record: record, persisted: persisted };
     } catch (e) {
-      return { ok: false, reason: 'error', detail: String(e && e.message ? e.message : e) };
+      return { ok: false, reason: 'error', step: step, name: String(e && e.name ? e.name : ''), detail: String(e && e.message ? e.message : e) };
     }
   }
 
@@ -33431,7 +33724,7 @@ var aibisVerGate = (function () {
 
 /* === 課長の端末の鍵の定数（JSON の暗号化 段階1d-1・2026-11-13 高田さん承認） ===
  * 設計：work-claude/design/json-crypto/10_設計の第3版（確定）.md の 3章 3・4。
- * team：課の ID／managers：課長の端末（PC とスマホの2台。{label:"pc"|"mob", issuer:true|false, kid, dev, ecdhPub, sigPub}。名簿を作れる issuer:true は pc の1台だけ）
+ * team：課の ID／managers：課長の端末（PC とスマホの2台。{label:"pc"|"mob", issuer:true|false, kid, dev, ecdhPub, sigPub}。名簿を作れる issuer:true は1台以上＝S2④。make-roots.js は2台とも issuer にし、課長のスマホで出すのは PC を失くした・壊れた時の緊急の発行だけ＝S2⑤）
  * rescue：救いの鍵の公開鍵（段階3）／minRosterSerial：取り込む名簿の最小番号。
  * 空の間は、申請・承認・名簿は「課長の端末の鍵がまだアプリに入っていません」で止まる。
  * この1行は tools/make-roots.js の出力をそのまま貼る（段階1e）。check.js がこの1行を固定で検査する。
@@ -33446,7 +33739,7 @@ var AIBIS_ROOTS = {"team":"","managers":[],"rescue":"","minRosterSerial":0};
  * 名簿：{"type":"aibis_roster","v":1,"team","serial","issued","people":[{"pid","name","role","devices":[{"form","kid","dev","ecdhPub","sigPub","added"}]}],
  *       "revoked":[{"kid","dev","pid","at"}]}。人は pid 順・端末は dev 順・取り消しは kid 順。決まった並びの文字列だけを正しい名簿とする。
  * 名簿が正：送り手の人・名前は dev から名簿を引く。封筒の見出しの pid は使わない。
- * 名簿を信じるのは、署名した端末が定数（team_roots.js の AIBIS_ROOTS）の課長の端末のときだけ（呼ぶ側は decideImport を通す）。
+ * 名簿を信じるのは、署名した端末が定数（team_roots.js の AIBIS_ROOTS）の課長の端末か、定数の開発者の署名の鍵（S2⑦）のときだけ（呼ぶ側は decideImport を通す）。
  * 使うのはブラウザの Web Crypto と、先に読み込んだ sealed_envelope.js（aibisSealed の kidOf・b64encode・b64decode）だけ。
  * 読み込んでも何も起動しない（外へ出す名前は aibisRoster の1つだけ。本体のテンプレートの中で読み、画面の外へは出さない）。
  */
@@ -33471,7 +33764,12 @@ var aibisRoster = (function () {
   var DEVICE_KEYS = ['form', 'kid', 'dev', 'ecdhPub', 'sigPub', 'added'];
   var REVOKED_KEYS = ['kid', 'dev', 'pid', 'at'];
   var ROOTS_KEYS = ['team', 'managers', 'rescue', 'minRosterSerial'];
+  var ROOTS_KEYS_DEV = ['team', 'managers', 'rescue', 'minRosterSerial', 'developer']; /* S2⑦：開発者の欄は任意（あれば最後） */
+  var DEVELOPER_KEYS = ['sig', 'enc'];
+  var DEV_SIG_KEYS = ['dev', 'sigPub'];
+  var DEV_ENC_KEYS = ['kid', 'ecdhPub'];
   var MANAGER_KEYS = ['label', 'issuer', 'kid', 'dev', 'ecdhPub', 'sigPub'];
+  var MINUTE_MS = 60000; /* S2⑤：緊急の発行の番号（分の通し数）の割る数。ここ1か所 */
 
   function subtle() { return crypto.subtle; }
   function utf8(s) { return new TextEncoder().encode(s); }
@@ -33622,12 +33920,10 @@ var aibisRoster = (function () {
       if (!nameOk(p.name)) return fail('bad_format', 'people[' + i + '].name');
       if (ROLES.indexOf(p.role) < 0) return fail('bad_format', 'people[' + i + '].role');
       if (!Array.isArray(p.devices) || p.devices.length === 0) return fail('bad_format', 'people[' + i + '].devices');
-      var forms = {};
       for (var j = 0; j < p.devices.length; j++) {
         var d = p.devices[j], w = 'people[' + i + '].devices[' + j + ']';
         if (!isPlainObject(d) || !keysExactly(d, DEVICE_KEYS)) return fail('bad_format', w);
         if (FORMS.indexOf(d.form) < 0 || typeof d.added !== 'string' || !d.added) return fail('bad_format', w);
-        if (p.role === 'staff') { if (forms[d.form]) return fail('bad_format', w + ' 同じ種類の端末が2台'); forms[d.form] = true; }
         if (typeof d.kid !== 'string' || typeof d.dev !== 'string') return fail('bad_format', w);
         var er = await pubRaw(d.ecdhPub, 'ecdh'), sr = await pubRaw(d.sigPub, 'ecdsa');
         if (!er || !sr) return fail('bad_format', w + ' 公開鍵');
@@ -33718,6 +34014,26 @@ var aibisRoster = (function () {
     return { ok: true, roster: JSON.parse(text), text: text };
   }
 
+  /* S2⑤：ミリ秒（1970-01-01 UTC からの通し）→分の通し数（Math.floor(ミリ秒/MINUTE_MS)）。数でない・有限でない・0以下は 0 */
+  function minuteSerial(ms) {
+    if (typeof ms !== 'number' || !isFinite(ms) || ms <= 0) return 0;
+    return Math.floor(ms / MINUTE_MS);
+  }
+
+  /* S2⑤：今の名簿を新しい番号で出し直す（緊急の発行）。people・revoked はそのまま、serial＝max(serial+1, minSerial)、issued＝now。
+   * opts：{now, minSerial}。serial が1未満の名簿（空の名簿）は断る。
+   * 戻り：{ok:true, roster, text}／{ok:false, reason:'no_roster'} */
+  function reissue(roster, opts) {
+    opts = opts || {};
+    if (!isPlainObject(roster) || !isInt(roster.serial, 1)) return fail('no_roster');
+    var now = opts.now || new Date().toISOString();
+    var r = cloneRoster(roster);
+    r.serial = nextSerial(r, opts.minSerial);
+    r.issued = now;
+    var text = serialize(r);
+    return { ok: true, roster: JSON.parse(text), text: text };
+  }
+
   /* ---- 定数（課長の端末） ---- */
 
   /* 定数が有効か（課の ID が空でなく、課長の端末が2台） */
@@ -33725,13 +34041,16 @@ var aibisRoster = (function () {
     return isPlainObject(roots) && typeof roots.team === 'string' && !!roots.team && Array.isArray(roots.managers) && roots.managers.length === 2;
   }
 
-  /* 定数の決まり：課長は0台か2台・2台なら pc と mob・issuer は pc のちょうど1つ（名簿を作れるのは課長の PC だけ）・kid と dev が公開鍵と合う。
+  /* 定数の決まり：課長は0台か2台・2台なら pc と mob・issuer は1台以上（S2④：課長のスマホも issuer にできる）・kid と dev が公開鍵と合う。
+   * [SUPERSEDED S2④] 旧（逐語保存）：issuer は pc のちょうど1つ（名簿を作れるのは課長の PC だけ）
+   * S2⑦：任意の欄 developer＝{sig:{dev, sigPub}, enc:{kid, ecdhPub}}（あれば最後の欄・課長の端末が2台のときだけ・dev と kid が公開鍵と合う・課長の端末と dev も kid も重ならない）
    * 戻り：{ok:true, active}／{ok:false, reason, detail?} */
   async function checkRoots(roots) {
-    if (!isPlainObject(roots) || !keysExactly(roots, ROOTS_KEYS)) return fail('bad_roots', '欄の過不足');
+    if (!isPlainObject(roots) || !(keysExactly(roots, ROOTS_KEYS) || keysExactly(roots, ROOTS_KEYS_DEV))) return fail('bad_roots', '欄の過不足');
     if (typeof roots.team !== 'string' || typeof roots.rescue !== 'string' || !isInt(roots.minRosterSerial, 0) || !Array.isArray(roots.managers)) return fail('bad_roots', '欄の型');
     var m = roots.managers;
-    if (m.length === 0) return { ok: true, active: false };
+    var hasDev = keysExactly(roots, ROOTS_KEYS_DEV);
+    if (m.length === 0) return hasDev ? fail('bad_roots', '開発者の欄は課長の端末が2台のときだけ') : { ok: true, active: false };
     if (m.length !== 2) return fail('bad_roots', '課長の端末は0台か2台');
     if (!roots.team) return fail('bad_roots', '課の ID が空');
     var labels = [], issuers = 0;
@@ -33739,14 +34058,22 @@ var aibisRoster = (function () {
       var x = m[i];
       if (!isPlainObject(x) || !keysExactly(x, MANAGER_KEYS)) return fail('bad_roots', 'managers[' + i + ']');
       if (typeof x.issuer !== 'boolean') return fail('bad_roots', 'managers[' + i + '].issuer');
-      if (x.issuer) { issuers++; if (x.label !== 'pc') return fail('bad_roots', 'issuer は pc の端末だけ'); }
+      if (x.issuer) issuers++;
       labels.push(x.label);
       var er = await pubRaw(x.ecdhPub, 'ecdh'), sr = await pubRaw(x.sigPub, 'ecdsa');
       if (!er || !sr) return fail('bad_roots', 'managers[' + i + '] 公開鍵');
       if ((await aibisSealed.kidOf(er)) !== x.kid || (await aibisSealed.kidOf(sr)) !== x.dev) return fail('bad_roots', 'managers[' + i + '] kid・dev が公開鍵と合わない');
     }
     if (labels.slice().sort().join(',') !== 'mob,pc') return fail('bad_roots', '課長の端末は pc と mob');
-    if (issuers !== 1) return fail('bad_roots', 'issuer は pc のちょうど1台');
+    if (issuers < 1) return fail('bad_roots', 'issuer は1台以上');
+    if (hasDev) {
+      var d = roots.developer;
+      if (!isPlainObject(d) || !keysExactly(d, DEVELOPER_KEYS) || !isPlainObject(d.sig) || !keysExactly(d.sig, DEV_SIG_KEYS) || !isPlainObject(d.enc) || !keysExactly(d.enc, DEV_ENC_KEYS)) return fail('bad_roots', 'developer');
+      var der = await pubRaw(d.enc.ecdhPub, 'ecdh'), dsr = await pubRaw(d.sig.sigPub, 'ecdsa');
+      if (!der || !dsr) return fail('bad_roots', 'developer 公開鍵');
+      if ((await aibisSealed.kidOf(der)) !== d.enc.kid || (await aibisSealed.kidOf(dsr)) !== d.sig.dev) return fail('bad_roots', 'developer kid・dev が公開鍵と合わない');
+      for (var j = 0; j < m.length; j++) { if (m[j].dev === d.sig.dev || m[j].kid === d.enc.kid) return fail('bad_roots', 'developer が課長の端末と重なる'); }
+    }
     return { ok: true, active: true };
   }
 
@@ -33755,6 +34082,13 @@ var aibisRoster = (function () {
     if (!rootsActive(roots)) return null;
     for (var i = 0; i < roots.managers.length; i++) { if (roots.managers[i].dev === dev) return roots.managers[i]; }
     return null;
+  }
+
+  /* S2⑦：名簿の署名を信じる端末か（定数の課長の端末か、定数の開発者の署名の鍵）。名簿の署名だけに使う（decideImport②・effectiveRoster・rebuildBase）。
+   * managerOf は広げない（whoIs・課長の判定・上書きに効かせない＝開発者の署名のカードは課長の扱いにならない） */
+  function rosterSignerOk(roots, dev) {
+    if (managerOf(roots, dev)) return true;
+    return rootsActive(roots) && isPlainObject(roots.developer) && isPlainObject(roots.developer.sig) && typeof dev === 'string' && roots.developer.sig.dev === dev;
   }
 
   /* 申請の中の署名用公開鍵と、封筒に署名した鍵が同じか（承認の前に呼ぶ。違えば「形が正しくない」として扱う）。
@@ -33769,25 +34103,26 @@ var aibisRoster = (function () {
     return roots.managers.map(function (x) { return { pubEcdhRaw: aibisSealed.b64decode(x.ecdhPub) }; });
   }
 
-  /* 名簿の宛先：名簿の全端末（取り消し済みは名簿に無い）＋定数の課長の全端末（同じ端末は1つに） */
+  /* 名簿の宛先：名簿の全端末（取り消し済みは名簿に無い）＋定数の課長の全端末＋定数の開発者の開ける鍵（S2⑦。同じ端末は1つに） */
   function rosterRecipients(roots, roster) {
     var out = [], seen = {};
     function add(kid, b64) { if (seen[kid]) return; seen[kid] = true; out.push({ pubEcdhRaw: aibisSealed.b64decode(b64) }); }
     (roster && Array.isArray(roster.people) ? roster.people : []).forEach(function (p) { p.devices.forEach(function (d) { add(d.kid, d.ecdhPub); }); });
     if (rootsActive(roots)) roots.managers.forEach(function (x) { add(x.kid, x.ecdhPub); });
+    if (rootsActive(roots) && isPlainObject(roots.developer) && isPlainObject(roots.developer.enc)) add(roots.developer.enc.kid, roots.developer.enc.ecdhPub);
     return out;
   }
 
   /* ---- 名簿の取り込みの判定（3a） ----
    * a：{roots, opened, current, now}。opened は aibisSealed.open の戻り（ok:true）、current は置いてある 'current'（無ければ null）。
    * 戻り：{ok:true, action:'store', record, roster}／{ok:true, action:'already', serial}
-   *       {ok:false, reason:'no_roots'|'not_manager'|'team_mismatch'|'bad_format'|'below_min'|'older'|'conflict', serial?, currentSerial?, detail?} */
+   *       {ok:false, reason:'no_roots'|'not_manager'|'team_mismatch'|'bad_format'|'below_min'|'older'|'conflict'|'revoked_dropped', serial?, currentSerial?, detail?} */
   async function decideImport(a) {
     var roots = a && a.roots, opened = a && a.opened, current = a && a.current;
     var ck = await checkRoots(roots);
     if (!ck.ok || !ck.active) return fail('no_roots'); /* ① */
     if (!opened || !opened.ok || !opened.sender || !opened.meta || opened.meta.kind !== 'roster') return fail('bad_format', '名簿の封筒ではない');
-    if (!managerOf(roots, opened.sender.dev)) return fail('not_manager'); /* ② */
+    if (!rosterSignerOk(roots, opened.sender.dev)) return fail('not_manager'); /* ②（S2⑦：定数の開発者の署名も受ける） */
     var loose = null;
     try { loose = JSON.parse(opened.payload); } catch (e) { loose = null; }
     if (opened.meta.team !== roots.team || (isPlainObject(loose) && typeof loose.team === 'string' && loose.team !== roots.team)) return fail('team_mismatch'); /* ③ */
@@ -33796,17 +34131,42 @@ var aibisRoster = (function () {
     var r = v.roster;
     if (opened.meta.rosterSerial !== r.serial) return fail('bad_format', '見出しの番号と名簿の番号が違う');
     if (r.serial < roots.minRosterSerial) return { ok: false, reason: 'below_min', serial: r.serial }; /* ⑤ */
-    var cur = (isPlainObject(current) && current.team === roots.team && isInt(current.serial, 1)) ? current : null;
+    var eff = await effectiveRoster(roots, current); /* S2①：置いてある名簿が有効（effectiveRoster と同じ条件）なときだけ⑥⑦で番号を比べる */
+    var cur = eff ? current : null;
     if (cur && r.serial < cur.serial) return { ok: false, reason: 'older', serial: r.serial, currentSerial: cur.serial }; /* ⑥ */
     var sha = await sha256Hex(opened.payload);
     if (cur && r.serial === cur.serial) { /* ⑦ */
       if (sha === cur.sha256) return { ok: true, action: 'already', serial: r.serial };
       return { ok: false, reason: 'conflict', serial: r.serial };
     }
+    if (eff) { /* S2③：置いてある有効な名簿の取り消しが、新しい名簿に全部残っていなければ置かない */
+      for (var q = 0; q < eff.roster.revoked.length; q++) {
+        var hr = eff.roster.revoked[q], kept = false;
+        for (var s = 0; s < r.revoked.length; s++) { if (r.revoked[s].kid === hr.kid && r.revoked[s].dev === hr.dev) { kept = true; break; } }
+        if (!kept) return { ok: false, reason: 'revoked_dropped', serial: r.serial };
+      }
+    } else { /* S2 Codex1 段2：置いてある名簿が無効でも中身が置いたときのままなら、そこで取り消してあった端末（kid か dev）が新しい名簿の people に入っていれば置かない（記録が無いだけなら置く） */
+      var held = await intactRoster(roots, current);
+      if (held && held.revoked.some(function (x) { return r.people.some(function (p) { return p.devices.some(function (d) { return d.kid === x.kid || d.dev === x.dev; }); }); })) {
+        return { ok: false, reason: 'revoked_dropped', serial: r.serial };
+      }
+    }
     return { /* ⑧ */
       ok: true, action: 'store', roster: r,
+      /* [SUPERSEDED S2 Codex2回目 2026-12-01] 旧い行（逐語保存）：seen: isPlainObject(current) ? { serial: current.serial, sha256: current.sha256 } : null, */
+      seen: isPlainObject(current) ? { serial: current.serial, sha256: current.sha256, signerDev: current.signerDev } : null, /* S2①：この判定で見た置き名簿（canReplace に渡す。記録には入れない）。S2 Codex2回目：署名した端末も（同じ番号・同じ中身で署名だけ替わった名簿を見分ける） */
       record: { serial: r.serial, team: r.team, sha256: sha, text: opened.payload, signerDev: opened.sender.dev, envCreated: opened.meta.created, importedAt: a.now || new Date().toISOString() }
     };
+  }
+
+  /* S2 Codex1 段2：置いた記録の中身が置いたときのままか（課の ID・番号1以上・text の SHA-256・verifyRoster・番号と課の ID が記録と同じ。署名した端末と最小番号は見ない）。
+   * 無事なら verifyRoster の名簿、そうでなければ null */
+  async function intactRoster(roots, current) {
+    if (!isPlainObject(current) || current.team !== roots.team || !isInt(current.serial, 1) || typeof current.text !== 'string') return null;
+    if ((await sha256Hex(current.text)) !== current.sha256) return null;
+    var v = await verifyRoster(current.text);
+    if (!v.ok || v.roster.serial !== current.serial || v.roster.team !== roots.team) return null;
+    return v.roster;
   }
 
   /* ---- 有効な名簿（3b） ----
@@ -33815,14 +34175,14 @@ var aibisRoster = (function () {
     var ck = await checkRoots(roots);
     if (!ck.ok || !ck.active) return null;
     if (!isPlainObject(current) || current.team !== roots.team || !isInt(current.serial, 1) || current.serial < roots.minRosterSerial) return null;
-    if (!managerOf(roots, current.signerDev) || typeof current.text !== 'string') return null;
+    if (!rosterSignerOk(roots, current.signerDev) || typeof current.text !== 'string') return null;
     if ((await sha256Hex(current.text)) !== current.sha256) return null;
     var v = await verifyRoster(current.text);
     if (!v.ok || v.roster.serial !== current.serial || v.roster.team !== roots.team) return null;
     return { serial: v.roster.serial, team: v.roster.team, roster: v.roster, signerDev: current.signerDev };
   }
 
-  /* 有効な名簿が無いときに、課長の PC が名簿を作り直す元（段階1 の指摘の直し 段2）。
+  /* 有効な名簿が無いときに、課長の PC（S2④⑤ から、緊急の印を付けた課長のスマホも）が名簿を作り直す元（段階1 の指摘の直し 段2）。
    * heldSerial：置いてある番号（decideImport と同じ条件：課の ID が同じ・番号が1以上の整数。無ければ 0）。
    * minSerial：max(定数の最小番号, heldSerial+1)。approve・revoke に渡す。
    * 前の名簿の取り消しの一覧（revoked）は、署名した端末が今の定数にあり、中身の SHA-256 が合い、verifyRoster が通るときだけ写す（effectiveRoster から番号の条件だけを除いた形）。人は写さない。
@@ -33832,7 +34192,7 @@ var aibisRoster = (function () {
     var held = (isPlainObject(current) && current.team === roots.team && isInt(current.serial, 1)) ? current.serial : 0;
     var min = Math.max(isInt(roots.minRosterSerial, 0) ? roots.minRosterSerial : 0, held + 1);
     var carried = false;
-    if (held && managerOf(roots, current.signerDev) && typeof current.text === 'string' && (await sha256Hex(current.text)) === current.sha256) {
+    if (held && rosterSignerOk(roots, current.signerDev) && typeof current.text === 'string' && (await sha256Hex(current.text)) === current.sha256) {
       var v = await verifyRoster(current.text);
       if (v.ok && v.roster.serial === current.serial && v.roster.team === roots.team) { r.revoked = v.roster.revoked; carried = true; }
     }
@@ -33840,8 +34200,13 @@ var aibisRoster = (function () {
   }
 
   /* 置いてある名簿（cur）を rec で置き換えてよいか（段階1 の指摘の直し 段5）。同期。'current' を置く rosterPut の guard に渡す。
-   * cur が無い・課の ID が違う・番号が読めないとき、または rec の番号が cur より大きいとき true */
-  function canReplace(cur, rec) {
+   * cur が無い・課の ID が違う・番号が読めないとき、または rec の番号が cur より大きいとき true
+   * S2①：seen（decideImport の戻りの seen）を渡したとき、置く直前の cur が seen と同じ（番号と sha256。どちらも無いも同じ）なら判定どおり true。違えば上の番号の比べ
+   * [SUPERSEDED S2 Codex1回目 2026-12-01] 旧（逐語保存）：違えば上の番号の比べ。旧い行：if (seen !== undefined && (isPlainObject(cur) ? (isPlainObject(seen) && cur.serial === seen.serial && cur.sha256 === seen.sha256) : !seen)) return true;
+   * S2 Codex1 段1：seen を渡したときは、置く直前の cur が seen と同じときだけ true、違えば false（番号の比べは seen を渡さない呼び方だけ）
+   * S2 Codex2回目：同じは番号・sha256・署名した端末（signerDev）の3つ。[SUPERSEDED S2 Codex2回目 2026-12-01] 旧い行（逐語保存）：if (seen !== undefined) return isPlainObject(cur) ? (isPlainObject(seen) && cur.serial === seen.serial && cur.sha256 === seen.sha256) : !seen; */
+  function canReplace(cur, rec, seen) {
+    if (seen !== undefined) return isPlainObject(cur) ? (isPlainObject(seen) && cur.serial === seen.serial && cur.sha256 === seen.sha256 && cur.signerDev === seen.signerDev) : !seen;
     if (!isPlainObject(cur) || !rec || cur.team !== rec.team || !isInt(cur.serial, 1)) return true;
     return rec.serial > cur.serial;
   }
@@ -33850,6 +34215,7 @@ var aibisRoster = (function () {
   function whoIs(roots, eff, dev) {
     var m = managerOf(roots, dev);
     if (m) return { status: 'manager', label: m.label };
+    if (rootsActive(roots) && isPlainObject(roots.developer) && isPlainObject(roots.developer.sig) && typeof dev === 'string' && roots.developer.sig.dev === dev) return { status: 'unregistered' }; /* S2 Codex1 段4：定数の開発者の署名の鍵は名簿を引かずに未登録 */
     if (!eff) return { status: 'unregistered' };
     var r = eff.roster, i, j;
     for (i = 0; i < r.revoked.length; i++) { if (r.revoked[i].dev === dev) return { status: 'revoked' }; }
@@ -33888,6 +34254,8 @@ var aibisRoster = (function () {
     verifyRoster: verifyRoster,
     approve: approve,
     revoke: revoke,
+    minuteSerial: minuteSerial,
+    reissue: reissue,
     rootsActive: rootsActive,
     checkRoots: checkRoots,
     managerOf: managerOf,
@@ -33935,7 +34303,33 @@ function _devRegCode(text){
 function _devRegRootsEmpty(){
   return !(typeof aibisRoster!=='undefined'&&aibisRoster&&typeof AIBIS_ROOTS!=='undefined'&&aibisRoster.rootsActive(AIBIS_ROOTS));
 }
-var _DEVREG_ROOTS_EMPTY_TEXT='課長の端末の鍵がまだアプリに入っていないため、申請はまだ送れません。新しい版が出たら、ここから申請できます。';
+// [SUPERSEDED S1 2026-11-30 高田さん承認] 旧（逐語保存）: '課長の端末の鍵がまだアプリに入っていないため、申請はまだ送れません。新しい版が出たら、ここから申請できます。'（登録できなかったと読めたため）
+var _DEVREG_ROOTS_EMPTY_SEND='申請は、課長の端末の鍵が入った新しい版が出てから、ここから送れます。'; // 登録の直後の小窓では、頭の「この端末を登録しました。」と重ねずこれだけを出す（S1）
+var _DEVREG_ROOTS_EMPTY_TEXT='登録はできました。'+_DEVREG_ROOTS_EMPTY_SEND;
+/* 確認コードを作れないとき（担当者名が roster.js の nameOk に合わない）の文。文字数は aibisRoster.NAME_MAX から（S1） */
+function _devRegNoCodeText(){
+  var max=(typeof aibisRoster!=='undefined'&&aibisRoster&&aibisRoster.NAME_MAX)||0;
+  return '確認コードを作れませんでした。担当者名を確かめてください'+(max?'（'+max+'文字まで・前後に空白を入れない）':'')+'。';
+}
+/* 画面に出してよいエラー名（ブラウザの保存・鍵づくりで出る名前）。名前はどんな文字列も取れ、お客様の情報や鍵が混ざりうるので、これに無い名前は出さない（S1 の Codex 指摘） */
+var _DEVREG_ERR_NAMES=['QuotaExceededError','SecurityError','InvalidStateError','UnknownError','NotSupportedError','NotAllowedError','AbortError',
+  'DataError','OperationError','TypeError','ConstraintError','NotFoundError','VersionError','TransactionInactiveError','ReadOnlyError','InvalidAccessError','TimeoutError'];
+/* エラー名から添える理由の文。一覧にある名前は「理由：名前」・無い名前は「理由が分かりませんでした」・名前が無ければ '' */
+function _devRegErrWhy(name){
+  var n=name?String(name):'';
+  if(!n) return '';
+  return _DEVREG_ERR_NAMES.indexOf(n)!==-1 ? '理由：'+n : '理由が分かりませんでした';
+}
+/* 登録できなかったときの文（S1）。分かる理由は言葉で、分からない物は一覧にあるエラー名だけを添える（お客様の情報は出さない） */
+function _devRegFailText(r){
+  var n=(r&&r.name)?String(r.name):'', w=_devRegErrWhy(n), why='';
+  if(r&&r.reason==='no_maker') why='このブラウザでは端末の鍵を作れません';
+  else if(r&&r.step==='make') why='このブラウザでは鍵を作れませんでした'+(w?'。'+w:'');
+  else if(n==='QuotaExceededError') why='端末の空き容量が足りません';
+  else if(n==='SecurityError'||n==='InvalidStateError'||n==='UnknownError') why='このブラウザでデータを保存できませんでした。保存を止める設定（データを残さない設定など）や、空き容量の不足などで起きることがあります。理由：'+n; // [SUPERSEDED S1 事前確認の直し] 旧（逐語保存）: 'このブラウザがデータの保存を止めています。シークレット画面やデータを残さない設定のときに起きます。理由：'（原因を言い切りすぎたため）
+  else if(w) why=w;
+  return '⚠ 登録できませんでした'+(why?'（'+why+'）':'');
+}
 var _DEVREG_BTN_STYLE='margin-top:6px;background:#ede9fe;border:1px dashed #b794f4;color:#553c9a;border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
 /* 段を差し込む（1つだけ）。戻り：段の要素か null */
 function _devRegPlace(){
@@ -33968,7 +34362,7 @@ function _devRegPaint(rec, code, rosterNo){
   }
   badge.textContent=rosterNo?('名簿に登録済み（第'+rosterNo+'号）'):'登録済み';
   var h=code?'<p class="ht" style="margin:2px 0 6px">確認コード：<b id="deviceRegisterCode">'+e(code)+'</b></p>'
-    :'<p class="ht" style="margin:2px 0 6px">確認コードを作れませんでした。担当者名を確かめてください。</p>';
+    :'<p class="ht" style="margin:2px 0 6px">'+_devRegNoCodeText()+'</p>';
   if(_devRegRootsEmpty()) h+='<p class="ht" style="margin:2px 0 6px">'+_DEVREG_ROOTS_EMPTY_TEXT+'</p>';
   else if(code) h+='<button type="button" id="rosterRequestMakeBtn" onclick="rosterRequestMake()" style="'+_DEVREG_BTN_STYLE+'">申請ファイルを作る</button> '; // 段階1d-3（roster_staff.js）
   if(!_devRegRootsEmpty()&&rec.device&&aibisRoster.managerOf(AIBIS_ROOTS, rec.device.dev)) h+='<button type="button" id="rosterAdminOpenBtn" onclick="rosterAdminOpen()" style="'+_DEVREG_BTN_STYLE+'">名簿を開く</button> '; // 段階1d-6（roster_admin.js）
@@ -33990,17 +34384,23 @@ function deviceRegister(){
   if(!uName){ aibisAlert('先に担当者名を保存してください'); return; }
   if(typeof aibisKeys==='undefined'||!aibisKeys||typeof aibisRoster==='undefined'||!aibisRoster){ toast('⚠ 登録できませんでした'); return; }
   var btn=document.getElementById('deviceRegisterBtn'); if(btn) btn.disabled=true;
+  var made=false;
   aibisKeys.create({pid:aibisRoster.makePid()}).then(function(r){
-    if(!r||!r.ok){ if(!(r&&r.reason==='exists')) toast('⚠ 登録できませんでした'); return; }
+    if(r&&r.reason==='exists'){ toast('この端末は登録済みです'); return; }
+    if(!r||!r.ok){ toast(_devRegFailText(r)); return; }
+    made=true;
     return _devRegCode(_devRegRequest(r.record)).then(function(code){
       var m='この端末を登録しました。';
       if(code) m+='確認コード：<b>'+e(code)+'</b>。'+(_devRegRootsEmpty()?'':'課長に申請ファイルを送り、電話などでこの確認コードを読み上げてください。');
-      else m+='確認コードを作れませんでした。担当者名を確かめてください。';
-      if(_devRegRootsEmpty()) m+='<br><br>'+_DEVREG_ROOTS_EMPTY_TEXT;
+      else m+=_devRegNoCodeText();
+      if(_devRegRootsEmpty()) m+='<br><br>'+_DEVREG_ROOTS_EMPTY_SEND;
       if(r.persisted===false) m+='<br><br><span style="font-size:12px;color:#718096">このブラウザは保存したデータを消すことがあります。鍵が消えたら、登録し直しになります。</span>';
       aibisAlert(m);
     });
-  }).catch(function(){ toast('⚠ 登録できませんでした'); }).then(function(){
+  }).catch(function(err){
+    var w=_devRegErrWhy(err&&err.name);
+    toast((made?'⚠ 端末の登録は済みましたが、確認コードを出せませんでした':'⚠ 登録できませんでした')+(w?'（'+w+'）':''));
+  }).then(function(){
     deviceRegisterRefresh();
     if(typeof deviceUnregisterRefresh==='function') deviceUnregisterRefresh();
   });
@@ -34035,7 +34435,7 @@ function deviceRegisterCopyPub(){
  *   送るボタンの処理の中で直接 navigator.share（スマホ）／PC は DL＋_mailtoPrompt（宛先＝上司のメール・cc＝自分）。
  *   送る口の先頭で aibisVerGate.stopIfNewer を見る。カードの送る口（list_select_send.js の _sendCards）は通らない。
  * 名簿：file_ops.js の _sealedRegFiles1d から開けた名簿の封筒だけを受け取り、番号の小さい順に aibisRoster.decideImport（3a ①〜⑧）で判定して置く。
- *   名簿を信じるのは、署名した端末が定数の課長の端末のときだけ（decideImport の②）。封筒の見出しの pid は使わない。
+ *   名簿を信じるのは、署名した端末が定数の課長の端末か、定数の開発者の署名の鍵（S2⑦）のときだけ（decideImport の②）。封筒の見出しの pid は使わない。
  * 鍵の無い端末では DB を作らない（rosterGet は「のぞくだけ」・rosterPut は鍵がある時だけ）。aibisRoster・AIBIS_ROOTS は window に出さない。
  */
 window.rosterRequestMake=rosterRequestMake; window.rosterRequestSend=rosterRequestSend;
@@ -34102,6 +34502,7 @@ function _rosterRejectText(d){
   if(r==='older') return '今の名簿（第'+d.currentSerial+'号）より古い名簿（第'+d.serial+'号）のため、読み込みませんでした。';
   if(r==='below_min') return '使えなくなった古い名簿（第'+d.serial+'号）のため、読み込みませんでした。';
   if(r==='conflict') return '同じ番号（第'+d.serial+'号）で中身が違う名簿です。読み込みませんでした。課長に連絡してください。';
+  if(r==='revoked_dropped') return '取り消した端末の記録が抜けている名簿（第'+d.serial+'号）です。読み込みませんでした。課長に連絡してください。';
   if(r==='team_mismatch') return 'ほかの課の名簿です。読み込みませんでした。';
   return '名簿の形が正しくありません。読み込みませんでした。';
 }
@@ -34115,7 +34516,7 @@ async function rosterReceiveFiles(list){
     try{ d=await aibisRoster.decideImport({roots:AIBIS_ROOTS, opened:sorted[i], current:await aibisKeys.rosterGet('current')}); }catch(_e){ d={ok:false, reason:'bad_format'}; }
     if(d.ok && d.action==='store'){
       var put=null;
-      try{ put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record); }); }catch(_e){ put=null; }
+      try{ put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record, d.seen); }); }catch(_e){ put=null; }
       if(!(put && put.ok)){ rejected=true; lines.push('名簿（第'+d.record.serial+'号）を置けませんでした。読み込みませんでした。'); continue; }
       stored=true;
       var line='名簿（第'+d.record.serial+'号）を読み込みました。', who={status:'unregistered'};
@@ -34138,25 +34539,37 @@ async function rosterReceiveFiles(list){
  * 設計：work-claude/design/json-crypto/14_1dの作り方（設計レビュー Fable）.md の 1章 D・E、2章 2a〜2e・3a・3b・4・5・6・9、3章 1d-4、5章。
  * 申請：file_ops.js の _sealedRegFiles1d から開けた申請の封筒を受け取る（1回に1つ）。申請の文字列を parseRequest で確かめ、
  *   申請の中の署名用公開鍵と封筒に署名した鍵が同じか（E）を見る。違えば「形が正しくない」。封筒の見出しの pid は使わない。
- * 承認：名簿を作れるのは定数で issuer:true の課長の端末（PC）だけ。もう1台の課長の端末は「課長の PC で行ってください」で止める。
+ * 承認：名簿を作れるのは定数で issuer:true の課長の端末（S2④ から1台以上。課長のスマホは緊急の印を付けたときだけ＝S2⑤）。issuer:false の課長の端末は「課長の PC で行ってください」で止める。
  *   担当から聞いた確認コードを入力して照らす（正解は画面に出さない）。合えば approve（同じ種類の端末は入れ替えて古い方を取り消し）。
- * 名簿を作る：新しい名簿の文字列を、名簿の全端末＋定数の課長の全端末あてに封をし、この端末で開けて decideImport（3a）を通してから置く。承認の記録（approvals）を足す。
+ * 名簿を作る：新しい名簿の文字列を、名簿の全端末＋定数の課長の全端末（＋定数に開発者の席があれば developer.enc。S2⑦）あてに封をし、この端末で開けて decideImport（3a）を通してから置く。承認の記録（approvals）を足す。
  * 名簿を送る：「作る」と「送る」を2回の押しに分ける。送る口の先頭で aibisVerGate.stopIfNewer。押した処理の中で直接 navigator.share／PC は DL＋_mailtoPrompt（宛先は空）。
  *   担当のメールアドレス（staffMails）は小窓に出し、送るときにコピーする。カードの送る口（list_select_send.js の _sendCards）は通らない。
  * 起動時：定数が有効・役職が課長・解錠済みで、この端末の鍵が定数の課長の端末に無いときだけ知らせる。
  * 鍵の無い端末では DB を作らない（read・rosterGet は「のぞくだけ」・rosterPut は鍵がある時だけ）。aibisRoster・AIBIS_ROOTS は window に出さない。
  */
 window.rosterAdminApprove=rosterAdminApprove; window.rosterAdminLater=rosterAdminLater; window.rosterAdminSend=rosterAdminSend;
-var _rosterAdminReq=null;  // 承認を待つ申請 {text, req}
+var _rosterAdminReq=null;  // 承認を待つ申請 {text, req, held}（held：小窓に出したときの置き名簿。S2 Codex1 段3）
 var _rosterAdminFile=null; // 作った名簿の封筒（送るボタンで使う）
 var _rosterAdminBusy=false;
 var _ROSTER_ADMIN_SUBJ='AIBIS Device-Roster';
 var _ROSTER_ADMIN_FORM={pc:'PC', mob:'スマホ'};
 var _ROSTER_ADMIN_BTN='flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit';
+var _ROSTER_ADMIN_URGENT_STOP='ふだんの名簿は課長の PC で出してください。課長の PC を失くした・壊れたときは、印を付けてからやり直してください。'; // S2⑤
 var _ROSTER_ADMIN_NOT_ROOT_TEXT='この端末の鍵は、アプリに入っている課長の端末の鍵ではありません。課長の端末を替えたときは、開発者に知らせてください。';
 function _rosterAdminWhen(iso){
   var d=new Date(iso); if(isNaN(d.getTime())) return '不明';
   return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+/* S2 Codex1 段3：小窓に出したときの置き名簿の番号と sha256（無ければ null。保存しない）。S2 Codex2回目：署名した端末（signerDev）も */
+function _rosterAdminHeldOf(current){
+  // [SUPERSEDED S2 Codex2回目 2026-12-01] 旧い行（逐語保存）：return (current && typeof current==='object') ? {serial:current.serial, sha256:current.sha256} : null;
+  return (current && typeof current==='object') ? {serial:current.serial, sha256:current.sha256, signerDev:current.signerDev} : null;
+}
+/* S2 Codex1 段3：名簿を作る直前の置き名簿が、小窓に出したときと同じか（番号と sha256。どちらも無いも同じ）。S2 Codex2回目：署名した端末も比べる */
+function _rosterAdminSameHeld(held, current){
+  var c=_rosterAdminHeldOf(current);
+  // [SUPERSEDED S2 Codex2回目 2026-12-01] 旧い行（逐語保存）：return (!held && !c) || (!!held && !!c && held.serial===c.serial && held.sha256===c.sha256);
+  return (!held && !c) || (!!held && !!c && held.serial===c.serial && held.sha256===c.sha256 && held.signerDev===c.signerDev);
 }
 /* 承認できないときの小窓（名簿は変えない） */
 function _rosterAdminStop(text){
@@ -34184,6 +34597,54 @@ async function _rosterAdminBase(){
   var rb=await aibisRoster.rebuildBase(AIBIS_ROOTS, current);
   return {current:current, roster:rb.roster, minSerial:rb.minSerial, rebuilt:rb};
 }
+/* S2⑤：小窓の中のチェック欄に印が付いているか（状態は保存しない・押した時に読む。要素が無ければ印なし） */
+function _rosterAdminMarked(id){
+  var el=document.getElementById(id);
+  return !!(el && el.checked===true);
+}
+/* S2⑤：緊急の端末か（この端末の定数の行が label mob・issuer:true。isMob では見ない） */
+function _rosterAdminEmergency(me){
+  return !!(me && me.m && me.m.label==='mob' && me.m.issuer===true);
+}
+/* S2⑤：時計を読む所（ここ1つ）。緊急の端末は小窓に出したときの読み（_rosterAdminShownAt）から番号と issued を作る */
+var _rosterAdminShownAt=0;
+function _rosterAdminClock(){ return Date.now(); }
+/* S2⑤：渡す最小番号。緊急の端末は max(min, 小窓に出した日時の分の通し数)。PC は min のまま */
+function _rosterAdminMinOf(me, min){
+  return _rosterAdminEmergency(me) ? Math.max(min, aibisRoster.minuteSerial(_rosterAdminShownAt)) : min;
+}
+/* S2⑤：名簿の issued。緊急の端末は小窓に出した日時（番号と同じ読み）。PC は undefined（approve・revoke の中で今の時刻） */
+function _rosterAdminNowOf(me){
+  return _rosterAdminEmergency(me) ? new Date(_rosterAdminShownAt).toISOString() : undefined;
+}
+/* S2⑤：置いてある名簿の日時（issued・importedAt の新しい方）のミリ秒。無ければ 0 */
+function _rosterAdminHeldAt(current){
+  if(!current || typeof current!=='object') return 0;
+  var xs=[current.importedAt], best=0;
+  try{ xs.push(JSON.parse(current.text).issued); }catch(_e){}
+  xs.forEach(function(x){ var t=(typeof x==='string') ? Date.parse(x) : NaN; if(isFinite(t) && t>best) best=t; });
+  return best;
+}
+/* S2⑤：緊急の部分（課長のスマホの承認の小窓・取り消しの確かめ・名簿の小窓に同じ物）。current は置いてある名簿の記録、list は名簿の小窓のとき true */
+function _rosterAdminUrgentPart(current, list){
+  var at=_rosterAdminShownAt, held=_rosterAdminHeldAt(current);
+  var h='<div data-roster-urgent="1" style="margin-top:8px">'+e('課長のスマホです。ふだんの名簿は課長の PC で出してください。')
+    +'<div style="margin-top:4px"><label><input id="rosterAdminUrgent" type="checkbox"> '+e('課長の PC を失くした・壊れた（この端末で名簿を出す）')+'</label></div>'
+    +'<div style="margin-top:4px">'+e('この端末の今の日時：')+'<span style="white-space:nowrap">'+e(_rosterAdminWhen(new Date(at).toISOString()))+'</span><br>'+e('（合っているか確かめてください）')+'</div>';
+  if(held && at<held) h+='<div style="margin-top:4px">'+e('置いてある名簿の日時（'+_rosterAdminWhen(new Date(held).toISOString())+'）より前です。端末の時計を確かめてください。')+'</div>';
+  h+='<div style="margin-top:4px">'+e('PC から最後に送った名簿を、先にこの端末で読み込んでください。')+'</div>';
+  if(list) h+='<div style="margin-top:4px">'+e('印を付けて「📧 名簿を送る」を押すと、今の名簿を新しい番号で出し直します。')+'</div>'; // S2⑤-4
+  return h+'</div>';
+}
+/* S2⑤：名簿が無い端末で作るときの強い確かめが要るか。有効な名簿が無く、かつ「緊急の端末」「定数の最小番号が1以上」「無効な名簿が置いてある」のどれか */
+function _rosterAdminNeedsFresh(me, base){
+  return !!base.rebuilt && (_rosterAdminEmergency(me) || AIBIS_ROOTS.minRosterSerial>=1 || !!base.current);
+}
+/* S2⑤：強い確かめの部分（承認の小窓） */
+function _rosterAdminFreshPart(){
+  return '<div data-roster-fresh="1" style="margin-top:12px">'+e('前の名簿を受け取っていない端末で作ると、')+'<br>'+e('前の承認と取り消しは引き継がれません。')
+    +'<div style="margin-top:8px"><label><input id="rosterAdminFresh" type="checkbox"> '+e('それでも、この端末で名簿を新しく作る')+'</label></div></div>';
+}
 /* approve が断ったときの文 */
 function _rosterAdminRefuseText(a, req){
   var who=req.name+'さんの '+(_ROSTER_ADMIN_FORM[req.form]||req.form);
@@ -34207,16 +34668,19 @@ async function rosterAdminReceiveRequests(list){
   try{ p=await aibisRoster.parseRequest(opened.payload); }catch(_e){ p=null; }
   if(!p || !p.ok || !aibisRoster.requestSignedBySender(p.req, opened.sender)){ _rosterAdminStop('申請の形が正しくありません。'); return; } // E：申請の sigPub と署名した端末
   var base=await _rosterAdminBase();
-  var dry=aibisRoster.approve(base.roster, p.req, {role:'staff', minSerial:base.minSerial});
+  if(_rosterAdminEmergency(me)) _rosterAdminShownAt=_rosterAdminClock(); // S2⑤：小窓に出す日時（予告する番号と作る番号をそろえる）
+  var dry=aibisRoster.approve(base.roster, p.req, {role:'staff', minSerial:_rosterAdminMinOf(me, base.minSerial)});
   var held=(!dry.ok && dry.reason==='already') ? _rosterAdminFind(base.roster, p.req.kid) : null; // 名簿の名前と違う名前で申請し直した端末
   if(held && held.name!==p.req.name){ _rosterAdminStop('この端末は'+held.name+'さんの '+(_ROSTER_ADMIN_FORM[held.form]||held.form)+' として、すでに名簿に入っています。名前を変えるときは、担当の端末で「端末の登録を外す」をしてから登録し直し、申請し直してもらってください。新しい申請を承認したあと、名簿の小窓で'+held.name+'さん（いまの名簿の名前）の '+(_ROSTER_ADMIN_FORM[held.form]||held.form)+' を取り消してください。'); return; }
   if(!dry.ok){ _rosterAdminStop(_rosterAdminRefuseText(dry, p.req)); return; }
-  _rosterAdminReq={text:opened.payload, req:p.req};
+  _rosterAdminReq={text:opened.payload, req:p.req, held:_rosterAdminHeldOf(base.current)};
   var h='端末の登録の申請が届いています。表示名：'+e(p.req.name)+'／端末：'+e(_ROSTER_ADMIN_FORM[p.req.form]||p.req.form)+'／作った日時：'+e(_rosterAdminWhen(opened.meta.created))+'。担当から聞いた確認コードを入力してください。';
   dry.replaced.forEach(function(x){ h+='<br>'+e(x.name+'さんの '+(_ROSTER_ADMIN_FORM[x.form]||x.form)+' を新しい鍵に入れ替えます（古い鍵は取り消します）'); });
   if(dry.replaced.length) h+='<br>'+e('本人からの申請か確かめてください。');
   if(!dry.replaced.length && base.roster.people.some(function(x){ return x.name===p.req.name; })) h+='<br>'+e('すでに名簿にいる'+p.req.name+'さんの2台目（'+(_ROSTER_ADMIN_FORM[p.req.form]||p.req.form)+'）として足します。本人からの申請か確かめてください。');
   if(base.rebuilt && base.rebuilt.heldSerial) h+='<br>'+e('この端末に置いてある名簿（第'+base.rebuilt.heldSerial+'号）は今のアプリでは使えないため、名簿を新しく作り直します（第'+dry.roster.serial+'号）。前の名簿に入っていた端末は、申請し直してもらってください。'+(base.rebuilt.carried ? '' : '前に取り消した端末の記録は引き継げません。'));
+  if(_rosterAdminEmergency(me)) h+=_rosterAdminUrgentPart(base.current, false);
+  if(_rosterAdminNeedsFresh(me, base)) h+=_rosterAdminFreshPart();
   aibisAlert('<div data-roster-approve="1">'+h+'</div>'
     +'<input id="rosterAdminCode" type="text" autocomplete="off" placeholder="XXXX-XXXX" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e0;border-radius:6px;font-size:14px;font-family:inherit;margin:8px 0 0">'
     +'<div id="rosterAdminCodeMsg" style="font-size:12px;color:#c05621;margin-top:4px"></div>'
@@ -34235,11 +34699,12 @@ async function rosterAdminApprove(){
   _rosterAdminBusy=true;
   try{
     var el=document.getElementById('rosterAdminCode'), msg=document.getElementById('rosterAdminCodeMsg');
+    var marks={fresh:_rosterAdminMarked('rosterAdminFresh'), urgent:_rosterAdminMarked('rosterAdminUrgent')}; // S2⑤：押した時に読む
     if(!(await aibisRoster.codeMatches(q.text, el ? el.value : ''))){
       if(msg) msg.textContent='確認コードが合いません。申請ファイルが別の物か、書き換えられた恐れがあります。名簿は変えていません。';
       return;
     }
-    await _rosterAdminMake(q);
+    await _rosterAdminMake(q, marks);
   }catch(_e){
     _rosterAdminReq=null;
     aibisAlert('<div data-roster-admin-stop="1">'+e('名簿を作る途中で失敗しました。')+'</div>');
@@ -34247,20 +34712,25 @@ async function rosterAdminApprove(){
     _rosterAdminBusy=false;
   }
 }
-async function _rosterAdminMake(q){
+async function _rosterAdminMake(q, marks){
   var me=await _rosterAdminMe();
   if(!me.m || !me.m.issuer){ _rosterAdminStop('承認は課長の PC で行ってください。'); return; }
   if(_rosterAdminLocked()) return;
   var base=await _rosterAdminBase();
-  var a=aibisRoster.approve(base.roster, q.req, {role:'staff', minSerial:base.minSerial});
+  if(_rosterAdminEmergency(me) && !(marks && marks.urgent)){ _rosterAdminStop(_ROSTER_ADMIN_URGENT_STOP); return; } // S2⑤：課長のスマホのふだんの発行は止める
+  if(_rosterAdminEmergency(me) && !_rosterAdminShownAt){ _rosterAdminStop('名簿を作れませんでした。'); return; } // S2⑤-4：小窓に出した日時が無いまま緊急の道に入ったら止める（番号が最小番号のまま・issued が 1970 年になるのを防ぐ）
+  if(_rosterAdminNeedsFresh(me, base) && !(marks && marks.fresh)){ _rosterAdminStop('この端末には、使える名簿がありません。新しく作るときは、印を付けてからやり直してください。'); return; } // S2⑤：強い確かめ
+  if(!_rosterAdminSameHeld(q.held, base.current)){ _rosterAdminStop('名簿を置けませんでした。'); return; } // S2 Codex1 段3：小窓の後に置き名簿が替わった
+  var a=aibisRoster.approve(base.roster, q.req, {role:'staff', minSerial:_rosterAdminMinOf(me, base.minSerial), now:_rosterAdminNowOf(me)});
   if(!a.ok){ _rosterAdminStop(_rosterAdminRefuseText(a, q.req)); return; }
   var env=JSON.stringify(await aibisSealed.seal({kind:'roster', payload:a.text, app:APP_VERSION, from:{pid:me.rec.pid, device:me.rec.device},
     recipients:aibisRoster.rosterRecipients(AIBIS_ROOTS, a.roster), team:AIBIS_ROOTS.team, rosterSerial:a.roster.serial}));
   // 担当の端末と同じ道（開けて 3a を通す）で置く
   var opened=await aibisSealed.open(env, me.rec.device, null);
   var d=await aibisRoster.decideImport({roots:AIBIS_ROOTS, opened:opened, current:base.current});
+  if(!d.ok && d.reason==='revoked_dropped'){ _rosterAdminStop(_rosterAdminRefuseText({reason:'revoked'}, q.req)); return; } // S2 Codex1 段2：作り直しで、無効だが中身が無事な置き名簿で取り消してあった端末
   if(!(d.ok && d.action==='store')){ _rosterAdminStop('名簿を作れませんでした。'); return; }
-  var put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record); });
+  var put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record, d.seen); });
   if(!(put && put.ok)){ _rosterAdminStop('名簿を置けませんでした。'); return; }
   var log=await aibisKeys.rosterGet('approvals');
   if(!Array.isArray(log)) log=[];
@@ -34288,6 +34758,7 @@ function _rosterAdminMails(){
 /* 名簿を送る（2回目の押し）。押した処理の中で直接共有する（共有の前に待たない） */
 function rosterAdminSend(){
   if(typeof aibisVerGate!=='undefined' && aibisVerGate.stopIfNewer('送って')) return; // 送る前の版の確かめ（先に取った結果だけを同期で見る）
+  var ue=document.getElementById('rosterAdminUrgent'); if(ue && ue.checked===true){ _rosterAdminReissue(); return; } // S2⑤-4：緊急の印があれば1回目は出し直しだけ（共有は2回目の押し）
   var f=_rosterAdminFile;
   if(!f){ toast('⚠ 先に名簿を作ってください'); return; }
   var mails=_rosterAdminMails();
@@ -34314,22 +34785,43 @@ function rosterAdminBootNotice(){
   try{
     if(typeof aibisRoster==='undefined'||!aibisRoster||typeof aibisKeys==='undefined'||!aibisKeys) return Promise.resolve(false);
     if(!aibisRoster.rootsActive(AIBIS_ROOTS) || userRole!=='課長' || !isMgrUnlocked()) return Promise.resolve(false);
-    return aibisKeys.read().then(function(rec){
-      if(rec && rec.device && aibisRoster.managerOf(AIBIS_ROOTS, rec.device.dev)) return false;
-      toast(_ROSTER_ADMIN_NOT_ROOT_TEXT);
-      return true;
-    }).catch(function(){ return false; });
+    var shown=function(){ var t=document.getElementById('toast'); return !!(t && t.classList && t.classList.contains('show')); };
+    // S1（2026-11-30）：起動時の大事な警告のトースト（「元に戻せません」など）を上書きしないよう、#toast が出ている間は消えるのを待ってから出す。
+    // 待つのは最大30秒（トースト1回は最長6秒。5回続いても消えなければ、その回は出さない）。出す直前に、出す条件（鍵も）をもう一度見る
+    // 上限は待ちのどの段でも見る（待つ前・待つ間・鍵を読んだ後・出す直前）。鍵の読み取りが終わらなくても、上限で出さずに終える（S1 の Codex 指摘）
+    var until=Date.now()+30000;
+    return new Promise(function(resolve){
+      var done=false, timer=null;
+      var end=function(v){ if(done) return; done=true; if(timer!==null) clearTimeout(timer); resolve(v); };
+      var late=function(){ return Date.now()>=until; };
+      timer=setTimeout(function(){ timer=null; end(false); }, Math.max(0, until-Date.now()));
+      (function show(){
+        if(done) return;
+        if(late()){ end(false); return; }
+        if(shown()){ setTimeout(show, 500); return; }
+        aibisKeys.read().then(function(rec){
+          if(done) return;
+          if(late()){ end(false); return; }
+          if(rec && rec.device && aibisRoster.managerOf(AIBIS_ROOTS, rec.device.dev)){ end(false); return; }
+          if(shown()){ setTimeout(show, 500); return; }
+          if(!aibisRoster.rootsActive(AIBIS_ROOTS) || userRole!=='課長' || !isMgrUnlocked()){ end(false); return; }
+          if(late()){ end(false); return; }
+          toast(_ROSTER_ADMIN_NOT_ROOT_TEXT); end(true);
+        }).catch(function(){ end(false); });
+      })();
+    });
   }catch(_e){ return Promise.resolve(false); }
 }
 /* ===== 段階1d-6（2026-11-17）：課長の名簿の小窓（人・端末・番号の一覧と送り直し）と「この端末を取り消す」 =====
  * 入口は初期設定の「端末の登録」の段の「名簿を開く」（device_register.js。この端末の鍵が定数の課長の端末のときだけ出す。⋮ には足さない）。
- * 開けるのは定数で issuer:true の課長の端末（PC）だけ（申請の承認と同じ止め方）。取り消すと番号が1つ上がり、取り消した端末は revoked へ。
- * 新しい名簿は承認と同じ道（名簿の全端末＋定数の課長の全端末あてに封をし、この端末で開けて decideImport を通して置く）。承認の記録（approvals）は書かない。
+ * 開けるのは定数で issuer:true の課長の端末（S2④ から1台以上。課長のスマホも開けるが、名簿を作るのは緊急の印を付けたときだけ＝S2⑤）。issuer:false は申請の承認と同じ止め方。取り消すと番号が1つ上がり、取り消した端末は revoked へ。
+ * 新しい名簿は承認と同じ道（名簿の全端末＋定数の課長の全端末（＋developer.enc。S2⑦）あてに封をし、この端末で開けて decideImport を通して置く）。承認の記録（approvals）は書かない。
  * 送り直しは、置いてある名簿の文字列をそのまま包み直す（14_ 2章 3a）。小窓を開くときに包み、「📧 名簿を送る」（rosterAdminSend）で送る。
  */
 window.rosterAdminOpen=rosterAdminOpen; window.rosterAdminRevokeAsk=rosterAdminRevokeAsk; window.rosterAdminRevoke=rosterAdminRevoke;
 var _rosterAdminList=null;    // 小窓に出した名簿（取り消しの確かめで引く）
 var _rosterAdminRevokeKid=''; // 取り消しを確かめている端末（宛先の印 kid）
+var _rosterAdminListCtx=null; // S2⑤：小窓を開いた端末と置いてある名簿の記録 {me, current}（取り消しの確かめで緊急の部分に使う）
 /* 名簿の小窓・取り消しを使える端末か。使えなければ止めて null。戻り：_rosterAdminMe の形 */
 async function _rosterAdminIssuer(){
   var ck=null;
@@ -34341,7 +34833,7 @@ async function _rosterAdminIssuer(){
   if(_rosterAdminLocked()) return null;
   return me;
 }
-/* 名簿の文字列を、名簿の全端末＋定数の課長の全端末あてに封をする。戻り：封筒の文字列 */
+/* 名簿の文字列を、名簿の全端末＋定数の課長の全端末（＋定数に開発者の席があれば developer.enc。S2⑦）あてに封をする。戻り：封筒の文字列 */
 async function _rosterAdminSeal(me, roster, text){
   return JSON.stringify(await aibisSealed.seal({kind:'roster', payload:text, app:APP_VERSION, from:{pid:me.rec.pid, device:me.rec.device},
     recipients:aibisRoster.rosterRecipients(AIBIS_ROOTS, roster), team:AIBIS_ROOTS.team, rosterSerial:roster.serial}));
@@ -34352,10 +34844,10 @@ function _rosterAdminFind(roster, kid){
   (roster && Array.isArray(roster.people) ? roster.people : []).forEach(function(p){ p.devices.forEach(function(d){ if(d.kid===kid) hit={name:p.name, form:d.form}; }); });
   return hit;
 }
-/* 「名簿を送る」の部分（担当のメールアドレス・渡し方・ボタン） */
-function _rosterAdminSendPart(){
+/* 「名簿を送る」の部分（担当のメールアドレス・渡し方・ボタン）。afterBlock は緊急の部分の直後に来るとき true（先頭の改行を出さない。S2 Codex1 段5） */
+function _rosterAdminSendPart(afterBlock){
   var mails=_rosterAdminMails();
-  return '<br>名簿を担当全員に送ってください。'
+  return (afterBlock ? '' : '<br>')+'名簿を担当全員に送ってください。'
     +(mails?'<br>担当のメールアドレス（送るときにコピーします）：<br><span id="rosterAdminMails" style="font-size:12px;word-break:break-all">'+e(mails)+'</span>':'')
     +'<br><span style="font-size:12px;color:#c05621">'+e(_sendRuleText('To-Member'))+'</span>'
     +'<div style="display:flex;gap:8px;margin-top:8px">'
@@ -34367,12 +34859,13 @@ function _rosterAdminSendPart(){
 async function rosterAdminOpen(){
   if(_rosterAdminBusy) return;
   _rosterAdminBusy=true;
-  _rosterAdminList=null; _rosterAdminRevokeKid=''; _rosterAdminFile=null;
+  _rosterAdminList=null; _rosterAdminRevokeKid=''; _rosterAdminFile=null; _rosterAdminListCtx=null;
   try{
     var me=await _rosterAdminIssuer();
     if(!me) return;
     var base=await _rosterAdminBase(), r=base.roster;
-    if(!r.serial){ aibisAlert('<div data-roster-list="1">'+e(((base.rebuilt && base.rebuilt.heldSerial) ? '置いてある名簿（第'+base.rebuilt.heldSerial+'号）は今のアプリでは使えません。' : '名簿はまだありません。')+'申請を承認すると、第'+Math.max(1, base.minSerial)+'号の名簿ができます。')+'</div>'); return; }
+    if(!r.serial){ aibisAlert('<div data-roster-list="1">'+e(((base.rebuilt && base.rebuilt.heldSerial) ? '置いてある名簿（第'+base.rebuilt.heldSerial+'号）は今のアプリでは使えません。' : '名簿はまだありません。')+(_rosterAdminEmergency(me) ? 'ふだんの名簿は課長の PC で出してください。' : '申請を承認すると、第'+Math.max(1, base.minSerial)+'号の名簿ができます。'+(AIBIS_ROOTS.minRosterSerial>=1 ? '先に課長のスマホから名簿を受け取ってください。' : '')))+'</div>'); return; }
+    _rosterAdminListCtx={me:me, current:base.current};
     var env=await _rosterAdminSeal(me, r, base.current.text); // 置いてある文字列をそのまま包み直す
     _rosterAdminFile=new File([env], 'AIBIS_ROSTER_'+r.serial+'_'+_rosterTs()+'.json', {type:'application/json'});
     _rosterAdminList=r;
@@ -34386,7 +34879,8 @@ async function rosterAdminOpen(){
       h+='</div>';
     });
     if(r.revoked.length) h+='<div style="margin-top:8px;font-size:12px;color:#718096">取り消した端末：'+r.revoked.length+'台</div>';
-    aibisAlert('<div data-roster-list="1">'+h+_rosterAdminSendPart()+'</div>');
+    if(_rosterAdminEmergency(me)){ _rosterAdminShownAt=_rosterAdminClock(); h+=_rosterAdminUrgentPart(base.current, true); } // S2⑤-4：小窓に出す日時（出し直しの番号と issued）
+    aibisAlert('<div data-roster-list="1">'+h+_rosterAdminSendPart(_rosterAdminEmergency(me))+'</div>');
   }catch(_e){
     aibisAlert('<div data-roster-admin-stop="1">'+e('名簿の小窓を開く途中で失敗しました。')+'</div>');
   }finally{
@@ -34397,11 +34891,14 @@ async function rosterAdminOpen(){
 function rosterAdminRevokeAsk(kid){
   _rosterAdminRevokeKid='';
   var hit=_rosterAdminFind(_rosterAdminList, kid);
-  var dry=hit ? aibisRoster.revoke(_rosterAdminList, kid, {minSerial:AIBIS_ROOTS.minRosterSerial}) : null;
+  var cx=_rosterAdminListCtx||{}, urgent=_rosterAdminEmergency(cx.me); // S2⑤
+  if(urgent) _rosterAdminShownAt=_rosterAdminClock();
+  var dry=hit ? aibisRoster.revoke(_rosterAdminList, kid, {minSerial:_rosterAdminMinOf(cx.me, AIBIS_ROOTS.minRosterSerial)}) : null;
   if(!dry || !dry.ok){ _rosterAdminStop('この端末は名簿に入っていません。'); return; }
   _rosterAdminRevokeKid=kid;
   aibisAlert('<div data-roster-revoke-ask="1">'+e(hit.name+'さんの '+(_ROSTER_ADMIN_FORM[hit.form]||hit.form)+' を取り消します。')+'<br>'
-    +e('新しい名簿（第'+dry.roster.serial+'号）を作ります。取り消した端末から届いたファイルは、マージだけで読み込みます。取り消した端末の鍵は、名簿に戻せません。')+'</div>'
+    +e('新しい名簿（第'+dry.roster.serial+'号）を作ります。取り消した端末から届いたファイルは、マージだけで読み込みます。取り消した端末の鍵は、名簿に戻せません。')
+    +(urgent ? _rosterAdminUrgentPart(cx.current, false) : '')+'</div>'
     +'<div style="display:flex;gap:8px;margin-top:8px">'
     +'<button id="rosterAdminRevokeBtn" onclick="rosterAdminRevoke()" class="bp" style="'+_ROSTER_ADMIN_BTN+'">取り消す</button>'
     +'<button onclick="closeAibisAlert()" class="bc za-dlg-no" style="'+_ROSTER_ADMIN_BTN+'">やめる</button>'
@@ -34412,26 +34909,65 @@ async function rosterAdminRevoke(){
   var kid=_rosterAdminRevokeKid;
   if(!kid){ toast('⚠ 先に取り消す端末を選んでください'); return; }
   if(_rosterAdminBusy) return;
+  var urgent=_rosterAdminMarked('rosterAdminUrgent'); // S2⑤：押した時に読む
   _rosterAdminBusy=true;
   _rosterAdminRevokeKid='';
   try{
     var me=await _rosterAdminIssuer();
     if(!me) return;
+    if(_rosterAdminEmergency(me) && !urgent){ _rosterAdminStop(_ROSTER_ADMIN_URGENT_STOP); return; } // S2⑤：課長のスマホのふだんの発行は止める
+    if(_rosterAdminEmergency(me) && !_rosterAdminShownAt){ _rosterAdminStop('名簿を作れませんでした。'); return; } // S2⑤-4：小窓に出した日時が無いまま緊急の道に入ったら止める
     var base=await _rosterAdminBase();
+    if(!_rosterAdminListCtx || !_rosterAdminSameHeld(_rosterAdminHeldOf(_rosterAdminListCtx.current), base.current)){ _rosterAdminStop('名簿を置けませんでした。'); return; } // S2 Codex1 段3：小窓の後に置き名簿が替わった
     var hit=_rosterAdminFind(base.roster, kid);
-    var a=hit ? aibisRoster.revoke(base.roster, kid, {minSerial:base.minSerial}) : null;
+    var a=hit ? aibisRoster.revoke(base.roster, kid, {minSerial:_rosterAdminMinOf(me, base.minSerial), now:_rosterAdminNowOf(me)}) : null;
     if(!a || !a.ok){ _rosterAdminStop('この端末は名簿に入っていません。'); return; }
     var env=await _rosterAdminSeal(me, a.roster, a.text);
     // 担当の端末と同じ道（開けて 3a を通す）で置く
     var opened=await aibisSealed.open(env, me.rec.device, null);
     var d=await aibisRoster.decideImport({roots:AIBIS_ROOTS, opened:opened, current:base.current});
     if(!(d.ok && d.action==='store')){ _rosterAdminStop('名簿を作れませんでした。'); return; }
-    var put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record); });
+    var put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record, d.seen); });
     if(!(put && put.ok)){ _rosterAdminStop('名簿を置けませんでした。'); return; }
+    if(_rosterAdminListCtx) _rosterAdminListCtx.current=d.record; // S2 Codex1 段3：名簿の小窓の記録を置いた記録に替える
     var fn='AIBIS_ROSTER_'+a.roster.serial+'_'+_rosterTs()+'.json';
     _rosterAdminFile=new File([env], fn, {type:'application/json'});
     _rosterAdminList=a.roster;
     aibisAlert('<div data-roster-made="1">名簿（第'+a.roster.serial+'号）を作りました（'+e(fn)+'）。'+e(hit.name+'さんの '+(_ROSTER_ADMIN_FORM[hit.form]||hit.form)+' を取り消しました。')
+      +_rosterAdminSendPart()+'</div>');
+    if(typeof deviceRegisterRefresh==='function') deviceRegisterRefresh();
+  }catch(_e){
+    aibisAlert('<div data-roster-admin-stop="1">'+e('名簿を作る途中で失敗しました。')+'</div>');
+  }finally{
+    _rosterAdminBusy=false;
+  }
+}
+/* S2⑤-4：出し直し（名簿の小窓で緊急の印を付けて「📧 名簿を送る」を押した1回目）。共有はしない（2回目の押しで今までどおり送る）。
+ * people・revoked はそのまま、番号と issued は小窓に出した日時から（reissue）。承認と同じ道（封→この端末で開ける→decideImport→canReplace つきで置く）。承認の記録（approvals）は書かない */
+async function _rosterAdminReissue(){
+  if(_rosterAdminBusy) return;
+  _rosterAdminBusy=true;
+  try{
+    var me=await _rosterAdminIssuer();
+    if(!me) return;
+    var base=await _rosterAdminBase();
+    if(!_rosterAdminEmergency(me) || base.rebuilt){ _rosterAdminStop('名簿を作れませんでした。'); return; } // スマホ（緊急の端末）でない・有効な名簿が無いときは出し直さない
+    if(!_rosterAdminShownAt){ _rosterAdminStop('名簿を作れませんでした。'); return; } // 小窓に出した日時が無いまま緊急の道に入ったら止める
+    if(!_rosterAdminListCtx || !_rosterAdminSameHeld(_rosterAdminHeldOf(_rosterAdminListCtx.current), base.current)){ _rosterAdminStop('名簿を置けませんでした。'); return; } // S2 Codex1 段3：小窓の後に置き名簿が替わった
+    var a=aibisRoster.reissue(base.roster, {minSerial:_rosterAdminMinOf(me, base.minSerial), now:_rosterAdminNowOf(me)});
+    if(!a.ok){ _rosterAdminStop('名簿を作れませんでした。'); return; }
+    var env=await _rosterAdminSeal(me, a.roster, a.text);
+    // 担当の端末と同じ道（開けて 3a を通す）で置く
+    var opened=await aibisSealed.open(env, me.rec.device, null);
+    var d=await aibisRoster.decideImport({roots:AIBIS_ROOTS, opened:opened, current:base.current});
+    if(!(d.ok && d.action==='store')){ _rosterAdminStop('名簿を作れませんでした。'); return; }
+    var put=await aibisKeys.rosterPut('current', d.record, function(cur){ return aibisRoster.canReplace(cur, d.record, d.seen); });
+    if(!(put && put.ok)){ _rosterAdminStop('名簿を置けませんでした。'); return; }
+    if(_rosterAdminListCtx) _rosterAdminListCtx.current=d.record; // S2 Codex1 段3：名簿の小窓の記録を置いた記録に替える
+    var fn='AIBIS_ROSTER_'+a.roster.serial+'_'+_rosterTs()+'.json';
+    _rosterAdminFile=new File([env], fn, {type:'application/json'});
+    _rosterAdminList=a.roster;
+    aibisAlert('<div data-roster-made="1">名簿（第'+a.roster.serial+'号）を作りました（'+e(fn)+'）。'+e('今の名簿を新しい番号で出し直しました。')
       +_rosterAdminSendPart()+'</div>');
     if(typeof deviceRegisterRefresh==='function') deviceRegisterRefresh();
   }catch(_e){
@@ -38277,10 +38813,14 @@ function updateCustBtn(){ var b=document.getElementById('custBtn'); if(!b) retur
 window.toggleCust=toggleCust; window.updateCustBtn=updateCustBtn;
 function toggleEkitoho(){
   if(!cur) return;
+  // 分の欄に数字（半角・全角）が1つでもある間は、有効な分でなくても区分を切り替えない（打った分は消さない）。空白だけなら切り替える
+  var _minEl=document.getElementById('f_ekitoho_min');
+  if(_minEl && /[0-9０-９]/.test(_minEl.value)){ if(typeof toast==='function') toast('分を消すと切り替えられます'); return; }
   var order=['','〜10分','〜20分','21分以上'];
   var i=order.indexOf(cur.ekitoho||''); i=(i+1)%order.length;
   cur.ekitoho=order[i];
   updateEkitohoBtn();
+  if(typeof paintRentBands==='function') paintRentBands(false);
   if(typeof setDirty==='function') setDirty(true);
 }
 function updateEkitohoBtn(){
@@ -38294,6 +38834,34 @@ function updateEkitohoBtn(){
   btn.textContent=sm.t; btn.style.background=sm.bg; btn.style.borderColor=sm.bd; btn.style.color=sm.fg; btn.style.boxShadow=sm.sh;
 }
 window.toggleEkitoho=toggleEkitoho; window.updateEkitohoBtn=updateEkitohoBtn;
+// 駅徒歩の分の関数（ekitohoMinNorm・ekitohoFromMin）は shared/score.js に置く（段3で文字の表と1か所にまとめた。同じ IIFE の中で呼べるので window には出さない）
+// 分の欄を離れたとき（change）：有効な分なら区分（cur.ekitoho）も書いてボタンを描き直す（未保存の印は dirty_guard の input で立つ）。空・無効なら区分は変えない
+// 打っている途中（input）は呼ばない（Codex 2回目 D2：「21分以上」で 100 と打つ途中の「1」で〜10分にしない）。保存では collectForm が同じく導く
+function onEkitohoMinInput(){
+  if(!cur) return;
+  var el=document.getElementById('f_ekitoho_min'); if(!el) return;
+  var k=ekitohoFromMin(el.value); if(!k) return;
+  cur.ekitoho=k;
+  updateEkitohoBtn();
+}
+window.onEkitohoMinInput=onEkitohoMinInput;
+// 賃料と徒歩の文字の札（段3）：欄の値から文字を出す（表と判定は shared/score.js）。空・無効なら文字を出さない。
+// 徒歩はスコアと同じ rbWalkBand（分が空・無効か区分と食い違えば区分〔cur.ekitoho〕から読む。区分も分も無ければ文字を出さない）
+// hop が真（欄を離れたとき）で、前の文字と違う S〜E になった札だけ1回動かす。開いたとき・区分ボタン（hop 偽）は描くだけ
+function paintRentBands(hop){
+  [['f_chinryo_1k','rbBand1k','賃料'],['f_chinryo_1l','rbBand1l','賃料'],['f_chinryo_2l','rbBand2l','賃料'],['f_ekitoho_min','rbBandWalk','徒歩']].forEach(function(r){
+    var inp=document.getElementById(r[0]), el=document.getElementById(r[1]); if(!inp || !el) return;
+    var lab=(r[2]==='徒歩')?rbWalkBand({ekitoho:cur?cur.ekitoho:'',ekitoho_min:inp.value}):rbRentBand(inp.value);
+    var prev=el.getAttribute('data-band')||'';
+    if(lab===prev) return;
+    el.setAttribute('data-band',lab);
+    el.className='rb-band'+(lab?' rb-band-'+(lab===RB_WALK_OVER?'N':lab):'');
+    el.textContent='';
+    if(lab){ var sm=document.createElement('small'); sm.textContent=r[2]; var b=document.createElement('b'); b.textContent=lab; el.appendChild(sm); el.appendChild(b); }
+    if(hop && lab && lab!==RB_WALK_OVER){ void el.offsetWidth; el.className+=' rb-hop'; }
+  });
+}
+window.paintRentBands=paintRentBands;
 function toggleProposalReq(){ if(!cur) return; cur.proposal_req=!cur.proposal_req; if(cur.proposal_req){ if(!cur.proposal_req_at) cur.proposal_req_at=todayStr(); } else { cur.proposal_req_at=''; } updateProposalReqBtn(); if(typeof setDirty==='function') setDirty(true); }
 function updateProposalReqBtn(){
   var btn=document.getElementById('proposalReqBtn'); if(!btn) return;
@@ -39432,8 +40000,22 @@ document.addEventListener('DOMContentLoaded', function(){ init(); });
         <div><label>戸並び</label><select id="f_kosu"><option value="">-</option><option value="1">1戸</option><option value="2">2戸</option><option value="3">3戸</option><option value="4">4戸</option><option value="5">5戸</option><option value="6">6戸</option><option value="7">7戸</option><option value="8">8戸</option><option value="8以上">8以上</option></select></div>
         <div><label>階数</label><input type="number" id="f_kai" placeholder="例: 2" inputmode="numeric" pattern="[0-9]*"></div>
       </div>
+      </div>
+      <div class="rb-plan">
+        <div class="rb-rent">
+          <div class="rb-head">1平米賃料単価</div>
+          <p class="rb-note" id="rbNote"><span class="rb-nw">計画する建物の想定賃料（近くの相場から）・</span><span class="rb-nw">月額・共益費を含まない・円/㎡</span></p>
+          <div class="rb-row"><label class="rb-key" for="f_chinryo_1k"><b>1K</b><span class="rb-sz">≈25㎡</span></label><div class="unit-field"><input type="text" id="f_chinryo_1k" placeholder="例: 3820" inputmode="numeric" aria-describedby="rbNote" onchange="paintRentBands(true)"><span class="usuf">円/㎡</span></div><span class="rb-band" id="rbBand1k"></span></div>
+          <div class="rb-row"><label class="rb-key" for="f_chinryo_1l"><b>1L</b><span class="rb-sz">≈40㎡</span></label><div class="unit-field"><input type="text" id="f_chinryo_1l" placeholder="例: 3820" inputmode="numeric" aria-describedby="rbNote" onchange="paintRentBands(true)"><span class="usuf">円/㎡</span></div><span class="rb-band" id="rbBand1l"></span></div>
+          <div class="rb-row"><label class="rb-key" for="f_chinryo_2l"><b>2L</b><span class="rb-sz">≈55㎡</span></label><div class="unit-field"><input type="text" id="f_chinryo_2l" placeholder="例: 3820" inputmode="numeric" aria-describedby="rbNote" onchange="paintRentBands(true)"><span class="usuf">円/㎡</span></div><span class="rb-band" id="rbBand2l"></span></div>
+        </div>
+        <div class="rb-walk">
+          <div class="rb-row"><label class="rb-key" for="f_ekitoho_min"><b>駅徒歩</b></label><div class="unit-field"><input type="text" id="f_ekitoho_min" placeholder="例: 8" inputmode="numeric" onchange="onEkitohoMinInput();paintRentBands(true)"><span class="usuf">分</span></div><span class="rb-band" id="rbBandWalk"></span></div>
+          <p class="rb-note">文字（S〜E）は固定の目安（評価ではない）</p>
+        </div>
+      </div>
+      <div class="pc-plan">
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-        <div><label>賃料㎡単価（円）</label><input type="text" id="f_m2tanka" placeholder="例: 8,000" inputmode="numeric" onblur="fmtMoney('f_m2tanka')"></div>
         <div><label>駐車料（円）</label><input type="text" id="f_chusharyo" placeholder="例: 8,000" inputmode="numeric" onblur="fmtMoney('f_chusharyo')"></div>
         <div><label>P率</label><select id="f_prate"><option value="">-</option><option value="あり">あり</option><option value="なし">なし</option></select></div>
       </div>
