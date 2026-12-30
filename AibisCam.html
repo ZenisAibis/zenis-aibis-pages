@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- APP_VERSION = "cam-v1.87" -->
+<!-- APP_VERSION = "cam-v1.88" -->
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -376,7 +376,7 @@
   </div>
   <div class="pad">
     <div class="srow">
-      <input class="search" id="pickSearch" placeholder="氏名・住所・地名で検索（スペース区切りで複数）" enterkeyhint="search">
+      <input class="search" id="pickSearch" placeholder="氏名・住所・地名で検索（スペースで絞り込み）" enterkeyhint="search">
       <button class="micbtn" id="pickMic" title="音声で検索">🎤</button>
     </div>
     <div class="sortbar" id="sortBar"></div>
@@ -495,7 +495,7 @@ if(Z_ALLOW.indexOf(location.hostname)<0){
    ※ prospect_cards_v1 には書き込まない（新規カード作成・PC連携は本体側）
    データ(set): {id,cardId,ts,addrType:'plan',lat,lng,acc,addr,addrPending,banchi,note,sent,photos:[{pid,full(Blob),thumb,w,h,size}]}
    ========================================================= */
-const APP_VERSION = "cam-v1.87";
+const APP_VERSION = "cam-v1.88";
 
 /* 第237弾 CP2: 利き手（prospect_hand_v1）read-only consumer。唯一の状態源は本体と共有する
    localStorageのprospect_hand_v1のみ。cameraはこのkeyへ一切書き込まない（新規key 0）。
@@ -2053,6 +2053,23 @@ if (typeof window !== 'undefined' && window) {
   window.zLandLeadSort = zLandLeadSort;
 }
 
+// ===== カードの検索の語の絞り込み（本体の検索欄3か所と AibisCam の写真の結び先で共通） =====
+// 空白（半角・全角）で区切った語の全部に当たるものだけを返す。並び順は list のまま（絞るだけ）。
+// 声の入力で区切りとして言った「スペース」は、文字どおりで当たるものが0件のときだけ区切りとして読み直す
+// （名前や住所に「スペース」を含む方はそのまま出る。読み直して語が無くなるときは0件のまま）。
+// textOf(x) は探す項目を空白でつないだ文字。担当・支店・課は入れない（高田さん 2026-12-30）。
+function zSearchFilter(list, q, textOf){
+  function pick(s){
+    var words=String(s||'').split(/[\s　]+/).filter(Boolean);
+    if(!words.length) return null;
+    return list.filter(function(x){ var t=textOf(x); return words.every(function(w){ return t.indexOf(w)>=0; }); });
+  }
+  var hit=pick(q);
+  if(hit===null) return list;
+  if(!hit.length && q.indexOf('スペース')>=0) return pick(q.split('スペース').join(' ')) || hit;
+  return hit;
+}
+
 const REVISIT_PHASE={span:14,times:3,interval:5};
 function getLastVD(c){ var d=[]; (c.pursuits||[]).forEach(v=>{if(v.date)d.push(v.date);}); (c.revisits||[]).forEach(v=>{if(v.date)d.push(v.date);}); if(c.discovery_date)d.push(c.discovery_date); return d.length?d.sort((a,b)=>b.localeCompare(a))[0]:""; }
 /* 第191弾: 旧getArea()（都道府県+市区町村までの単純比較。町名を見ない・全角番地混入の恐れ）は
@@ -2118,8 +2135,8 @@ function renderPicker(filter){
   const allCards=loadCards();
   const foldMap=buildTownFoldMap(allCards);
   let arr=getSortedCards(allCards,foldMap);
-  const q=(filter||"").trim(), kw=q?q.split(/[\s　]+/).filter(Boolean):[];
-  if(kw.length){ arr=arr.filter(c=>{ const hay=[c.name,c.address,c.plan_address,c.manager,c.branch,c.section].filter(Boolean).join(" "); return kw.some(k=>hay.indexOf(k)>=0); }); }
+  const q=(filter||"").trim();
+  if(q){ arr=zSearchFilter(arr, q, c=>[c.name,c.address,c.plan_address].filter(Boolean).join(" ")); }
   const host=$("pickList");
   if(!allCards.length){ host.innerHTML='<div class="emptyst">アイビスのカードが見つかりません。<br>同じ端末・同じサイトでアイビスを一度開いてカードを作成してから、もう一度開いてください。</div>'; return; }
   if(!arr.length){ host.innerHTML='<div class="emptyst">該当するカードがありません。</div>'; return; }

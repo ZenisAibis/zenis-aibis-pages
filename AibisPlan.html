@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AibisCAD 依頼書（プラン依頼シート）</title>
+<style>
+:root{--navy:#1B3358;--red:#B3261E;--line:#7F8CA6}
+*{box-sizing:border-box}
+html{scroll-padding-bottom:170px}
+body{margin:0;background:#eef1f5;color:#1F2933;font-family:"BIZ UDGothic","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;overflow-wrap:anywhere}
+main{max-width:980px;margin:0 auto;padding:20px 20px 0}
+h1{margin:0;color:var(--navy);font-size:1.7rem}
+h2{margin:0 0 12px;color:var(--navy);font-size:1.15rem}
+p{line-height:1.5;margin:8px 0}
+.sub{color:#4A5565;font-size:.95rem;margin:2px 0 0}
+.card{background:#fff;border-top:3px solid var(--navy);margin:14px 0;padding:18px;border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{min-width:0}
+.wide{grid-column:1/-1}
+.field>label,.field-label{display:block;font-weight:bold;margin-bottom:5px}
+.star{color:var(--red);font-weight:bold}
+input[type=text],textarea,select{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:4px;background:#fff;color:inherit;font:inherit;padding:8px}
+textarea{min-height:110px;resize:vertical}
+.required-input{border:2px solid var(--red)!important}
+.required-input.empty{background:#fdecea!important}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choices.required-input{border-radius:6px;padding:4px}
+button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--navy);border-radius:4px;background:#fff;color:var(--navy);font:inherit;cursor:pointer}
+.choice[aria-pressed=true]{background:var(--navy);color:#fff}
+.choice[aria-pressed=true]::before{content:"✓ "}
+.check{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;flex:0 0 auto}
+.roads{display:grid;gap:12px}
+.road{border:1px solid var(--line);padding:12px;border-radius:4px}
+.road-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;min-height:44px}
+.road-head strong{color:var(--navy)}
+.road-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.primary{background:var(--navy);color:#fff}
+.danger{border-color:var(--red);color:var(--red)}
+.notice{padding:10px 12px;background:#f3f6fa;border-left:4px solid var(--navy);margin:10px 0;white-space:pre-wrap;line-height:1.5}
+.warning{background:#fff1ef;border-left-color:var(--red)}
+.notice:empty{display:none}
+small{display:block;color:#4A5565;line-height:1.5;font-size:.875rem;margin-top:4px}
+.num-warn{color:var(--red);font-weight:bold}
+.num-warn:empty{display:none}
+svg{display:block}
+.diagram{max-width:440px;border:1px solid var(--line);background:#fff;margin-top:6px}
+.diagram svg{width:100%;height:auto;aspect-ratio:400/300}
+.drawbox{max-width:600px;border:1px solid var(--line);background:#fff;margin-top:6px}
+.drawbox svg{width:100%;height:auto;aspect-ratio:400/230;touch-action:none;cursor:crosshair}
+.bar{position:sticky;bottom:0;background:#fff;border-top:3px solid var(--navy);padding:8px 10px;margin-top:14px;box-shadow:0 -3px 10px rgba(0,0,0,.08)}
+.bar .actions{margin:0}
+.bar .notice{margin:0 0 8px;max-height:30vh;overflow:auto;padding:6px 10px}
+#star-count{font-weight:bold;color:var(--navy);margin:0 0 6px}
+#star-count.ng{color:var(--red)}
+.foot{font-size:.875rem;color:#4A5565;text-align:center;margin:10px 0;padding-bottom:10px}
+#print-area{display:none}
+main.choosing>:not(#resume){display:none}
+@media(max-width:600px){
+ main{padding:10px 10px 0}
+ h1{font-size:1.45rem}
+ .card{padding:12px}
+ .grid,.road-fields{grid-template-columns:minmax(0,1fr)}
+ .bar{margin:14px -10px 0}
+ .bar .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff;font-size:9pt;line-height:1.3}
+ main{display:none}
+ #print-area{display:block;color:#1F2933}
+ .p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:4mm;border-bottom:2pt solid var(--navy);padding-bottom:1.5mm}
+ .p-title{font-size:16pt;font-weight:bold;color:var(--navy)}
+ .p-rule{font-size:9pt;margin-top:1mm}
+ .p-draft{font-size:9pt;color:var(--red);font-weight:bold;margin-top:1mm}
+ .p-brand{flex:0 0 66mm;border:2pt solid var(--navy);padding:1mm 2mm;text-align:center;color:var(--navy)}
+ .p-name{font-size:18pt;font-weight:bold;white-space:nowrap}
+ .p-format{font-size:12pt;font-weight:bold;white-space:nowrap}
+ .p-date{font-size:9pt;color:#1F2933}
+ .p-sec{display:grid;grid-template-columns:27mm minmax(0,1fr);column-gap:2mm;border-bottom:.6pt solid var(--line);padding:1.1mm 0;break-inside:avoid}
+ .p-sec h2{font-size:9.5pt;margin:0}
+ .p-sec h2 span{display:block;font-size:9pt;font-weight:normal}
+ .p-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3mm;row-gap:.7mm;align-content:start}
+ .p-item{min-width:0;white-space:pre-wrap}
+ .p-item b{color:var(--navy);margin-right:1.5mm}
+ .p-item b.red{color:var(--red)}
+ .p-line{display:flex;flex-wrap:wrap;column-gap:5mm}
+ .p-two{grid-column:span 2}
+ .p-all{grid-column:1/-1}
+ .p-blank{color:#5b6472}
+ .p-need{color:var(--red);font-weight:bold}
+ .p-roadrow{display:grid;grid-template-columns:minmax(0,1fr) 70mm;column-gap:3mm;align-items:start}
+ .p-roadrow figure,.p-figures figure{margin:0;break-inside:avoid}
+ .p-roadrow svg,.p-figures svg{width:70mm;height:52.5mm;border:.6pt solid var(--line)}
+ .p-figures{display:flex;gap:3mm;align-items:flex-start;margin-top:1mm;break-inside:avoid}
+ .p-figures .p-sketch svg{height:40.25mm}
+ figcaption{font-size:9pt}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}
+ th,td{border:.6pt solid var(--line);padding:.7mm 1mm;text-align:left;vertical-align:top}
+ th{color:var(--navy)}
+ tr{break-inside:avoid}
+ .p-notes{padding-top:1.5mm}
+ .p-notes h2{font-size:9.5pt;margin:0 0 .5mm;break-after:avoid}
+ .p-note{white-space:pre-wrap;margin:0 0 1.5mm;orphans:2;widows:2}
+ .p-foot{text-align:center;color:#4A5565;font-size:9pt;margin-top:1.5mm}
+}
+</style>
+<style id="page-style">@page{size:A4 portrait;margin:8mm 8mm 11mm}</style>
+</head>
+<body>
+<main>
+  <!-- [Aibis] カードから開いた時に、そのカードの書きかけがあれば選んでもらう -->
+  <section class="card" id="resume" hidden>
+    <h2>このカードの依頼書は、書きかけがあります</h2>
+    <p id="resume-when"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="resume-button">続きから書く</button>
+      <button type="button" id="fresh-button">新しく書く</button>
+    </div>
+    <small>「続きから」は前に書いた内容のままです。「新しく」はカードの今の値から始めます。新しく書き始めると、書きかけは置き換わります。</small>
+  </section>
+  <h1>AibisCAD 依頼書</h1>
+  <p class="sub">プラン依頼シート：設計に検討を頼む時の1枚</p>
+  <p><span class="star">★</span>が空欄のときは、先に確認をお願いします。ほかの空欄は「未確認」と印を付けたまま進めます。</p>
+  <div id="missing" class="notice warning" role="status"></div>
+  <div id="storage-warning" class="notice warning" role="alert"></div>
+
+  <div id="form-top"></div>
+
+  <section class="card" id="road-section">
+    <h2>2　道路</h2>
+    <div id="road-count" class="notice"></div>
+    <div id="road-warning" class="notice warning" hidden>道路3本以上は、AibisCAD では参考の値まで</div>
+    <div id="roads" class="roads"></div>
+    <div class="actions"><button type="button" id="add-road">道路を足す</button></div>
+    <label class="check"><input type="checkbox" id="corner_lot">角地（角地のときは人が印を付ける）</label>
+    <div class="field-label">敷地と道路の位置の略図</div>
+    <div class="diagram"><svg id="road-diagram" viewBox="-20 0 400 300" role="img" aria-label="敷地と道路の位置の略図。縮尺なし"></svg></div>
+    <small>方角と幅から自動で描く略図です（縮尺なし）。敷地の形や位置を正しく表すものではありません。</small>
+  </section>
+
+  <div id="form-bottom"></div>
+
+  <section class="card">
+    <h2>備考</h2>
+    <div class="grid">
+      <div class="field"><label for="owner_notes">依頼側の備考</label><textarea id="owner_notes" maxlength="16000"></textarea></div>
+      <div class="field"><label for="sales_notes">営業の備考</label><textarea id="sales_notes" maxlength="20000"></textarea></div>
+    </div>
+    <small>道路5本目からは、保存と印刷のときに「依頼側の備考」へ自動で書き足します。</small>
+  </section>
+
+  <div class="bar">
+    <div id="status" class="notice" role="status"></div>
+    <div id="star-count"></div>
+    <div class="actions">
+      <button type="button" class="primary" id="print-button">PDF・印刷</button>
+      <button type="button" class="primary" id="save-button">データを保存</button>
+      <button type="button" id="load-button">データを読み込む</button>
+      <button type="button" class="danger" id="clear-button">全部空にする</button>
+    </div>
+  </div>
+  <input type="file" id="load-file" accept=".json,application/json" hidden>
+  <p class="foot">設計に頼む前の検討用です。確認申請には使えません</p>
+</main>
+<div id="print-area"></div>
+
+<script>
+"use strict";
+const FORMAT="AIBISCAD-PLAN-V1", DRAFT="AIBISCAD-DRAFT-V1";
+/* [Aibis] 下書きの枠。カードから開いた時は useCardSlot がカードごとの枠に替える */
+let STORAGE_KEY="aibiscad-plan-sheet-v1";
+let BROKEN_KEY="aibiscad-plan-sheet-v1-broken";
+/* [Aibis] カードからの受け渡し（source/main/ui/plan_request.js と同じ名前・同じ期限） */
+const HANDOFF_KEY="aibis_plan_handoff_v1", HANDOFF_MS=5*60*1000;
+let cardState=null;
+const MAX_ROADS=100, MAX_POINTS=5000, MAX_FILE=2000000;
+const DIRECTIONS=["北","北東","東","南東","南","南西","西","北西"];
+const BLANKS=["","―","-","ー","—"];
+const SECTIONS=[
+ {key:"header",label:"記入の情報"},
+ {key:"site",no:"1",label:"敷地"},
+ {key:"roads",no:"2",label:"道路"},
+ {key:"rules",no:"3",label:"決まり",sub:"分かる分だけ",note:"空欄なら AibisCAD 側で調べ、確かめた日を付けます"},
+ {key:"program",no:"4",label:"建てたい物"},
+ {key:"priority",no:"5",label:"大事にする順",sub:"1〜3の番号"},
+ {key:"look",no:"6",label:"見た目の希望"},
+ {key:"deliverables",no:"7",label:"ほしい物"},
+ {key:"attachments",no:"8",label:"添付"},
+ {key:"memo",label:"絶対に守りたい事・避けたい事"}
+];
+/* 欄の一覧。fields.json と合っているかは test_plan_form.py が照らす（[キー,節,言葉,型,★,複数,選択肢,単位]） */
+const FIELDS=[
+ ["entry_date","header","記入日","text"],
+ ["author","header","作成者","text"],
+ ["project_name","header","案件名","text"],
+ ["site_location","site","場所（区・町名・丁目）","text",true],
+ ["true_north","site","真北","choice",false,false,[["on_drawing","図面にあり"],["unknown","不明"]]],
+ ["site_area","site","敷地面積","number",true,false,null,"㎡"],
+ ["site_area_basis","site","敷地面積の根拠","choice",false,false,[["measured","実測"],["registry","登記"],["approximate","だいたい"]]],
+ ["site_shape","site","形","choice",true,false,[["survey_map","測量図あり"],["drawn_below","下に描く"]]],
+ ["level_difference","site","高低差","choice",false,false,[["none","なし"],["exists","あり"]]],
+ ["level_difference_m","site","高低差の大きさ","number",false,false,null,"m"],
+ ["existing_building","site","今の建物","choice",false,false,[["none","なし"],["exists","あり"]]],
+ ["demolition_planned","site","解体予定","check"],
+ ["site_drawing","site","敷地の形の図（道路・辺の長さ・北）","drawing"],
+ ["road1_direction","roads","道路1の方角","text",true],
+ ["road1_width","roads","道路1の幅","number",true,false,null,"m"],
+ ["road1_frontage","roads","道路1の接する長さ","number",true,false,null,"m"],
+ ["corner_lot","roads","角地","check"],
+ ["road2_direction","roads","道路2の方角","text"],
+ ["road2_width","roads","道路2の幅","number",false,false,null,"m"],
+ ["road2_frontage","roads","道路2の接する長さ","number",false,false,null,"m"],
+ ["road3_direction","roads","道路3の方角","text"],
+ ["road3_width","roads","道路3の幅","number",false,false,null,"m"],
+ ["road3_frontage","roads","道路3の接する長さ","number",false,false,null,"m"],
+ ["road4_direction","roads","道路4の方角","text"],
+ ["road4_width","roads","道路4の幅","number",false,false,null,"m"],
+ ["road4_frontage","roads","道路4の接する長さ","number",false,false,null,"m"],
+ ["zoning","rules","用途地域","text"],
+ ["building_coverage_ratio","rules","建蔽率","number",false,false,null,"％"],
+ ["floor_area_ratio","rules","容積率","number",false,false,null,"％"],
+ ["fire_zone","rules","防火","choice",false,false,[["fire","防火"],["quasi_fire","準防火"],["none","なし"],["unknown","不明"]]],
+ ["height_district","rules","高度地区","text"],
+ ["shadow_regulation","rules","日影規制","text"],
+ ["district_plan","rules","地区計画","text"],
+ ["use","program","用途","choice",false,true,[["rental_housing","賃貸住宅"],["with_store","店舗つき"],["other","その他"]]],
+ ["use_other","program","用途（その他の中身）","text"],
+ ["structure","program","構造","choice",false,true,[["rc_wall","壁式RC"],["rc_frame","ラーメンRC"],["steel","鉄骨"],["wood","木造"],["compare","比べたい"]]],
+ ["floors","program","階数","choice",false,false,[["as_many_as_possible","できるだけ"],["up_to","階まで"]]],
+ ["floors_max","program","階数の上限","number",false,false,null,"階"],
+ ["elevator","program","エレベーター","choice",false,false,[["yes","要"],["no","不要"],["by_floors","階数で決める"]]],
+ ["unit_1k_area","program","1Kの広さ","number",false,false,null,"㎡"],
+ ["unit_1k_count","program","1Kの戸数","number",false,false,null,"戸"],
+ ["unit_1ldk_area","program","1LDKの広さ","number",false,false,null,"㎡"],
+ ["unit_1ldk_count","program","1LDKの戸数","number",false,false,null,"戸"],
+ ["unit_2ldk_area","program","2LDKの広さ","number",false,false,null,"㎡"],
+ ["unit_2ldk_count","program","2LDKの戸数","number",false,false,null,"戸"],
+ ["car_parking","program","駐車","number",false,false,null,"台"],
+ ["bicycle_parking","program","駐輪","number",false,false,null,"台"],
+ ["parking_by_ordinance","program","条例どおり","check"],
+ ["ground_floor","program","1階","choice",false,true,[["dwelling","住戸"],["store","店舗"],["parking","駐車場"],["undecided","未定"]]],
+ ["sublease","program","サブリース","choice",false,false,[["yes","あり"],["no","なし"],["undecided","未定"]]],
+ ["construction_budget","program","建築費の目安","number",false,false,null,"円"],
+ ["priority_rentable_area","priority","家賃の取れる面積","rank"],
+ ["priority_unit_count","priority","戸数","rank"],
+ ["priority_cost","priority","建築費","rank"],
+ ["priority_appearance","priority","見た目","rank"],
+ ["priority_daylight","priority","日当たり","rank"],
+ ["priority_livability","priority","住みやすさ","rank"],
+ ["look_mood","look","雰囲気","text"],
+ ["look_materials","look","色・素材","text"],
+ ["reference_photo","look","参考写真あり","check"],
+ ["output_volume","deliverables","何階・何㎡建つか（ボリューム）","check"],
+ ["output_floor_plan","deliverables","間取り・平面図","check"],
+ ["output_elevation","deliverables","立面図","check"],
+ ["output_perspective","deliverables","パース","check"],
+ ["perspective_time","deliverables","パースの時間と天気","choice",false,true,[["day","昼"],["evening","夕方"],["night","夜"],["rain","雨"]]],
+ ["option_shadow_study","deliverables","影の動き（春夏秋冬）","check"],
+ ["neighbors_drawn","deliverables","隣の建物 書き込み済み","check"],
+ ["attachments","attachments","添付","choice",false,true,[["survey_map","測量図"],["cadastral_map","公図"],["registry","登記"],["site_photo","現地写真"],["old_drawings","古い図面"]]],
+ ["must_items_1","memo","絶対に守りたい事・避けたい事（1行目）","text"],
+ ["must_items_2","memo","絶対に守りたい事・避けたい事（2行目）","text"]
+].map(a=>({key:a[0],section:a[1],label:a[2],type:a[3],required:!!a[4],multiple:!!a[5],options:a[6]||[],unit:a[7]||""}));
+const BY_KEY=Object.fromEntries(FIELDS.map(f=>[f.key,f]));
+const PLAIN=FIELDS.filter(f=>f.section!=="roads"&&f.type!=="drawing");
+const KNOWN=new Set([
+ ...FIELDS.flatMap(f=>f.type==="drawing"?[]:f.type==="choice"?f.options.map(o=>`${f.key}__${o[0]}`):[f.key])
+]);
+const PARTS=[["direction","方角"],["width","幅（m）"],["frontage","接する長さ（m）"]];
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{
+ const n=document.createElement(tag);
+ if(cls)n.className=cls;
+ if(txt!==undefined)n.textContent=txt;
+ return n;
+};
+const svgEl=(tag,attrs={})=>{
+ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));
+ return n;
+};
+const emptyRoad=()=>({direction:"",width:"",frontage:""});
+let roads=[emptyRoad()],sketch=[],activeStroke=null;
+let storageAvailable=true,saveTimer=0;
+
+const isBlank=text=>BLANKS.includes(String(text).trim());
+/* 数字だけか（全角とカンマは可。単位や言葉が付くと AibisCAD が読めない） */
+const plainText=text=>String(text).normalize("NFKC").replace(/,/g,"").trim();
+const digitsOnly=text=>/^\+?(\d+(\.\d*)?|\.\d+)$/.test(plainText(text));
+/* AibisCAD が数として読める形か（100万を超える数は読まない） */
+const readableNumber=text=>BLANKS.includes(plainText(text))||(digitsOnly(text)&&Number(plainText(text))<=1000000);
+const countLabel=n=>["","一方","二方","三方","四方"][n]||`${n}方`;
+
+/* ---------------- 画面を組み立てる ---------------- */
+function numberWarning(input){
+ const note=el("small","num-warn");
+ const check=()=>{note.textContent=readableNumber(input.value)?"":"数字だけで入れてください（単位や言葉が付くと AibisCAD が読めません）";};
+ input.addEventListener("input",check);
+ input.checkNumber=check;
+ return note;
+}
+function makeField(f){
+ const box=el("div","field");
+ if(f.type==="drawing"){
+  box.classList.add("wide");
+  box.append(el("div","field-label",f.label));
+  const wrap=el("div","drawbox");
+  const svg=svgEl("svg",{id:"draw-svg",viewBox:"0 0 400 230",role:"img","aria-label":"敷地の形を描く欄"});
+  wrap.append(svg);
+  const actions=el("div","actions");
+  const undo=el("button",null,"1本戻す");undo.type="button";undo.id="undo-drawing";
+  const clear=el("button",null,"図を消す");clear.type="button";clear.id="clear-drawing";
+  actions.append(undo,clear);
+  box.append(el("small",null,"指やマウスで描けます。線は保存するデータと印刷にも入ります。"),wrap,actions);
+  return box;
+ }
+ if(f.type==="check"){
+  const label=el("label","check");
+  const input=el("input");
+  input.type="checkbox";input.id=f.key;
+  label.append(input,document.createTextNode(f.label));
+  box.append(label);return box;
+ }
+ const label=el(f.type==="choice"?"div":"label","field-label");
+ label.id=`${f.key}-label`;
+ if(f.type!=="choice")label.htmlFor=f.key;
+ if(f.required)label.append(el("span","star","★"));
+ label.append(document.createTextNode(f.label+(f.unit?`（${f.unit}）`:"")));
+ box.append(label);
+ if(f.type==="choice"){
+  const group=el("div","choices");
+  group.id=f.key;group.setAttribute("role","group");group.setAttribute("aria-labelledby",label.id);
+  if(f.required)group.classList.add("required-input");
+  for(const [key,text] of f.options){
+   const b=el("button","choice",text);
+   b.type="button";b.dataset.option=key;b.setAttribute("aria-pressed","false");
+   b.addEventListener("click",()=>{
+    const was=b.getAttribute("aria-pressed")==="true";
+    if(!f.multiple)for(const other of group.querySelectorAll("button"))other.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-pressed",String(!was));
+    changed();
+   });
+   group.append(b);
+  }
+  box.append(group);
+  if(f.multiple)box.append(el("small",null,"いくつでも選べます"));
+ }else if(f.type==="rank"){
+  const select=el("select");select.id=f.key;
+  for(const [value,text] of [["","（番号なし）"],["1","1"],["2","2"],["3","3"]]){
+   const option=el("option",null,text);option.value=value;select.append(option);
+  }
+  box.append(select);
+ }else{
+  const input=el("input");
+  input.type="text";input.id=f.key;input.maxLength=500;input.autocomplete="off";
+  if(f.type==="number")input.inputMode="decimal";
+  if(f.required)input.classList.add("required-input");
+  box.append(input);
+  if(f.type==="number"&&f.key!=="construction_budget")box.append(numberWarning(input));
+  if(f.key==="site_location")box.append(el("small",null,"個人名・電話・番地は書かないでください。"));
+ }
+ return box;
+}
+function renderForm(){
+ for(const s of SECTIONS){
+  if(s.key==="roads")continue;
+  const sec=el("section","card");
+  sec.append(el("h2",null,(s.no?`${s.no}　`:"")+s.label+(s.sub?`（${s.sub}）`:"")));
+  if(s.note)sec.append(el("small",null,s.note));
+  const grid=el("div","grid");
+  for(const f of FIELDS.filter(x=>x.section===s.key))grid.append(makeField(f));
+  sec.append(grid);
+  $(s.key==="header"||s.key==="site"?"form-top":"form-bottom").append(sec);
+ }
+}
+function renderRoads(){
+ const root=$("roads");root.replaceChildren();
+ roads.forEach((road,index)=>{
+  const card=el("div","road");
+  const head=el("div","road-head");
+  const title=el("strong",null,`道路${index+1}`);
+  if(index===0)title.prepend(el("span","star","★"));
+  head.append(title);
+  if(roads.length>1){
+   const remove=el("button","remove-road","この道路を消す");remove.type="button";
+   remove.addEventListener("click",()=>{
+    collectRoads();roads.splice(index,1);renderRoads();changed();
+   });
+   head.append(remove);
+  }
+  card.append(head);
+  const grid=el("div","road-fields");
+  for(const [part,text] of PARTS){
+   const field=el("div","field");
+   const id=`road-${index+1}-${part}`;
+   const label=el("label",null,text);label.htmlFor=id;
+   if(index===0)label.prepend(el("span","star","★"));
+   field.append(label);
+   let control;
+   if(part==="direction"){
+    control=el("select");
+    for(const d of ["",...DIRECTIONS]){
+     const option=el("option",null,d||"選んでください");
+     option.value=d;control.append(option);
+    }
+   }else{
+    control=el("input");control.type="text";control.inputMode="decimal";control.maxLength=40;control.autocomplete="off";
+   }
+   control.id=id;control.dataset.part=part;control.value=road[part];
+   if(index===0)control.classList.add("required-input");
+   field.append(control);
+   if(part!=="direction"){field.append(numberWarning(control));control.checkNumber();}
+   grid.append(field);
+  }
+  card.append(grid);root.append(card);
+ });
+ $("add-road").disabled=roads.length>=MAX_ROADS;
+}
+function collectRoads(){
+ roads=[...$("roads").querySelectorAll(".road")].map(card=>Object.fromEntries(
+  PARTS.map(([part])=>[part,card.querySelector(`[data-part="${part}"]`).value])));
+}
+
+/* ---------------- 値を読む ---------------- */
+function readFields(){
+ const values={};
+ for(const f of PLAIN){
+  if(f.type==="choice"){
+   for(const b of $(f.key).querySelectorAll("button"))values[`${f.key}__${b.dataset.option}`]=b.getAttribute("aria-pressed")==="true";
+  }else if(f.type==="check")values[f.key]=$(f.key).checked;
+  else values[f.key]=$(f.key).value;
+ }
+ values.corner_lot=$("corner_lot").checked;
+ /* 道路1・2の欄はいつも出す。3・4は、その道路がある時だけ */
+ for(let i=0;i<Math.min(4,Math.max(2,roads.length));i++){
+  const road=roads[i]||emptyRoad();
+  for(const [part] of PARTS)values[`road${i+1}_${part}`]=road[part];
+ }
+ return values;
+}
+function missingRequired(v){
+ const missing=[];
+ if(isBlank(v.site_location))missing.push("場所（区・町名・丁目）");
+ if(isBlank(v.site_area))missing.push("敷地面積");
+ if(!BY_KEY.site_shape.options.some(([o])=>v[`site_shape__${o}`]))missing.push("形");
+ if(isBlank(v.road1_direction))missing.push("道路1の方角");
+ if(isBlank(v.road1_width))missing.push("道路1の幅");
+ if(isBlank(v.road1_frontage))missing.push("道路1の接する長さ");
+ return missing;
+}
+function roadNote(road,index){
+ const meters=t=>t?(/[mｍ]$/i.test(t)?t:t+"m"):"未確認";
+ return `道路${index+1}：方角 ${road.direction||"未確認"}／幅 ${meters(road.width)}／接する長さ ${meters(road.frontage)}`;
+}
+function dataObject(){
+ collectRoads();
+ const values=readFields();
+ const extra=roads.slice(4).map((r,i)=>roadNote(r,i+4));
+ const manual=$("owner_notes").value;
+ return {
+  format:missingRequired(values).length?DRAFT:FORMAT,
+  fields:values,
+  owner_notes:extra.length?[...(manual?[manual]:[]),...extra].join("\n"):manual,
+  sales_notes:$("sales_notes").value,
+  sketch:sketch.map(s=>({points:s.points.map(p=>[p[0],p[1]])}))
+ };
+}
+
+/* ---------------- 変わった時 ---------------- */
+function refresh(){
+ collectRoads();
+ const values=readFields();
+ const missing=missingRequired(values);
+ $("missing").textContent=missing.length?`★の要確認：${missing.join("、")}\nこのまま保存すると「下書き」になります。`:"";
+ $("star-count").textContent=missing.length?`★の未記入 ${missing.length}欄（下書き）`:"★はすべて記入済み";
+ $("star-count").classList.toggle("ng",missing.length>0);
+ for(const input of document.querySelectorAll("input.required-input,select.required-input"))input.classList.toggle("empty",isBlank(input.value));
+ $("road-count").textContent=`道路の本数：${countLabel(roads.length)}（自動）`;
+ $("road-warning").hidden=roads.length<3;
+ drawRoadDiagram($("road-diagram"),14);
+}
+function autosave(){
+ clearTimeout(saveTimer);saveTimer=0;
+ if(!storageAvailable)return;
+ try{
+  const data=dataObject();
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({roadCount:roads.length,savedAt:Date.now(),data}));
+  if(cardState&&cardState.use!=="draft"){cardState.use="draft";rememberCard();}
+ }catch(e){
+  storageAvailable=false;
+  $("storage-warning").textContent="この端末への自動保存が使えません。閉じる前に「データを保存」でファイルに残してください。";
+ }
+}
+function changed(){
+ refresh();
+ clearTimeout(saveTimer);saveTimer=setTimeout(autosave,250);
+}
+
+/* ---------------- 略図 ---------------- */
+function addText(svg,x,y,text,size,anchor="start"){
+ const t=svgEl("text",{x,y,"font-size":size,fill:"#1B3358","font-family":"BIZ UDGothic,Meiryo,sans-serif","text-anchor":anchor});
+ t.textContent=text;svg.append(t);
+}
+function drawRoadDiagram(svg,size){
+ svg.replaceChildren();
+ svg.append(svgEl("rect",{x:-20,y:0,width:400,height:300,fill:"#fff"}));
+ svg.append(svgEl("rect",{x:120,y:90,width:120,height:120,fill:"#f3f6fa",stroke:"#1B3358","stroke-width":3}));
+ addText(svg,180,156,"敷地",size+2,"middle");
+ addText(svg,-12,size+6,"北 ↑",size);
+ addText(svg,374,293,"縮尺なし",size,"end");
+ /* 方角：[帯の中心x,y,回転,長さ] */
+ const place={"北":[180,70,0,96],"北東":[252,78,45,44],"東":[260,150,90,96],"南東":[252,222,-45,44],
+  "南":[180,230,0,96],"南西":[108,222,45,44],"西":[100,150,90,96],"北西":[108,78,-45,44]};
+ for(const d of DIRECTIONS){
+  const list=roads.map((r,i)=>({r,n:i+1})).filter(x=>x.r.direction===d);
+  if(!list.length)continue;
+  const [cx,cy,angle,length]=place[d];
+  const width=list[0].r.width.trim();
+  const number=Number(width.normalize("NFKC"));
+  const thick=width&&Number.isFinite(number)?Math.min(28,Math.max(7,number*2)):12;
+  svg.append(svgEl("rect",{x:-length/2,y:-thick/2,width:length,height:thick,fill:"#cfdaea",stroke:"#1B3358","stroke-width":1,transform:`translate(${cx} ${cy}) rotate(${angle})`}));
+  const name=list.length===1?`道路${list[0].n}`:list.length===2?`道路${list[0].n}・${list[1].n}`:`道路${list[0].n}ほか${list.length-1}`;
+  const short=width.length>6?width.slice(0,5)+"…":width;
+  const meter=width?(/[mｍ]$/i.test(short)?short:short+"m"):"幅未確認";
+  const half=thick/2;
+  let x=cx,y=cy,anchor="middle";
+  if(d==="北"){y=cy-half-6-size;}
+  else if(d==="南"){y=cy+half+size+2;}
+  else if(d==="東"){x=cx+half+6;y=cy-3;anchor="start";}
+  else if(d==="西"){x=cx-half-6;y=cy-3;anchor="end";}
+  else{
+   const east=d.endsWith("東");
+   x=east?280:80;anchor=east?"start":"end";
+   y=d.startsWith("北")?52:240;
+  }
+  addText(svg,x,y,name,size,anchor);
+  addText(svg,x,y+size+1,meter,size,anchor);
+ }
+}
+
+/* ---------------- 手で描く図 ---------------- */
+function drawSketch(svg=$("draw-svg"),size=13){
+ svg.replaceChildren();
+ svg.append(svgEl("rect",{x:0,y:0,width:400,height:230,fill:"#fff"}));
+ for(let x=20;x<400;x+=20)svg.append(svgEl("line",{x1:x,y1:0,x2:x,y2:230,stroke:"#e1e6ee","stroke-width":1}));
+ for(let y=20;y<230;y+=20)svg.append(svgEl("line",{x1:0,y1:y,x2:400,y2:y,stroke:"#e1e6ee","stroke-width":1}));
+ addText(svg,392,size+5,"北 ↑",size,"end");
+ for(const stroke of sketch){
+  if(stroke.points.length<2)continue;
+  svg.append(svgEl("polyline",{points:stroke.points.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#1B3358","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"}));
+ }
+}
+const pointCount=()=>sketch.reduce((n,s)=>n+s.points.length,0);
+function pointerPoint(e){
+ const r=$("draw-svg").getBoundingClientRect();
+ return [
+  Math.round(Math.max(0,Math.min(400,(e.clientX-r.left)*400/r.width))),
+  Math.round(Math.max(0,Math.min(230,(e.clientY-r.top)*230/r.height)))
+ ];
+}
+function setupDrawing(){
+ const svg=$("draw-svg");
+ svg.addEventListener("pointerdown",e=>{
+  if(e.button!==0||activeStroke||pointCount()>=MAX_POINTS)return;
+  e.preventDefault();
+  try{svg.setPointerCapture(e.pointerId);}catch(err){}
+  activeStroke={points:[pointerPoint(e)]};sketch.push(activeStroke);
+ });
+ svg.addEventListener("pointermove",e=>{
+  if(!activeStroke||pointCount()>=MAX_POINTS)return;
+  const p=pointerPoint(e),last=activeStroke.points[activeStroke.points.length-1];
+  if(Math.hypot(p[0]-last[0],p[1]-last[1])<2)return;
+  activeStroke.points.push(p);drawSketch();
+ });
+ const finish=()=>{
+  if(!activeStroke)return;
+  if(activeStroke.points.length<2)sketch.pop();
+  activeStroke=null;drawSketch();changed();
+ };
+ svg.addEventListener("pointerup",finish);
+ svg.addEventListener("pointercancel",finish);
+ $("undo-drawing").addEventListener("click",()=>{sketch.pop();drawSketch();changed();});
+ $("clear-drawing").addEventListener("click",()=>{
+  if(sketch.length&&!confirm("描いた図を全部消します。よろしいですか？"))return;
+  sketch=[];drawSketch();changed();
+ });
+}
+
+/* ---------------- 印刷 ---------------- */
+function printItem(label,value,state="",required=false){
+ const item=el("div","p-item");
+ const length=[...(label+value)].length;
+ if(length>34)item.classList.add("p-all");else if(length>16)item.classList.add("p-two");
+ item.append(el("b",required?"red":null,(required?"★":"")+label),el("span",state,value));
+ return item;
+}
+function fieldItem(f,v){
+ if(f.section==="memo"){
+  const raw=String(v[f.key]??""),item=printItem(f.key.endsWith("1")?"1行目":"2行目",isBlank(raw)?"未確認":raw.trim(),isBlank(raw)?"p-blank":"");
+  item.classList.add("p-all");return item;
+ }
+ const blank=()=>f.required?printItem(f.label,"要確認","p-need",true):printItem(f.label,f.key==="author"||f.key==="project_name"?"":"未確認","p-blank");
+ if(f.type==="drawing")return sketch.length?printItem(f.label,"手描きの図あり（2の欄）","",f.required):blank();
+ if(f.type==="check")return v[f.key]?printItem(f.label,"あり","",f.required):blank();
+ if(f.type==="choice"){
+  const selected=f.options.filter(([key])=>v[`${f.key}__${key}`]).map(x=>x[1]);
+  return selected.length?printItem(f.label,selected.join("、"),"",f.required):blank();
+ }
+ const raw=String(v[f.key]??"");
+ if(isBlank(raw))return blank();
+ const unit=f.unit&&digitsOnly(raw)?f.unit:"";
+ return printItem(f.label,raw.trim()+unit,"",f.required);
+}
+function printSection(s){
+ const sec=el("section","p-sec");
+ const h=el("h2",null,(s.no?`${s.no}　`:"")+s.label);
+ if(s.sub)h.append(el("span",null,s.sub));
+ const body=el("div");
+ sec.append(h,body);
+ return [sec,body];
+}
+function printRoads(v){
+ const [sec,body]=printSection(SECTIONS.find(s=>s.key==="roads"));
+ const row=el("div","p-roadrow"),left=el("div");
+ const table=el("table"),cols=el("colgroup");
+ for(const w of ["17%","20%","27%","36%"]){const c=el("col");c.style.width=w;cols.append(c);}
+ table.append(cols);
+ const head=el("tr");
+ for(const text of ["道路","方角","幅","接する長さ"])head.append(el("th",null,text));
+ table.append(head);
+ roads.slice(0,4).forEach((road,i)=>{
+  const tr=el("tr");
+  const name=el("th",null,(i===0?"★":"")+`道路${i+1}`);
+  if(i===0)name.style.color="#B3261E";
+  tr.append(name);
+  for(const [part] of PARTS){
+   const raw=road[part],empty=isBlank(raw);
+   const unit=part!=="direction"&&digitsOnly(raw)?"m":"";
+   tr.append(el("td",empty?(i===0?"p-need":"p-blank"):null,empty?(i===0?"要確認":"未確認"):raw.trim()+unit));
+  }
+  table.append(tr);
+ });
+ left.append(table);
+ const summary=el("div","p-line");
+ summary.append(printItem("道路の本数",countLabel(roads.length)),printItem("角地",v.corner_lot?"あり":"未確認",v.corner_lot?"":"p-blank"));
+ if(roads.length>=3)summary.append(el("div","p-item","道路3本以上は、AibisCAD では参考の値まで"));
+ if(roads.length>=5)summary.append(el("div","p-item",`道路5〜${roads.length}は「依頼側の備考」に書いています`));
+ left.append(summary);
+ const figure=el("figure");
+ const svg=svgEl("svg",{viewBox:"-20 0 400 300"});
+ drawRoadDiagram(svg,18.5);
+ figure.append(svg,el("figcaption",null,"敷地と道路の位置の略図（縮尺なし）"));
+ if(!sketch.length){row.append(left,figure);body.append(row);return sec;}
+ /* 手描きの図がある時は、表の下に2つの図を横に並べる（縦に積むと1枚に入らない） */
+ const figures=el("div","p-figures"),drawn=el("figure","p-sketch");
+ const drawnSvg=svgEl("svg",{viewBox:"0 0 400 230"});
+ drawSketch(drawnSvg,19);
+ drawn.append(drawnSvg,el("figcaption",null,"敷地の形の図（手描き）"));
+ figures.append(drawn,figure);body.append(left,figures);
+ return sec;
+}
+function buildPrint(){
+ const d=dataObject(),v=d.fields,root=$("print-area");
+ root.replaceChildren();
+ const head=el("div","p-head"),left=el("div"),brand=el("div","p-brand");
+ left.append(el("div","p-title","プラン依頼シート"),el("div","p-rule","★が空欄のときは、先に確認をお願いします。ほかの空欄は「未確認」と印を付けたまま進めます。"));
+ const missing=missingRequired(v);
+ if(missing.length)left.append(el("div","p-draft",`下書き（★が足りません）：${missing.join("、")}`));
+ const now=new Date(),two=n=>String(n).padStart(2,"0");
+ brand.append(el("div","p-name","AibisCAD 依頼書"),el("div","p-format",d.format),
+  el("div","p-date",`書いた日時：${now.getFullYear()}/${two(now.getMonth()+1)}/${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`));
+ head.append(left,brand);root.append(head);
+ for(const s of SECTIONS){
+  if(s.key==="roads"){root.append(printRoads(v));continue;}
+  const [sec,body]=printSection(s);
+  if(s.note)body.append(el("div","p-item",s.note));
+  const grid=el("div","p-grid");
+  for(const f of FIELDS.filter(x=>x.section===s.key))grid.append(fieldItem(f,v));
+  body.append(grid);
+  root.append(sec);
+ }
+ const notes=el("section","p-notes");
+ for(const [label,text] of [["依頼側の備考",d.owner_notes],["営業の備考",d.sales_notes]]){
+  /* 短い備考は1行にまとめる。長い備考は見出しの下に置いて、次の紙へ続けられるようにする */
+  if(text.length<=40&&!text.includes("\n"))notes.append(printItem(label,text||"未確認",text?"":"p-blank"));
+  else notes.append(el("h2",null,label),el("div","p-note",text));
+ }
+ root.append(notes,el("div","p-foot","設計に頼む前の検討用です。確認申請には使えません"));
+ /* 2枚目にも「AibisCAD の依頼書」と分かるように、全部の紙の下に出す（format は固定の2語だけ） */
+ $("page-style").textContent=`@page{size:A4 portrait;margin:8mm 8mm 11mm;@bottom-right{content:"AibisCAD 依頼書　${d.format}　" counter(page) "/" counter(pages);font-size:9pt;font-family:"BIZ UDGothic","Meiryo",sans-serif;color:#1B3358}}`;
+}
+
+/* ---------------- 読み込み ---------------- */
+const isObject=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+function shortList(list){
+ const shown=list.slice(0,10).map(t=>String(t).slice(0,40));
+ return shown.join("、")+(list.length>10?` ほか${list.length-10}件`:"");
+}
+function checkFormat(raw){
+ if(!isObject(raw)||![FORMAT,DRAFT].includes(raw.format)||!isObject(raw.fields))throw Error("このシートで保存したデータではありません。何も変えていません。");
+}
+function hasContent(){
+ const d=dataObject();
+ return Object.values(d.fields).some(Boolean)||!!d.owner_notes||!!d.sales_notes||sketch.length>0||roads.length>1;
+}
+function loadData(raw,minRoads=1){
+ checkFormat(raw);
+ const unknown=Object.keys(raw.fields).filter(k=>!KNOWN.has(k));
+ const dropped=[],conflicts=[],v={};
+ for(const k of KNOWN){
+  const has=Object.prototype.hasOwnProperty.call(raw.fields,k);
+  const value=has?raw.fields[k]:undefined;
+  const booleanKey=k.includes("__")||BY_KEY[k]?.type==="check";
+  if(has&&typeof value!==(booleanKey?"boolean":"string"))dropped.push(BY_KEY[k.split("__")[0]].label);
+  v[k]=booleanKey?value===true:(typeof value==="string"?value:"");
+ }
+ for(const f of FIELDS){
+  if(f.type==="choice"&&!f.multiple){
+   const selected=f.options.filter(([o])=>v[`${f.key}__${o}`]);
+   if(selected.length>1){
+    selected.slice(1).forEach(([o])=>v[`${f.key}__${o}`]=false);
+    conflicts.push(f.label);
+   }
+  }
+  if(f.type==="rank"&&!["","1","2","3"].includes(v[f.key])){dropped.push(f.label);v[f.key]="";}
+  if(f.section==="roads"&&f.key.endsWith("_direction")&&!["",...DIRECTIONS].includes(v[f.key])){dropped.push(f.label);v[f.key]="";}
+ }
+ /* 備考の末尾に並ぶ「道路5：…」「道路6：…」を道路の欄へ戻す */
+ const lines=(typeof raw.owner_notes==="string"?raw.owner_notes:"").split("\n");
+ const pattern=/^道路(\d+)：方角 (.*?)／幅 (.*?)／接する長さ (.*?)$/;
+ const matches=lines.map(line=>line.match(pattern));
+ let start=lines.length;
+ for(let i=lines.length-1;i>=0&&matches[i];i--){
+  if(Number(matches[i][1])!==5){continue;}
+  if(matches.slice(i).every((m,j)=>Number(m[1])===5+j))start=i;
+  break;
+ }
+ const clean=t=>t==="未確認"?"":t.replace(/m$/,"");
+ const extras=matches.slice(start,start+MAX_ROADS-4).map(m=>({
+  direction:DIRECTIONS.includes(m[2])?m[2]:"",width:clean(m[3]),frontage:clean(m[4])
+ }));
+ let count=Math.min(Math.max(1,minRoads),MAX_ROADS);
+ for(let n=2;n<=4;n++)if(PARTS.some(([p])=>v[`road${n}_${p}`]))count=Math.max(count,n);
+ if(extras.length)count=Math.max(count,4+extras.length);
+
+ for(const f of PLAIN){
+  if(f.type==="choice")for(const b of $(f.key).querySelectorAll("button"))b.setAttribute("aria-pressed",String(v[`${f.key}__${b.dataset.option}`]));
+  else if(f.type==="check")$(f.key).checked=v[f.key];
+  else{$(f.key).value=v[f.key];if($(f.key).checkNumber)$(f.key).checkNumber();}
+ }
+ $("corner_lot").checked=v.corner_lot;
+ $("owner_notes").value=lines.slice(0,start).join("\n");
+ $("sales_notes").value=typeof raw.sales_notes==="string"?raw.sales_notes:"";
+ roads=Array.from({length:count},(_,i)=>i<4
+  ?Object.fromEntries(PARTS.map(([p])=>[p,v[`road${i+1}_${p}`]]))
+  :extras[i-4]||emptyRoad());
+ let total=0;
+ sketch=[];
+ for(const s of Array.isArray(raw.sketch)?raw.sketch:[]){
+  if(!isObject(s)||!Array.isArray(s.points)||total>=MAX_POINTS)continue;
+  const points=s.points.filter(p=>Array.isArray(p)&&p.length===2&&p.every(x=>typeof x==="number"&&Number.isFinite(x)))
+   .slice(0,MAX_POINTS-total).map(p=>[Math.max(0,Math.min(400,p[0])),Math.max(0,Math.min(230,p[1]))]);
+  if(points.length>=2){sketch.push({points});total+=points.length;}
+ }
+ renderRoads();drawSketch();changed();
+ const messages=[];
+ if(unknown.length)messages.push(`知らないキーは読み込みませんでした：${shortList(unknown)}`);
+ if(dropped.length)messages.push(`形が合わないので入れていない欄があります：${shortList(dropped)}`);
+ if(conflicts.length)messages.push(`1つだけ選ぶ欄に複数の印があったので、先頭だけ残しました：${shortList(conflicts)}`);
+ return messages;
+}
+function clearAll(){
+ for(const f of PLAIN){
+  if(f.type==="choice")for(const b of $(f.key).querySelectorAll("button"))b.setAttribute("aria-pressed","false");
+  else if(f.type==="check")$(f.key).checked=false;
+  else{$(f.key).value="";if($(f.key).checkNumber)$(f.key).checkNumber();}
+ }
+ $("corner_lot").checked=false;
+ $("owner_notes").value="";$("sales_notes").value="";
+ roads=[emptyRoad()];sketch=[];
+ renderRoads();drawSketch();changed();
+ $("status").textContent="全部空にしました。";
+}
+function restore(){
+ let saved=null;
+ try{saved=localStorage.getItem(STORAGE_KEY);}
+ catch(e){
+  storageAvailable=false;
+  $("storage-warning").textContent="この端末への自動保存が使えません。閉じる前に「データを保存」でファイルに残してください。";
+  return;
+ }
+ if(!saved)return;
+ try{
+  const box=JSON.parse(saved);
+  loadData(box.data,Number(box.roadCount)||1);
+  const d=box.data;
+  if(Object.values(d.fields).some(Boolean)||d.owner_notes||d.sales_notes||sketch.length||roads.length>1)
+   $("status").textContent="前に書いていた内容を戻しました。新しく書く時は「全部空にする」を押してください。";
+ }catch(e){
+  try{localStorage.setItem(BROKEN_KEY,saved);}catch(err){}
+  $("storage-warning").textContent="この端末に自動で残した内容が壊れていて、戻せませんでした。保存したファイルがあれば「データを読み込む」を押してください。";
+ }
+}
+
+/* ---------------- [Aibis] カードから開いた時 ---------------- */
+/* 受け渡しは1回だけ：読んだら消す。合言葉が違う・期限切れ・形が違う物は使わない */
+function takeHandoff(token){
+ let box=null;
+ try{
+  const text=localStorage.getItem(HANDOFF_KEY);
+  if(!text)return null;
+  try{box=JSON.parse(text);}catch(e){}
+  if(isObject(box)&&box.token!==token&&Date.now()-box.at<=HANDOFF_MS)return null;   /* 別の窓に渡す途中の物は消さない */
+  localStorage.removeItem(HANDOFF_KEY);
+ }catch(e){return null;}
+ const age=isObject(box)?Date.now()-box.at:NaN;
+ if(!(age>=0&&age<=HANDOFF_MS)||box.token!==token||typeof box.card!=="string"||!box.card)return null;
+ try{checkFormat(box.data);}catch(e){return null;}
+ return {card:box.card,data:box.data,placeSkipped:box.placeSkipped===true,use:""};
+}
+/* どのカードの枠かは、この窓の履歴にだけ持つ（読み直しても別のカードと混ざらない。保存する JSON には出さない） */
+function rememberCard(){
+ try{history.replaceState(cardState?{aibisPlan:cardState}:null,"",location.pathname);}catch(e){}
+}
+function useCardSlot(id){
+ STORAGE_KEY=`aibiscad-plan-sheet-v1:card:${id}`;
+ BROKEN_KEY=`${STORAGE_KEY}:broken`;
+}
+function readCardDraft(){
+ let text=null;
+ try{
+  text=localStorage.getItem(STORAGE_KEY);
+  if(!text)return null;
+  const box=JSON.parse(text);
+  checkFormat(box.data);
+  const d=box.data;
+  return Object.values(d.fields).some(Boolean)||d.owner_notes||d.sales_notes||(d.sketch||[]).length||box.roadCount>1?box:null;
+ }catch(e){
+  if(text)try{localStorage.setItem(BROKEN_KEY,text);}catch(err){}   /* 壊れていた書きかけは、置き換わる前に別に残す */
+  return null;
+ }
+}
+function startFresh(){
+ cardState.use="card";cardState.at=Date.now();rememberCard();
+ loadData(cardState.data);
+ clearTimeout(saveTimer);saveTimer=0;   /* 人が書き足すまでは枠に保存しない（前の書きかけを残す） */
+ $("status").textContent="カードの値を入れました。合っているか見て、足りない所を書き足してください。"
+  +(cardState.data.fields.road2_direction?"\n道路が2本以上あります。順番はカードの方位の並びのままなので、道路1が主な道路になっているか見てください。":"")
+  +(cardState.placeSkipped?"\n計画地は、町名・丁目までの形に直せなかったので空けました。「場所」に町名・丁目まで入れてください。":"");
+}
+function startDraft(){
+ cardState.use="draft";rememberCard();
+ restore();
+ $("status").textContent="書きかけの続きです。カードの今の値から始める時は、カードからもう一度開いて「新しく書く」を選んでください。";
+}
+function chosen(start){
+ $("resume").hidden=true;document.querySelector("main").classList.remove("choosing");
+ start();refresh();window.scrollTo(0,0);
+}
+function startPage(){
+ const token=new URLSearchParams(location.search).get("h");
+ if(token){
+  cardState=takeHandoff(token);rememberCard();
+  if(!cardState){
+   storageAvailable=false;
+   $("storage-warning").textContent="カードの値を受け取れませんでした。この窓を閉じて、カードの「プラン依頼書」をもう一度押してください。（この画面に書いた内容は、自動では保存されません）";
+   return;
+  }
+ }else{
+  const kept=isObject(history.state)?history.state.aibisPlan:null;
+  if(!isObject(kept)||typeof kept.card!=="string"||!isObject(kept.data)){restore();return;}
+  cardState=kept;
+ }
+ useCardSlot(cardState.card);
+ const draft=readCardDraft();
+ if(draft&&cardState.use==="draft"){startDraft();return;}
+ /* 「新しく」を選んだ後の読み直しは、そのまま新しく。その後に別の所で書いた物があれば、もう一度聞く */
+ if(!draft||(cardState.use==="card"&&!(draft.savedAt>cardState.at))){startFresh();return;}
+ const at=new Date(draft.savedAt),two=n=>String(n).padStart(2,"0");
+ $("resume-when").textContent=draft.savedAt?`最後に書いた日時：${at.getFullYear()}/${two(at.getMonth()+1)}/${two(at.getDate())} ${two(at.getHours())}:${two(at.getMinutes())}`:"";
+ $("resume").hidden=false;document.querySelector("main").classList.add("choosing");
+}
+
+/* ---------------- 始める ---------------- */
+renderForm();renderRoads();setupDrawing();drawSketch();
+document.querySelector("main").addEventListener("input",e=>{
+ if(e.target.type==="file")return;
+ $("status").textContent="";changed();   /* 打ち直したら、前の知らせは消す */
+});
+document.querySelector("main").addEventListener("change",e=>{if(e.target.type!=="file")changed();});
+$("add-road").addEventListener("click",()=>{
+ collectRoads();
+ if(roads.length>=MAX_ROADS)return;
+ roads.push(emptyRoad());renderRoads();changed();
+ $(`road-${roads.length}-direction`).focus();
+});
+$("save-button").addEventListener("click",()=>{
+ const d=dataObject();refresh();
+ const blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=el("a");
+ const now=new Date(),two=n=>String(n).padStart(2,"0");
+ a.href=url;a.download=`AibisCAD依頼_${now.getFullYear()}-${two(now.getMonth()+1)}-${two(now.getDate())}_${two(now.getHours())}${two(now.getMinutes())}.json`;
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const missing=missingRequired(d.fields);
+ $("status").textContent=missing.length?`下書き（${d.format}）で保存しました。足りない欄：${missing.join("、")}`:`${d.format} で保存しました。`;
+});
+$("load-button").addEventListener("click",()=>$("load-file").click());
+$("load-file").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(file.size>MAX_FILE)throw Error("ファイルが大きすぎます。何も変えていません。");
+  let parsed;
+  try{parsed=JSON.parse((await file.text()).replace(/^\uFEFF/,""));}
+  catch(err){throw Error("ファイルの中身が壊れています。何も変えていません。");}
+  checkFormat(parsed);
+  if(hasContent()&&!confirm("今の内容を、読み込むデータで置き換えます。よろしいですか？"))$("status").textContent="読み込みをやめました。何も変えていません。";
+  else{
+   const messages=loadData(parsed);
+   $("status").textContent=["データを読み込みました。",...messages].join("\n");
+  }
+ }catch(err){$("status").textContent=`読み込めませんでした：${err.message}`;}
+ e.target.value="";
+});
+$("clear-button").addEventListener("click",()=>{
+ if(confirm("入力した内容を全部空にします。よろしいですか？"))clearAll();
+});
+$("print-button").addEventListener("click",()=>{buildPrint();window.print();});
+window.addEventListener("beforeprint",buildPrint);
+window.addEventListener("pagehide",()=>{if(saveTimer)autosave();});
+/* [Aibis] カードが消されて、このカードの枠が本体から消された時：作り直さないように自動保存を止める */
+window.addEventListener("storage",e=>{
+ if(!cardState||e.key!==STORAGE_KEY||e.newValue!==null)return;
+ storageAvailable=false;
+ $("storage-warning").textContent="元のカードが見つからないため、この下書きは保存されません。残すには「データを保存」を押してください。";
+});
+$("resume-button").addEventListener("click",()=>chosen(startDraft));
+$("fresh-button").addEventListener("click",()=>chosen(startFresh));
+startPage();refresh();
+</script>
+</body>
+</html>
