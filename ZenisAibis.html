@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- APP_VERSION = "v11.64" -->
+<!-- APP_VERSION = "v11.65" -->
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -2484,7 +2484,7 @@ body.is-mob .mob-menu{display:inline-block}
     <button type="button" class="mic-btn hb" onclick="micStart('searchInput',this)" style="flex-shrink:0;margin-top:0" title="音声で検索">🎤</button>
     <div style="position:relative;flex:1">
       <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#a0aec0;font-size:14px">🔍</span>
-      <input type="text" id="searchInput" placeholder="氏名・住所・地名で検索（スペース区切りで複数）" enterkeyhint="search" style="padding-left:30px;font-size:13px;border-radius:6px" oninput="onSearchInput()" onchange="onSearchInput(true)" oncompositionend="onSearchInput(true)" onkeydown="onSearchEnter(event)">
+      <input type="text" id="searchInput" placeholder="氏名・住所・地名で検索（スペースで絞り込み）" enterkeyhint="search" style="padding-left:30px;font-size:13px;border-radius:6px" oninput="onSearchInput()" onchange="onSearchInput(true)" oncompositionend="onSearchInput(true)" onkeydown="onSearchEnter(event)">
     </div>
     <button id="searchClear" onclick="clearSearch()" style="display:none;background:none;border:1px solid #cbd5e0;color:#718096;border-radius:6px;padding:7px 10px;font-size:12px;cursor:pointer;white-space:nowrap">✕ クリア</button>
   </div>
@@ -2714,7 +2714,7 @@ body.is-mob .mob-menu{display:inline-block}
         📧課長へ … 選択カードを課長宛にメール送信<br>
         ※ <b>チェックなしで押すと、前回送信から更新・新規のカードだけ</b>を自動で選んで送るよ（確認あり）。全部送るなら「全選択」<br><br>
         <b style="color:#718096">【共通】</b><br>
-        検索 … 氏名・住所・地名で絞り込み（スペース区切りで複数）<br>
+        検索 … 氏名・住所・地名で絞り込み。スペースで区切ると、全部に合う方だけ。並び順は選んだ並び替えのまま。担当で見たい時は担当の切り替えで<br>
         並び替え … 最新・再訪・ジャッジ・住所・スコア・心理・会話・ランク・遅れ・初訪・土地・顧客から選択<br>
         一覧の各カードには「追客ランク」「心理ステージ」が表示されます
       </div>
@@ -2727,10 +2727,11 @@ body.is-mob .mob-menu{display:inline-block}
         <b style="color:#2c5282">初訪タブ</b><br>
         氏名・住所・計画地・土地情報・計画規模・購買ステージ・資産背景・家族構成・行動プロセス・初訪内容を入力<br>
         📍現在地ボタン … GPS取得で現在地住所をコピー（訪問先で便利）<br>
+        住所のお知らせ … 住所（自宅・家族）の番号が地番らしいとき「住居表示ですか？」と聞きます（保存はそのままできます）。出ない時も、確認済みという意味ではありません<br>
         購買心理ステージ（0面識〜7決心の8段階）は訪問のたびに更新してください<br><br>
         <b style="color:#276749">再訪タブ</b><br>
         再訪ごとの日付・アポ区分・会話メモを記録（3回分＋Judgment）<br>
-        ※再訪3回目（日付・訪問内容・録音要約のいずれか）まで記録すると再訪Judgmentが押せます<br>
+        ※再訪3回目（日付・訪問内容・お話の要約のいずれか）まで記録すると再訪Judgmentが押せます<br>
         Judgmentは必ず課長と協議の上で選択してください<br><br>
         <b style="color:#c05621">追撃タブ</b><br>
         追撃対象のお客様の訪問記録・Judgmentを管理<br>
@@ -3111,7 +3112,8 @@ body.is-mob .mob-menu{display:inline-block}
         ・定期的なコピー保存を行うなど、適切に管理してください<br>
         ・本アプリはAibis Masterが任意で配布しているものであり、公式ツールではありません<br><br>
         <b style="color:#2d3748">使用ライブラリ</b><br>
-        ・SheetJS（xlsx） — Apache License 2.0
+        ・SheetJS（xlsx） — Apache License 2.0<br>
+        <span style="overflow-wrap:anywhere">・町の表の出典：「全国 町字マスター」（デジタル庁、https://data.address-br.digital.go.jp/mt_town/mt_town_all.csv.zip）、「電子国土基本図（地名情報）住居表示住所」（国土地理院、https://www.gsi.go.jp/kihonjohochousa/jukyo_jusho.html）を加工して作成。国が作った表ではありません。</span>
       </div>
     </div>
 
@@ -3780,7 +3782,7 @@ function _restoreBaselineSnapshot(){
 
 
 // ===== バージョン =====
-var APP_VERSION = "v11.64";
+var APP_VERSION = "v11.65";
 // 第150弾：データ世代識別の最小導入（フルバックアップ／復元の本体は第151弾）。
 // 既存カード・既存エクスポート形式は一切変更しない。将来の移行・復元判定のための識別子のみ。
 var CURRENT_SCHEMA_VERSION = 1;        // 新規カード作成時にだけ付与（既存カードへの遡及付与はしない）
@@ -8830,6 +8832,8 @@ function _dan244ScheduleBootRepair(delayMs) {
   // DAN263: カードの正本が決まった後に1回だけ、既存の保存先（目利き・段階アップ・ジョブ・月次・連続記録・
   // カードのロープレ履歴）から担当の記録（repLogs）へ拾い上げる。何度やっても結果は同じ。
   setTimeout(function(){ try{ if(typeof repLogPickup==='function') repLogPickup('boot'); }catch(_e3){} }, delayMs || 0);
+  // プラン依頼書: カードの正本が決まった後に1回だけ、カードがもう無い依頼書の下書きを片付ける（読めないときは何も消さない）。
+  setTimeout(function(){ try{ if(typeof _sweepPlanDrafts==='function') _sweepPlanDrafts(); }catch(_e4){} }, delayMs || 0);
 }
 
 // ===== 初期化 =====
@@ -9022,7 +9026,7 @@ var AIBIS_FAQ=[
   }},
   {q:'データが消えた！',a:'落ち着いて！まず確認してみてね😊<br><br>【まず試す】⋮その他→⏪1つ前に戻す　で直前の保存状態に復元できるよ！<br><br>【PC版】OneDriveのz-aibis_氏名.jsonが残っていないか確認。予備の保存先も確認してみて。<br>【スマホ版】PCに送った控え（📧 PCへ）が残っていないか確認。<br><br>これからはPC版で予備の保存先も設定しておくと二重に守れるよ！'},
   {q:'1つ前に戻すって何？',a:'⏪1つ前に戻すは、直前の保存状態に復元する機能だよ！<br><br>保存するたびに、その直前のデータの控えが自動で取られてるよ。<br><br>誤ってカードを消した・上書きしてしまった・読み込みミスをした、そんなときに⋮その他→⏪1つ前に戻すで復活できるよ😊<br><br>※もう一度押すと、戻す前の状態に戻せるよ（行ったり来たり）。ただし2つ前より前には戻れないから注意してね！'},
-  {q:'検索ってどう使うの？',a:'名前や住所を入れるだけ！スペース区切りで複数キーワードも使えるよ🔍<br>並び替えは最新・再訪・ジャッジ・住所・スコア・心理・会話・ランク・遅れ・初訪・土地・顧客から選べるよ！'},
+  {q:'検索ってどう使うの？',a:'名前や住所を入れるだけ！スペースで区切ると、全部に合う方だけに絞り込むよ🔍<br>並び順は選んだ並び替えのまま。担当で見たい時は担当の切り替えでね。<br>並び替えは最新・再訪・ジャッジ・住所・スコア・心理・会話・ランク・遅れ・初訪・土地・顧客から選べるよ！'},
   {q:'バージョンアップするには？',a:function(){ return isMgrUnlocked()?'Claudeに修正を頼んで、GitHubに上書きするだけ！みんな次回アクセスで自動的に最新版になるよ👏':'アップデートは課長が管理しているよ😊 アプリを開き直すだけで、いつでも自動的に最新版が使えるから安心してね！'; }},
   {q:'マニュアルはどこ？',a:function(){return isMob?'⋮その他→📖マニュアルから見れるよ！タイトルをタップすると詳細が開くよ。':'⋮その他→📖マニュアルから見れるよ！各セクションをクリックすると詳細が開くよ。';}},
   {q:'戦略協議ってどう使うの？',a:'戦略協議は、お客様の情報をAI（会社のCopilot）に分析してもらう機能だよ！<br><br>①カードの「💭 戦略協議」タブを開く<br>②「📎 プロンプト抽出」を押す → 分析用のファイル（txt）が保存されるよ（氏名・住所などは自動でマスク。自由入力欄の固有名詞は残ることがあるから、添付前に中身を確認してね）<br>③「🤖 AI分析」でCopilotを開き、②のファイルを添付して「添付の指示に従って分析してください」とだけ送る<br>④返ってきた回答をまるごと「💭 総合戦略協議 − 貼り付け欄」に貼り付ける → 次回作戦・会話考察などのテーマへ自動で振り分けられるよ<br><br>さらに深掘りしたいときは「🔍 追加分析」を開いて、<b>次回作戦・会話考察・相続シナリオ</b>から選び、その中の「📎 プロンプト抽出」→「🤖 AI分析」で同じ手順。相続シナリオは家族人数を把握すると選べるよ🔒<br><br>貼り付けるとAIの参考ランクが「🤖 AI分析」の欄に出るよ。正式な追客ランクは課長との協議（Judgment）で決めてね🧚'},
@@ -9059,7 +9063,7 @@ var AIBIS_FAQ=[
     +'連れ出しの例：ショールーム・バスツアー・物件見学会・各種セミナー・スポーツ観戦など<br><br>'
     +'上り込みでお茶・雑談・お菓子。この関係を大切にしてね！'},
   {q:'ソーシャル',a:'ソーシャルスタイルは4タイプだよ！<br><b>ドライバー</b>…決断が早く結果重視。手短に要点を。<br><b>エクスプレッシブ</b>…感情豊か。共感を示して。<br><b>アナリティカル</b>…データ・論理重視。根拠をしっかり。<br><b>エミアブル</b>…協調性が高い。急がせず丁寧に。'},
-  {q:'Judgmentって何？',a:'Judgmentはお客様の現状を課長と協議して判定するもの。<br><br>【再訪Judgment】追客開始 / 継続訪問 / 打ち切り の3択<br>【追撃Judgment】A見込み / 追撃継続 / 変化待ち（長期継続）/ 打ち切り の4択<br><br>🔒 再訪Judgmentは再訪3回目（日付・訪問内容・録音要約のいずれか）を記録すると押せるよ。追撃カードの発行には先に再訪Judgmentが必要。15回目以降の追撃追加には追撃Judgmentが必要。<br>ボタンはもう一度押すと選択解除（どちらも未選択ならランクは未判定。AIの判定はランクにならないよ）。再訪Judgmentは 追客開始=B・継続訪問=C・打ち切り=X、追撃Judgmentは A見込み=A・追撃継続=B・変化待ち=C・打ち切り=X。新しく押した方の判定がランクになるよ。<br><br>必ず課長との協議のうえで選択してね！'},
+  {q:'Judgmentって何？',a:'Judgmentはお客様の現状を課長と協議して判定するもの。<br><br>【再訪Judgment】追客開始 / 継続訪問 / 打ち切り の3択<br>【追撃Judgment】A見込み / 追撃継続 / 変化待ち（長期継続）/ 打ち切り の4択<br><br>🔒 再訪Judgmentは再訪3回目（日付・訪問内容・お話の要約のいずれか）を記録すると押せるよ。追撃カードの発行には先に再訪Judgmentが必要。15回目以降の追撃追加には追撃Judgmentが必要。<br>ボタンはもう一度押すと選択解除（どちらも未選択ならランクは未判定。AIの判定はランクにならないよ）。再訪Judgmentは 追客開始=B・継続訪問=C・打ち切り=X、追撃Judgmentは A見込み=A・追撃継続=B・変化待ち=C・打ち切り=X。新しく押した方の判定がランクになるよ。<br><br>必ず課長との協議のうえで選択してね！'},
   {q:'スコアってどう計算するの？',a:function(){return isMgrUnlocked()?'提案依頼15点＋ステージ13点＋会話状況12点＋資産背景10点＋追客ランク8点＋連続留守4点（留守ゼロで満点・減点式）＋土地面積×路線価 約7.5点＋KP面談6点＋立地±2点の合計で約78点満点！提案依頼の取得・連想到達・上り込み・資産背景が大きいお客様ほど高得点になるよ。スコア順の並び替えで今週誰に行くべきかが一目でわかるよ📊':'スコアは「今週どのお客様を優先するか」を見やすくする並び替え用の目安だよ📊 細かい配点は内部設定なので、まずはスコア順の上位から動いてみてね！';}},
   {q:'提案依頼ボタンって何？',a:'再訪タブの「連続留守カウント」の右にあるボタン！タップで ❌提案依頼未取得 ⇔ ⭕提案依頼取得 を切替。提案依頼の取得はお客様の意思表示なのでスコアが大きく上がるよ(+15)😊 ベストは「3:連想」でテストクロージングし、動機を引き上げながら取得すること💡 取得すると10客・40客リストにも⭕提案依頼が出るよ。'},
   {q:'立地の点って何？',a:'スコアの「🚉 立地」は、計画地の賃料と駅からの近さを合わせて見る枠だよ🚉 計画規模に入れた賃料（1K・1L・2L）の文字と駅徒歩の分の文字から出して、両方あるときは低い方を重めに見るよ。片方だけならその文字だけで決まるよ。賃料も分も空のカードは、計画地の「🚉最寄り駅 徒歩」ボタンの区分で今までどおり決まるよ（未確認は0点）。駅から遠い区分は赤フラグ（一覧・課分析にも表示）。分数は地図で一度確認して入れるだけでOK😊'},
@@ -9555,7 +9559,7 @@ function updateAiRankDisp(){
   // ペース判定（公式の追客ランク＝pursuit_judge 基準）
   var pace=document.getElementById('aiPaceDisp'); if(!pace) return;
   var r=(cur&&cur.pursuit_judge)?String(cur.pursuit_judge).toUpperCase():'';
-  if(!cur||!r){ pace.style.display='none'; return; }
+  if(!cur||!r||(typeof zVisitStop==='function'&&zVisitStop(cur))){ pace.style.display='none'; return; }
   var allDates=[];
   if(cur.discovery_date) allDates.push(cur.discovery_date);
   (cur.revisits||[]).forEach(function(v){if(v.date)allDates.push(v.date);});
@@ -11839,7 +11843,7 @@ if(document.readyState === 'loading'){
 // ---- 項目名（派生結果の field）→ 画面の言葉 ----
 var ZKNOW_FIELD_LABEL = {
   'initial_content': '初訪内容',
-  'initial_content_rec': '録音要約・メール等',
+  'initial_content_rec': 'お話の要約・メール等',
   'kaiwa': '会話状況',
   'family': '家族構成',
   'family.met': '家族（面談済）',
@@ -11968,7 +11972,8 @@ function zKnowFieldLabel(field){
 var ZKNOW_REASON_FIXED = {
   '決定者（owner／kp）の特定あり': '決める人（土地の名義人・一番影響力のある人）が分かっている',
   '家族との接触またはstance記録あり': '家族との面談、または家族の考えの記録あり',
-  '戦略協議（一般）の貼付記録あり': '戦略協議に貼り付けた総合分析あり'
+  '戦略協議（一般）の貼付記録あり': '戦略協議に貼り付けた総合分析あり',
+  '録音要約の記録あり': 'お話の要約の記録あり'
 };
 function zKnowReasonText(s){
   var t = String(s == null ? '' : s);
@@ -11997,7 +12002,7 @@ var ZKNOW_MISSING_ASK = {
     ask: 'お会いした記録を残してください（初訪で話したこと、再訪・追客でお会いした日、ご家族とお会いしたこと）',
     short: 'お会いした記録を残す', nav: ['ti', 'f_content'] },
   '内容根拠（録音要約／再訪内容／追客内容／会話レベル／現地メモ／一般ナレッジ／AI総合分析）': {
-    ask: '話した中身を残してください（録音の要約、再訪・追客で話したこと、玄関先か上がって話せたか）',
+    ask: '話した中身を残してください（お話の要約、再訪・追客で話したこと、玄関先か上がって話せたか）',
     short: '話した中身を残す', nav: ['ti', 'f_content_rec'] },
   '家族構成の実名入力': {
     ask: '「ご家族は何人で、どなたがいらっしゃいますか」と聞いて、家族構成にお名前を入れてください',
@@ -14129,7 +14134,7 @@ function j9Axes(cards){
     tb+=_rv;
     tb+=Math.min(18,(Array.isArray(c.pursuits)?c.pursuits.length:0)*9);
     if(_j9Filled(c.pursuit_judge_date)||_j9Revisits(c).some(function(r){return r.appo;}))tb+=15;
-    if(typeof calcPaceOverrate==='function'){ if(calcPaceOverrate(c)<=1)tb+=15; } else { tb+=8; }
+    if(typeof calcPaceOverrate==='function'){ if(calcPaceOverrate(c,true)<=1)tb+=15; } else { tb+=8; }
     if(_j9Stage(c)>=3)tb+=12;
     sum.tsuibi+=Math.min(100,tb);
     // 提案
@@ -14908,7 +14913,7 @@ window.zHeavyList=function(){
  function kb(n){ return Math.round(n/102.4)/10; }
  function heavyWhy(c){
   var f=[
-   ['録音要約',String(c.initial_content_rec||'').length],
+   ['お話の要約',String(c.initial_content_rec||'').length],
    ['初訪内容',String(c.initial_content||'').length],
    ['再訪記録',(function(){try{return JSON.stringify(c.revisits||[]).length;}catch(_e){return 0;}})()],
    ['追撃記録',(function(){try{return JSON.stringify(c.pursuits||[]).length;}catch(_e){return 0;}})()],
@@ -15070,7 +15075,7 @@ function _zBadges(){
   {e:'🎯',t:'連想突破王',m:function(a){return a.filter(function(c){return +(c.stage||0)>=3;}).length;},u:'件'},
   // 段階4: 率の称号（グリップ王・スピード王）は土地見込みを母数に入れない（件数の称号は前のまま）
   {e:'🤝',t:'グリップ王',m:function(a){var aE=a.filter(function(c){return !_isLandLead(c);});return _zPct(aE.filter(function(c){return getKaiwaLevel(c)>=4;}).length,aE.length);},u:'%'},
-  {e:'⚡',t:'スピード王',m:function(a){var aE=a.filter(function(c){return !_isLandLead(c);});return 100-_zPct(aE.filter(function(c){return calcPaceOverrate(c)>1;}).length,aE.length);},u:'pt'},
+  {e:'⚡',t:'スピード王',m:function(a){var aE=a.filter(function(c){return !_isLandLead(c);});return 100-_zPct(aE.filter(function(c){return calcPaceOverrate(c,true)>1;}).length,aE.length);},u:'pt'},
   {e:'📞',t:'アポ王',m:function(a){return a.reduce(function(s,c){return s+_zAppoDates(c).length;},0);},u:'件'},
   {e:'🏯',t:'相続ハンター',m:function(a){return a.filter(function(c){var ag=_zOwnerAge(c);return ag&&ag>=75;}).length;},u:'件'},
   {e:'🚀',t:'自走王',m:function(a){return a.filter(function(c){return c.mgr_involve==='単独'&&+(c.stage||0)>=3;}).length;},u:'件'},
@@ -15086,7 +15091,7 @@ var _ZQTYPE=[['発掘力','発掘開拓型','今週、新規発掘を3件'],['�
 function _zQuest(a){ var aE=a.filter(function(c){return !_isLandLead(c);}), T=aE.length||1; // 率と今月の成長は土地見込みを除く（発掘力は保有件数なので含める）
  var ax=[
    Math.min(100,Math.round(a.length/30*100)),
-   100-_zPct(aE.filter(function(c){return calcPaceOverrate(c)>1;}).length,T),
+   100-_zPct(aE.filter(function(c){return calcPaceOverrate(c,true)>1;}).length,T),
    _zPct(aE.filter(function(c){return c.family_headcount;}).length,T),
    _zPct(aE.filter(function(c){return c.proposal_req;}).length,T),
    _zPct(aE.filter(function(c){return +(c.stage||0)>=5;}).length,T)
@@ -15102,7 +15107,7 @@ function _zQuest(a){ var aE=a.filter(function(c){return !_isLandLead(c);}), T=aE
 function _zSixAxes(allC){
  var mine=allC.filter(function(c){return !_isLandLead(c);}), n=mine.length;
  var conn=mine.filter(function(c){return +(c.stage||0)>=3;}).length, adv=mine.filter(function(c){return +(c.stage||0)>=4;}).length;
- var renso=_zPct(conn,n), late=mine.filter(function(c){return calcPaceOverrate(c)>1;}).length;
+ var renso=_zPct(conn,n), late=mine.filter(function(c){return calcPaceOverrate(c,true)>1;}).length;
  var gS=0,gC=0;mine.forEach(function(c){var l=getKaiwaLevel(c);if(l>=0){gS+=l;gC++;}});var grip=gC?Math.round(gS/gC/4*100):0;
  var inputAvg=n?Math.round(mine.reduce(function(s,c){return s+(basicInputStat(c).pct||0);},0)/n):0;
  return [['発掘量',Math.min(Math.round(allC.length/30*100),100),'#ff6b6b'],['グリップ',grip,'#ff922b'],['ヒアリング',inputAvg,'#ffd43b'],['連想到達',renso,'#51cf66'],['テスクロ',_zPct(adv,conn),'#4dabf7'],['追客ペース',Math.max(0,100-_zPct(late,n)),'#cc5de8']];
@@ -15110,6 +15115,7 @@ function _zSixAxes(allC){
 // 段階5b-2：今日の3手の選び方（急ぐ順の上位3つと、それぞれの約束・聞く一言）。画面の _zSelfMoves と課長の印刷の担当の半ページで共通。読むだけ・保存しない
 // 受け取る物：土地見込みを除いた後の配列（中では除かない）
 function _zSelfMovePick(mine){
+ mine=mine.filter(function(c){return !zVisitStop(c);});
  var _selfMove=function(c){
    var st=+(c.stage||0), dd=lastContactDays(c), over=calcPaceOverrate(c)>1;
    var hasAppo=_zAppoDates(c).some(function(d){return d>=_zToday10();});
@@ -15128,7 +15134,8 @@ function _zSelfMovePick(mine){
 // ダッシュボード大幅改訂 段階4：今日の3手（急ぐ順）の行。担当の画面と課長の 1対1（本人の今日の3手）で同じ部品（同じカードなら同じ並び・同じ文）。読むだけ・保存しない。
 // go はカードを開く関数の名前（担当の画面は openCard のまま、課長の画面は窓を閉じてから開く zJumpCard）
 function _zSelfMoves(mine,go){
- return _zSelfMovePick(mine).map(function(o,i){var c=o.c,mv=o.mv,sid=String(c.id||'').replace(/[^\w-]/g,'');
+ var mvs=_zSelfMovePick(mine); if(!mvs.length) return '<div class="z-empty">いま動くカードはありません（打ち切り・訪問不要を除く）</div>';
+ return mvs.map(function(o,i){var c=o.c,mv=o.mv,sid=String(c.id||'').replace(/[^\w-]/g,'');
     return '<div class="z-mv"><span class="z-mvno">'+(i+1)+'</span><div class="z-mvb"><div class="z-mvl"><b onclick="'+(go||'openCard')+'(\''+sid+'\')">'+e(c.name||'無名')+'様 ›</b><span class="z-mvp">🤝 約束：'+e(mv.promise)+'</span></div><div class="z-mva">🗣 聞く：'+e(mv.ask)+'</div></div></div>';
   }).join('');
 }
@@ -15231,14 +15238,15 @@ function renderSelfDash(tid, targetManager){
  var cum=[],run=0;mDisc.forEach(function(v){run+=v;cum.push(run);});
  var myA=mine.filter(function(c){return (c.pursuit_judge==='A'||c.pursuit_judge==='S')&&c.pursuit_judge_date;}).map(function(c){return {c:c,left:_zCLOCK_DAYS-_zDaysSince(c.pursuit_judge_date)};}).sort(function(a,b){return a.left-b.left;}).slice(0,6);
  var bd=_zBadges(), myBadges=bd[uName]||[];
- var lateL=mine.map(function(c){return {c:c,d:lastContactDays(c)};}).filter(function(o){return o.d>=_zNOC_DAYS;}).sort(function(a,b){return b.d-a.d;});
- var c3=mine.filter(function(c){return +(c.stage||0)===3;}); var inc=mine.filter(function(c){return !c.family_headcount;}).length; var ping=mine.filter(function(c){return getKaiwaLevel(c)===0;}).length;
+ var lateL=mine.map(function(c){return {c:c,d:lastContactDays(c)};}).filter(function(o){return o.d>=_zNOC_DAYS;}).filter(function(o){return !zVisitStop(o.c);}).sort(function(a,b){return b.d-a.d;});
+ var _go=mine.filter(function(c){return !zVisitStop(c);}); // 一言・ミッション文・壁打ち・未判定・契約前進・家族合意の材料（訪問を止めた方を除く。保有などの件数は mine のまま）
+ var c3=_go.filter(function(c){return +(c.stage||0)===3;}); var inc=_go.filter(function(c){return !c.family_headcount;}).length; var ping=_go.filter(function(c){return getKaiwaLevel(c)===0;}).length;
  var q=[];if(lateL.length)q.push(['rgba(255,93,125,.16)','🚶',lateL.length+'件が'+_zNOC_DAYS+'日以上ご無沙汰',e(lateL.slice(0,2).map(function(o){return (o.c.name||'無名')+'様';}).join('・'))+' から再訪アポを1本。']);if(c3.length)q.push(['rgba(255,180,67,.16)','🎯',c3.length+'件が連想到達','テストクロージングの好機。']);if(inc)q.push(['rgba(74,168,255,.16)','📋',inc+'件で家族未把握','次回で空欄を1つ埋めよう。']);if(ping&&q.length<3)q.push(['rgba(52,227,208,.16)','💬',ping+'件がピンポン止まり','一段深める一言を用意。']);if(!q.length)q.push(['rgba(155,225,93,.16)','🎉','大きな課題なし','今の良いペースを維持！']);
- var spar=(c3[0]||mine.filter(function(c){return +(c.stage||0)>=3&&c.name;})[0]||{}).name||'お客様';
+ var spar=(c3[0]||_go.filter(function(c){return +(c.stage||0)>=3&&c.name;})[0]||{}).name||'お客様';
  var _pts=_repPoints(mine),_rk=_xpRank(_pts),_curYM=_zMonths()[11],_mg=_monthlyGain(mine,_curYM);
- var asN=mine.filter(function(c){return c.pursuit_judge==='A'||c.pursuit_judge==='S';}).length,fuN=mine.filter(function(c){return lastContactDays(c)>=14;}).length,famNo=mine.filter(function(c){return !c.family_headcount;}).length,aCand=mine.filter(function(c){return +(c.stage||0)>=3&&!(c.pursuit_judge==='A'||c.pursuit_judge==='S');}).length;
- var _jm=mine.filter(_judgeMissing).length;var _mis=[];if(_jm)_mis.push('\u26a0 ランク未判定 '+_jm+'件に追客判定を（判定は必須）');if(fuN)_mis.push('14日以上ご無沙汰のカードを1件、再訪アポ');if(famNo)_mis.push('家族構成が空のカードを1件、ヒアリング入力');if(aCand)_mis.push('連想到達のカードを1件、追客判定（A化）');if(_mis.length<3&&c3.length)_mis.push('連想(3)のカードにテストクロージング');if(!_mis.length)_mis.push('良いペース！今日も新規発掘を1件');_mis=_mis.slice(0,3);
- var _prio=mine.map(function(c){return {c:c,s:calcScore(c)};}).sort(function(a,b){return b.s-a.s;}).slice(0,3);
+ var asN=mine.filter(function(c){return c.pursuit_judge==='A'||c.pursuit_judge==='S';}).length,fuN=mine.filter(function(c){return lastContactDays(c)>=14&&!zVisitStop(c);}).length,famNo=_go.filter(function(c){return !c.family_headcount;}).length,aCand=_go.filter(function(c){return +(c.stage||0)>=3&&!(c.pursuit_judge==='A'||c.pursuit_judge==='S');}).length;
+ var _jm=_go.filter(_judgeMissing).length;var _mis=[];if(_jm)_mis.push('\u26a0 ランク未判定 '+_jm+'件に追客判定を（判定は必須）');if(fuN)_mis.push('14日以上ご無沙汰のカードを1件、再訪アポ');if(famNo)_mis.push('家族構成が空のカードを1件、ヒアリング入力');if(aCand)_mis.push('連想到達のカードを1件、追客判定（A化）');if(_mis.length<3&&c3.length)_mis.push('連想(3)のカードにテストクロージング');if(!_mis.length)_mis.push('良いペース！今日も新規発掘を1件');_mis=_mis.slice(0,3);
+ var _prio=mine.filter(function(c){return !zVisitStop(c);}).map(function(c){return {c:c,s:calcScore(c)};}).sort(function(a,b){return b.s-a.s;}).slice(0,3);
  // 段階3: 連続日数と J9 の判定・スナップ・昇格の印は、HUD 帯に使うので先に（書く中身と回数は前のまま・描画1回につき1回）
  var _st=_streakTick()||{};
  var _jres=null;
@@ -15282,12 +15290,12 @@ function renderSelfDash(tid, targetManager){
  var _planH='<div class="z-sub">スコア（点数）の高い順に3件。「今日この方に何をする？」— チップを選んで自分のミッションに（<b>'+_selN+'</b>/'+(_prio.length||0)+'件 選択中）。</div>'
   +(_prio.length?_prio.map(function(o,i){var c=o.c;var tag=(c.pursuit_judge==='A'||c.pursuit_judge==='S')?'A候補':(lastContactDays(c)>=14?lastContactDays(c)+'日未接触':(!c.family_headcount?'家族構成未確認':_tempBand(c)[1]));
     var chips=_acts.map(function(a){var on=_plan.sel&&_plan.sel[c.id]===a;return '<span class="z-chip" onclick="zPlanPick(\''+String(c.id||'').replace(/[^\w-]/g,'')+'\',\''+a+'\')" style="cursor:pointer;margin:2px 4px 0 0;display:inline-block;'+(on?'background:#34e3d0;color:#0b2230;font-weight:700;':'')+'">'+(on?'\u2713 ':'')+a+'</span>';}).join('');
-    return '<div class="z-prow"><span class="z-pno">'+(i+1)+'</span><b class="z-pnm" style="cursor:pointer" onclick="openCard(\''+String(c.id||'').replace(/[^\w-]/g,'')+'\')">'+e(c.name||'無名')+'様 \u203a</b><span class="z-ptemp">'+_tempBand(c)[0]+' '+o.s+'<small>/78</small></span><span class="z-ptag">'+tag+'</span></div><div class="z-actrow" style="margin:2px 0 10px 26px">'+chips+'</div>';}).join(''):'<div class="z-sub">カードを追加すると表示されます</div>')
+    return '<div class="z-prow"><span class="z-pno">'+(i+1)+'</span><b class="z-pnm" style="cursor:pointer" onclick="openCard(\''+String(c.id||'').replace(/[^\w-]/g,'')+'\')">'+e(c.name||'無名')+'様 \u203a</b><span class="z-ptemp">'+_tempBand(c)[0]+' '+o.s+'<small>/78</small></span><span class="z-ptag">'+tag+'</span></div><div class="z-actrow" style="margin:2px 0 10px 26px">'+chips+'</div>';}).join(''):'<div class="z-sub">いま動くカードはありません（打ち切り・訪問不要を除く）</div>')
   +'<div class="z-sub" style="margin-top:6px">\ud83d\udca1 '+e(_mis[0]||'')+'</div>'+((_prio.length&&_selN>=_prio.length)?'<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:linear-gradient(135deg,rgba(52,227,208,.16),rgba(43,108,176,.12));border:1px solid rgba(52,227,208,.4);font-size:12px;color:#0b7285;font-weight:700">\u2705 本日の任務、選択完了！ 訪問したら記録を残そう（再訪・追撃の記録が「今月の活動」のptになるよ）。家族構成（人数把握）も成長ポイントになるよ。</div>':'');
  // 前の章の中の2つ目の「今日の3手」は、札にせず点数順（前の作戦盤）の課題の一言の下の1行へ
  var movesCard='<div class="z-card z-cf z-moves" data-z-card="moves" data-z-seg-box><div class="z-chead"><h3>🎯 今日の3手</h3>'+_seg('mv',[['u','急ぐ順'],['s','点数順']])+'</div>'
   +_pane('mv','u','u',_mvRows)+_pane('mv','s','u',_planH+'<div class="z-sub z-1line">💡 <b>'+q[0][2]+'</b> '+q[0][3]+'</div>')+'</div>';
- var _jwL=mine.filter(_judgeMissing);
+ var _jwL=_go.filter(_judgeMissing);
  var _jwMulti=false; try{ var _jwMs={}; mine.forEach(function(c){var m=String(c.manager||'').trim(); if(m)_jwMs[m]=1;}); _jwMulti=Object.keys(_jwMs).length>=2; }catch(_e){}
  var futureCard='';
  var _ftD=mine.filter(function(c){return c.pursuit_judge==='D';});
@@ -15386,7 +15394,7 @@ function renderSelfDash(tid, targetManager){
  bodyState+='<div class="z-card z-cf"><h3>📌 重要3指標トレンド（直近6ヶ月）</h3><div class="z-sub">提案依頼・同行・家族構成コンプの月別件数。今月：提案 '+_myNow[0]+'・同行 '+_myNow[1]+'・家族 '+_myNow[2]+'。<br><span style="color:var(--z-dim)">※家族構成は人数把握まで。氏名・年齢・職業まで深掘りを。</span></div>'+_kpi3Chart(mine)+'</div>';
  var _sPipe='<div class="z-card z-c2"><h3>🔻 マイ・パイプライン <span style="font-size:10px;color:var(--z-dim)">転換率つき</span> <span class="z-tag">今月 ⤴'+_suMon+'</span> <span class="z-tag">連想到達（今月） '+_su3+'</span></h3><div class="z-sub">連想(3)の壁を越えているか。⤴＝お客様の段を引き上げた回数（今月）。</div>'+_zFunnel(sc)+'</div>';
  var _sRing='<div class="z-card z-hero z-cf z-s6"><div class="z-ring" style="--p:'+renso+'"><div class="z-ring-in"><b>'+renso+'<small>%</small></b><span>連想以上率</span></div></div><div class="z-hmeta"><h3>🔭 保有と連想以上率</h3><div class="z-chips"><span class="z-chip">保有 <b>'+n+'</b>件</span><span class="z-chip">A・S <b>'+asN+'</b>件</span><span class="z-chip">要フォロー <b>'+fuN+'</b>件</span><span class="z-chip">連想以上率 <b>'+renso+'</b>%（'+conn+'件）</span></div></div></div>';
- var _sCheck=_zc('✅','契約前進チェックリスト','契約までの不足を1行で。','<div class="z-list2">'+zContractListHTML(mine,false)+'</div>','z-cf z-s8'), _sFamily=_zc('👪','家族合意マップ','家族の賛否と次に会う人。','<div class="z-list2">'+zFamilyMapHTML(mine,false)+'</div>','z-cf z-s4');
+ var _sCheck=_zc('✅','契約前進チェックリスト','契約までの不足を1行で。','<div class="z-list2">'+zContractListHTML(_go,false)+'</div>','z-cf z-s8'), _sFamily=_zc('👪','家族合意マップ','家族の賛否と次に会う人。','<div class="z-list2">'+zFamilyMapHTML(_go,false)+'</div>','z-cf z-s4');
  // ===== 🌱 振り返り（先頭に育成クエストとカードの質）=====
  var _rq=[0,0,0,0,0]; mine.forEach(function(c){ _rq[_richTier(_cardRichness(c))]++; });
  var questCard='<div class="z-card z-cf z-questc z-s7" data-z-card="quest"><h3>🌱 育成クエスト</h3><div class="z-sub">いちばん伸ばしどころの力を「次のクエスト」に（課長の育成クエストと同じ計算）。ジョブの図鑑は「あなたの営業タイプ」から。</div>'
@@ -15662,6 +15670,23 @@ if (typeof window !== 'undefined' && window) {
   window.zLandLeadSort = zLandLeadSort;
 }
 
+// ===== カードの検索の語の絞り込み（本体の検索欄3か所と AibisCam の写真の結び先で共通） =====
+// 空白（半角・全角）で区切った語の全部に当たるものだけを返す。並び順は list のまま（絞るだけ）。
+// 声の入力で区切りとして言った「スペース」は、文字どおりで当たるものが0件のときだけ区切りとして読み直す
+// （名前や住所に「スペース」を含む方はそのまま出る。読み直して語が無くなるときは0件のまま）。
+// textOf(x) は探す項目を空白でつないだ文字。担当・支店・課は入れない（高田さん 2026-12-30）。
+function zSearchFilter(list, q, textOf){
+  function pick(s){
+    var words=String(s||'').split(/[\s　]+/).filter(Boolean);
+    if(!words.length) return null;
+    return list.filter(function(x){ var t=textOf(x); return words.every(function(w){ return t.indexOf(w)>=0; }); });
+  }
+  var hit=pick(q);
+  if(hit===null) return list;
+  if(!hit.length && q.indexOf('スペース')>=0) return pick(q.split('スペース').join(' ')) || hit;
+  return hit;
+}
+
 // ===== 一覧 =====
 function renderList() {
   updateCount(); updateSaved(); updateFileDisp();
@@ -15728,7 +15753,7 @@ function getArea(addr) {
 }
 // ===== DAN244: computeVisible — renderCards/getFilteredCount/選択ガードの唯一の母集団算出入口 =====
 // 現在のsortKey/sortDir/staffFilter/検索語を退避し、渡されたstateで一時的に差し替えて既存の
-// getSorted()＋filter/検索ロジック（renderCardsと同一6項目。m-2是正：getFilteredCountと統一）を
+// getSorted()＋filter/検索ロジック（renderCardsと同一。検索はお客様名・住所・計画地住所・初訪の内容の4項目。m-2是正：getFilteredCountと統一）を
 // 適用してから復元する。JSは単一スレッド・同期実行のため、この一時差し替えの間に他のコードが
 // 割り込むことはない（呼び出し前後でグローバル状態は不変）。
 // renderCards/getFilteredCount/選択ガード(list_select_send.js)はこれ以外の方法で母集団を
@@ -15748,12 +15773,10 @@ function computeVisible(state){
     if (hasSF) staffFilter = state.staffFilter;
     var q = hasQ ? (state.query || '') : ((document.getElementById('searchInput') && document.getElementById('searchInput').value) || '');
     q = q.trim();
-    var keywords = q ? q.split(/[\s　]+/).filter(Boolean) : [];
     var sorted = getSorted();
     if (staffFilter !== 'all') sorted = sorted.filter(function(c){ return (c.manager || '') === staffFilter; });
-    var result = keywords.length === 0 ? sorted : sorted.filter(function(c){
-      var haystack = [c.name, c.address, c.plan_address, c.initial_content, c.manager, c.branch, c.section].filter(Boolean).join(' ');
-      return keywords.some(function(kw){ return haystack.indexOf(kw) >= 0; });
+    var result = !q ? sorted : zSearchFilter(sorted, q, function(c){
+      return [c.name, c.address, c.plan_address, c.initial_content].filter(Boolean).join(' ');
     });
     return result;
   } finally {
@@ -15817,6 +15840,13 @@ function _isRevisitPhase(c){
   var rv=(c.revisits||[]).filter(function(v){return v&&v.date;}).length;
   return pv===0&&rv<REVISIT_PHASE.times;
 }
+// 訪問を止めた方（打ち切り＝X・訪問不要＝E）か。保存値（pursuit_judge）があれば保存値だけで決め、空なら協議の最新の判定が打ち切りのときだけ true。復活した方（保存値が S〜D）は止めていない
+function zVisitStop(c){
+  if(!c) return false;
+  var j=c.pursuit_judge||'';
+  if(j) return j==='E'||j==='X'||j==='打ち切り';
+  return typeof zJudgeResolveHumanRank==='function'&&zJudgeResolveHumanRank(c).rank==='X';
+}
 function _judgeMissing(c){ return !c.pursuit_judge && !_isRevisitPhase(c); } // 再訪フェーズ終了後もランク未判定
 function _dTrigSoon(c){ try{ if(!c||!c.d_trigger_when) return false; var due=new Date(c.d_trigger_when+'-01T00:00:00'); return (due-new Date())<=92*86400000; }catch(_e){ return false; } }
 function _cardRichness(c){
@@ -15839,7 +15869,8 @@ function _zDaysSince10(s){
   if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(String(s))||isNaN(d)||d.toISOString().slice(0,10)!==String(s)) return Math.floor((new Date()-new Date(s))/(1000*60*60*24));
   return Math.floor((new Date(_zToday10())-new Date(s))/(1000*60*60*24));
 }
-function calcPaceOverrate(c){
+function calcPaceOverrate(c,keepStopped){
+  if(!keepStopped&&typeof zVisitStop==='function'&&zVisitStop(c)) return -1; // 訪問を止めた方は遅れに数えない（再訪フェーズの計算より先）。keepStopped は育成の点だけが渡す
   var allDates=[];
   if(c.discovery_date) allDates.push(c.discovery_date);
   (c.revisits||[]).forEach(function(v){if(v.date)allDates.push(v.date);});
@@ -15986,7 +16017,7 @@ function zGrowthCardHTML(axes, prev, sk, mg){
 function _zToday10(){return new Date(Date.now()+9*3600000).toISOString().slice(0,10);}
 function zNeglectRisk(c){
   var st=+(c.stage||0), judge=(c.pursuit_judge||''), isAS=(judge==='A'||judge==='S');
-  if(judge==='E'||judge==='X') return null;
+  if(zVisitStop(c)) return null;
   var days=lastContactDays(c);
   var hasAppo=_zAppoDates(c).some(function(d){return d>=_zToday10();});
   var rv=(c.revisits||[]).length, over=calcPaceOverrate(c);
@@ -16146,11 +16177,14 @@ window.onSearchInput=onSearchInput; window.onSearchEnter=onSearchEnter;
  * 優先順位: 1)本来の放置(isNeglected03) 2)再訪フェーズ中のペース超過→再訪目安
  * 3)非再訪フェーズのペース超過→従来どおり放置注意。同時成立時は放置注意を優先する。
  * 被覆同値: 旧 (calcPaceOverrate(c)>=1||isNeglected03(c)) と、新条件で🚨または🔁いずれかが
- * 出るカード集合は完全一致する（tools/smoke-runtime.jsで機械検証）。 */
+ * 出るカード集合は完全一致する（tools/smoke-runtime.jsで機械検証）。
+ * [SUPERSEDED visit-stop 2026-12-29] 訪問を止めた方（zVisitStop）には🚨も🔁も付けない。上の「完全一致」は止めていない方だけの話。 */
 function _statusBadges(c){
   var out=[];
   var pace=calcPaceOverrate(c);
-  if(isNeglected03(c)){
+  if(typeof zVisitStop==='function'&&zVisitStop(c)){
+    // 訪問を止めた方には「放置注意」「再訪目安」を付けない（負荷率タブの「放置」と同じ数え方）
+  } else if(isNeglected03(c)){
     out.push('<span class="sb sb-neglect">🚨<span class="sbt">放置注意</span></span>');
   } else if(pace>=1){
     out.push(_isRevisitPhase(c)
@@ -16216,7 +16250,7 @@ function renderCards() {
     renderPager(0,0); return;
   }
 
-  // DAN244: 母集団算出はcomputeVisible()に統一（list_core.js）。検索対象6項目もこれで統一される。
+  // DAN244: 母集団算出はcomputeVisible()に統一（list_core.js）。検索対象4項目（お客様名・住所・計画地住所・初訪の内容）もこれで統一される。
   var result = computeVisible();
   lastVisible=result;
 
@@ -16320,7 +16354,7 @@ function goPage(p){
   if(lv) lv.scrollTo(0,0);
 }
 
-// DAN244: computeVisible()に統一（renderCardsと同一母集団・同一6検索項目。m-2是正）。
+// DAN244: computeVisible()に統一（renderCardsと同一母集団・同一4検索項目（お客様名・住所・計画地住所・初訪の内容）。m-2是正）。
 function getFilteredCount(){
   return computeVisible().length;
 }
@@ -20300,6 +20334,75 @@ function _cascadeDelPhotos(opRec, minePhotos, originalIndex){
   });
 }
 
+// ---- プラン依頼書の下書きの片付け（下書きは依頼書の画面＝source/plan/index.template.html の useCardSlot の枠） ----
+// 消すのは、カードがもう無い下書きと、その :broken だけ。元に戻せる間は残す。消せなくてもカードの削除・起動は止めない。
+var PLAN_DRAFT_PREFIX = 'aibiscad-plan-sheet-v1:card:';
+// 下書きを残すカードのid。端末の保存を読み直して決める。1つでも読めない・形が違うときは null（＝何も消さない）。
+//  - 今のカード（端末の保存と、画面の cards）。保存が無い・壊れているときの cards=[] を「0枚」とみなさない
+//  - 一括の取り消しの控え（途中の物を含む）の cardIds。引っ越しファイルから戻す途中なら null
+//  - まだ保存していない新しいカード（編集の下書き DRAFTK と、画面の cur）
+//  - 起動の片付け（withBackup）だけ：「⏪ 1つ前に戻す」の退避（1世代前）にあるカード
+// 弱点：元に戻せる8秒の間に、別の窓で保存があって退避から外れ、さらに別の窓で開くと、カードを元に戻しても下書きは戻らない。
+//       何も入力していない新しいカードから開いた依頼書は、裏の本体が読み直されると、次の片付けで下書きが消える（どこにも id が残らない）
+function _planDraftKeepIds(withBackup){
+  try {
+    var keep = Object.create(null), journal = localStorage.getItem(BULK_JOURNAL_KEY);
+    if (journal !== null) {
+      var j = JSON.parse(journal);
+      if (!j || typeof j.opId !== 'string' || !j.opId || !Array.isArray(j.cardIds) || _bulkIsRestoreMarkerAny263(j)) return null;
+      j.cardIds.forEach(function(x){ keep[String(x)] = true; });
+    }
+    var saved = JSON.parse(localStorage.getItem(SK));
+    if (!Array.isArray(saved) || !saved.every(function(c){ return c && c.id; })) return null;
+    saved.concat(cards).forEach(function(c){ if (c && c.id) keep[String(c.id)] = true; });
+    // 退避は今のカードより後に読む（読む間に保存されても、外れたカードはどちらかにある）
+    var backup = withBackup ? localStorage.getItem(BACKUP_KEY) : null;
+    if (backup !== null) {
+      var b = JSON.parse(backup);
+      if (!Array.isArray(b) || !b.every(function(c){ return c && c.id; })) return null;
+      b.forEach(function(c){ keep[String(c.id)] = true; });
+    }
+    var draft = localStorage.getItem(DRAFTK);
+    if (draft !== null) {
+      var d = JSON.parse(draft);
+      if (!d) return null;
+      if (d.id) keep[String(d.id)] = true;
+      if (d.data && d.data.id) keep[String(d.data.id)] = true;
+    }
+    if (cur && cur.id && !curId) keep[String(cur.id)] = true;
+    // 読んでいる間にほかの窓が一括操作を始めた・終えたときは、次の起動に回す
+    return localStorage.getItem(BULK_JOURNAL_KEY) === journal ? keep : null;
+  } catch (_eKeep) { return null; }
+}
+// 元に戻せなくなった1枚の分
+function _dropPlanDraft(id){
+  var keep = _planDraftKeepIds();
+  if (!keep || keep[String(id)]) return;
+  try {
+    localStorage.removeItem(PLAN_DRAFT_PREFIX + id);
+    localStorage.removeItem(PLAN_DRAFT_PREFIX + id + ':broken');
+  } catch (_ePlan) {}
+}
+// 起動時（app_init.js の _dan244ScheduleBootRepair から1回）。一括の削除・リセット・8秒の間に落ちたとき・後から作り直された分を拾う
+function _sweepPlanDrafts(){
+  var keep = _planDraftKeepIds(true);
+  if (!keep) return;
+  try {
+    var n = localStorage.length, gone = [];
+    for (var i = 0; i < n; i++) {
+      var k = localStorage.key(i);
+      if (typeof k !== 'string') return; // 一覧が全部読めないときは消さない
+      if (k.indexOf(PLAN_DRAFT_PREFIX) === 0 && !keep[k.slice(PLAN_DRAFT_PREFIX.length).replace(/:broken$/, '')]) gone.push(k);
+    }
+    gone.forEach(function(x){ localStorage.removeItem(x); });
+  } catch (_eSweep) {}
+}
+// 元に戻せる間に画面を閉じたときも、もう戻せないので消す
+if (typeof window.addEventListener === 'function') window.addEventListener('pagehide', function(ev){
+  var op = window._lastDel;
+  if (!ev.persisted && op && op.cascadeDone && !doDelCard._undoing) _dropPlanDraft(op.id);
+});
+
 // B2是正：undo表示・処理中statusとも、document.createElementに依存しない既存の静的DOM
 // 要素（edit_shell.html）を使う。UI生成そのものが失敗する経路を構造的に排除する。
 function _undoDelToast(opRec){
@@ -20325,6 +20428,7 @@ function _undoDelToast(opRec){
         window._lastDel = null;
         doDelCard._busy = false;
         _setProcessingLock240(false);
+        _dropPlanDraft(opRec.id);
       }
     }, 8000);
     opRec.undoTimer = _timer240;
@@ -22398,8 +22502,8 @@ function renderRevisits(){
       +'</div>'
       +'<textarea id="'+rid+'_c" data-f="content" rows="4" placeholder="When（いつ） Where（どこで） Who（誰が） What（何を） Why（なぜ） How（どうする）&#10;テスクロに対し、相手の反応を書く。">'+e(v.content||'')+'</textarea>'
       +'<div style="margin-top:6px;padding:7px 10px;background:#f0fff4;border:1px solid #c6f6d5;border-radius:6px">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><label style="margin:0;font-size:12px;font-weight:600;color:#276749">🎙 録音要約・メール等貼り付け</label><button type="button" onclick="clearStrategyField(\''+rid+'_rec\')" style="background:none;border:none;color:#c53030;font-size:15px;padding:0 2px;cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1">🗑</button></div>'
-      +'<textarea id="'+rid+'_rec" data-f="rec" rows="2" placeholder="録音要約・メールなどを貼り付け" style="font-size:13px;background:transparent;border-color:#c6f6d5">'+e(v.rec||'')+'</textarea>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><label style="margin:0;font-size:12px;font-weight:600;color:#276749">🎙 お話の要約・メール等貼り付け</label><button type="button" onclick="clearStrategyField(\''+rid+'_rec\')" style="background:none;border:none;color:#c53030;font-size:15px;padding:0 2px;cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1">🗑</button></div>'
+      +'<textarea id="'+rid+'_rec" data-f="rec" rows="2" placeholder="お話の要約・メールなどを貼り付け" style="font-size:13px;background:transparent;border-color:#c6f6d5">'+e(v.rec||'')+'</textarea>'
       +'</div>'
       +'<button type="button" style="width:100%;margin-top:8px;padding:9px;font-size:13px;background:#553c9a;color:white;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:600" onclick="switchTab(\'ta\')">💭 戦略協議へ →</button>'
       +'<input type="hidden" data-f="inst" value="'+e(v.instruction||'')+'">'
@@ -22432,8 +22536,8 @@ function renderPursuits(){
       +'</div>'
       +'<textarea id="'+pid+'_c" data-f="content" rows="3" placeholder="提案への相手の反応を書く。例：プラン提示→「息子に相談」と前向き。断り・他社・税額・時期の発言は「」でそのまま">'+e(v.content||'')+'</textarea>'
       +'<div style="margin-top:6px;padding:7px 10px;background:#f0fff4;border:1px solid #c6f6d5;border-radius:6px">'
-      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><label style="margin:0;font-size:12px;font-weight:600;color:#276749">🎙 録音要約・メール等貼り付け</label><button type="button" onclick="clearStrategyField(\''+pid+'_rec\')" style="background:none;border:none;color:#c53030;font-size:15px;padding:0 2px;cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1">🗑</button></div>'
-      +'<textarea id="'+pid+'_rec" data-f="rec" rows="2" placeholder="録音要約・メールなどを貼り付け" style="font-size:13px;background:transparent;border-color:#c6f6d5">'+e(v.rec||'')+'</textarea>'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><label style="margin:0;font-size:12px;font-weight:600;color:#276749">🎙 お話の要約・メール等貼り付け</label><button type="button" onclick="clearStrategyField(\''+pid+'_rec\')" style="background:none;border:none;color:#c53030;font-size:15px;padding:0 2px;cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1">🗑</button></div>'
+      +'<textarea id="'+pid+'_rec" data-f="rec" rows="2" placeholder="お話の要約・メールなどを貼り付け" style="font-size:13px;background:transparent;border-color:#c6f6d5">'+e(v.rec||'')+'</textarea>'
       +'</div>'
       +'<button type="button" style="width:100%;margin-top:8px;padding:9px;font-size:13px;background:#553c9a;color:white;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:600" onclick="switchTab(\'ta\')">💭 戦略協議へ →</button>'
       +'<input type="hidden" data-f="inst" value="'+e(v.instruction||'')+'">'
@@ -22548,7 +22652,7 @@ function _mgrTermIsActualActive241(c){
     return mgrTermClassify241(c)==='active';
   }catch(_eMgrTermCls241){ return false; }
 }
-function setRJ(v,user){ var _cur241=cur; var _current241=_cur241?((_cur241.revisit_judge===undefined)?'':_cur241.revisit_judge):''; var _toggled241=v; if(user&&_cur241&&_cur241.revisit_judge===v){ _toggled241=''; } if(_toggled241!==_current241){ if(_cur241&&_cur241.mgr_term!==undefined){ if(_mgrTermIsActualActive241(_cur241)){ aibisAlert('管理職打ち切り中です。解除は初訪タブ上部の「打切中」から行ってください。'); } else { aibisAlert('打ち切り状態に不整合があります。初訪タブ上部の「要確認」から管理職が復元してください。'); } return; } if(_current241==='打ち切り'||_toggled241==='打ち切り'){ if(!(typeof isMgrUnlocked==='function'&&isMgrUnlocked())){ aibisAlert('「打ち切り」の判定・解除は管理職のみ操作できます。'); return; } } } if(user){ if(typeof collectForm==='function') collectForm(); if(isRevisitJudgeLocked()){ applyRevisitLock(); aibisAlert('再訪Judgmentはまだロック中だよ🔒<br><br>ヒアリングは足りてる？課長と協議した？<br><br>再訪3回目の「訪問日・訪問内容・録音要約」のどれかを記録するとJudgmentできるよ。'); return; } } v=_toggled241; cur.revisit_judge=v; if(user){ cur.revisit_judge_at=v?new Date().toISOString():''; } document.querySelectorAll('[data-rj]').forEach(function(b){b.classList.toggle('active',b.dataset.rj===v);}); if(user){ recomputeRank(); if(window.applyPursuitLock) applyPursuitLock(); if(typeof setDirty==='function') setDirty(true); } if(window.updateTabProgress) updateTabProgress(); }
+function setRJ(v,user){ var _cur241=cur; var _current241=_cur241?((_cur241.revisit_judge===undefined)?'':_cur241.revisit_judge):''; var _toggled241=v; if(user&&_cur241&&_cur241.revisit_judge===v){ _toggled241=''; } if(_toggled241!==_current241){ if(_cur241&&_cur241.mgr_term!==undefined){ if(_mgrTermIsActualActive241(_cur241)){ aibisAlert('管理職打ち切り中です。解除は初訪タブ上部の「打切中」から行ってください。'); } else { aibisAlert('打ち切り状態に不整合があります。初訪タブ上部の「要確認」から管理職が復元してください。'); } return; } if(_current241==='打ち切り'||_toggled241==='打ち切り'){ if(!(typeof isMgrUnlocked==='function'&&isMgrUnlocked())){ aibisAlert('「打ち切り」の判定・解除は管理職のみ操作できます。'); return; } } } if(user){ if(typeof collectForm==='function') collectForm(); if(isRevisitJudgeLocked()){ applyRevisitLock(); aibisAlert('再訪Judgmentはまだロック中だよ🔒<br><br>ヒアリングは足りてる？課長と協議した？<br><br>再訪3回目の「訪問日・訪問内容・お話の要約」のどれかを記録するとJudgmentできるよ。'); return; } } v=_toggled241; cur.revisit_judge=v; if(user){ cur.revisit_judge_at=v?new Date().toISOString():''; } document.querySelectorAll('[data-rj]').forEach(function(b){b.classList.toggle('active',b.dataset.rj===v);}); if(user){ recomputeRank(); if(window.applyPursuitLock) applyPursuitLock(); if(typeof setDirty==='function') setDirty(true); } if(window.updateTabProgress) updateTabProgress(); }
 function setPJ(v,user){ var _cur241=cur; var _current241=_cur241?((_cur241.pursuit_judge_sel===undefined)?'':_cur241.pursuit_judge_sel):''; var _toggled241=v; if(user&&_cur241&&_cur241.pursuit_judge_sel===v){ _toggled241=''; } if(_toggled241!==_current241){ if(_cur241&&_cur241.mgr_term!==undefined){ if(_mgrTermIsActualActive241(_cur241)){ aibisAlert('管理職打ち切り中です。解除は初訪タブ上部の「打切中」から行ってください。'); } else { aibisAlert('打ち切り状態に不整合があります。初訪タブ上部の「要確認」から管理職が復元してください。'); } return; } if(_current241==='打ち切り'||_toggled241==='打ち切り'){ if(!(typeof isMgrUnlocked==='function'&&isMgrUnlocked())){ aibisAlert('「打ち切り」の判定・解除は管理職のみ操作できます。'); return; } } } if(user){ if(typeof collectForm==='function') collectForm(); if(!isRevisitJudgeDone()){ if(window.applyPursuitLock) applyPursuitLock(); aibisAlert('先に再訪Judgmentを行ってね🔒<br><br>追撃Judgmentは、再訪Judgment（判定日・フォーアイズ・判定ボタンのどれか）を入れてからだよ。<br><br>課長と協議した？'); return; } } v=_toggled241; cur.pursuit_judge_sel=v; if(user){ cur.pursuit_judge_sel_at=v?new Date().toISOString():''; } document.querySelectorAll('[data-pj]').forEach(function(b){b.classList.toggle('active',b.dataset.pj===v);}); if(window.renderJudgeDetail) renderJudgeDetail(); if(user){ recomputeRank(); if(typeof setDirty==='function') setDirty(true); } if(window.updateTabProgress) updateTabProgress(); }
 // 追撃Judgmentの選択に応じて重点ボックス（A見込み/追撃継続/変化待ち）を1つだけ表示
 function renderJudgeDetail(){
@@ -24712,6 +24816,183 @@ window.addEventListener('afterprint',function(){
     if(ev){ ev.style.display='none'; ev.style.zIndex='100'; }
   }
 });
+// ===== プラン依頼書（カード → AibisCAD 依頼書の下書き） =====
+// カードの⋮「📐 プラン依頼書」から呼ぶ。写す欄は下の表（PLANREQ_MAP）に名前がある物だけ。
+// 名前・電話・メール・自宅住所・番地・自由記述は表に無いので渡らない（計画地に名前が混じっていれば _planReqHasName で場所を空ける）。カードの保存データには何も足さない。
+(function () {
+  'use strict';
+
+  var PLANREQ_FORMAT = 'AIBISCAD-DRAFT-V1';
+  var PLANREQ_DIRS = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
+  // 選ぶ欄は、初訪の画面（initial_visit_panel.html）にある値のときだけ写す
+  var PLANREQ_YOUTO = ['第一種低層住居専用地域', '第二種低層住居専用地域', '田園住居地域', '第一種中高層住居専用地域', '第二種中高層住居専用地域',
+    '第一種住居地域', '第二種住居地域', '準住居地域', '近隣商業地域', '商業地域', '準工業地域', '工業地域', '工業専用地域', '無指定'];
+  var PLANREQ_KODO = ['第一種高度地区', '第二種高度地区', '第三種高度地区', 'なし'];
+
+  // カードの欄 → 依頼書の欄。ここに無い欄は読まない
+  var PLANREQ_MAP = [
+    { from: 'plan_address', kind: 'place', to: 'site_location' },
+    { from: 'm2', kind: 'number', to: 'site_area' },
+    { from: 'youto', kind: 'word', to: 'zoning', words: PLANREQ_YOUTO },
+    { from: 'kenpei_b', kind: 'number', to: 'building_coverage_ratio' },
+    { from: 'kenpei_y', kind: 'number', to: 'floor_area_ratio' },
+    { from: 'kodo', kind: 'word', to: 'height_district', words: PLANREQ_KODO },
+    { from: 'bouka', kind: 'choice', to: { '防火地域': 'fire_zone__fire', '準防火地域': 'fire_zone__quasi_fire' }, notes: { '新防火地域': 'カードの防火は新防火地域' } },
+    { from: 'setsudo', kind: 'roads' },
+    { from: 'kouzou', kind: 'choice', to: { '2×4': 'structure__wood', '鉄骨': 'structure__steel' }, notes: { 'RC': 'カードの構造はRC（壁式かラーメンかは未確認）' } },
+    { from: 'maguchi', kind: 'note', head: 'カードの間口', tail: 'm（目安）' },
+    { from: 'kaisuu', kind: 'note', head: 'カードの階数', tail: '階（目安）' },
+    { from: 'kosu', kind: 'note', head: 'カードの戸並び', tail: '戸（目安）', words: { '8以上': 'カードの戸並び8戸以上（目安）' } },
+    { from: 'hatazao', kind: 'flag', text: '旗竿地（カードの印）' }
+  ];
+
+  // 数字だけの文字列にする。読めない・0・大きすぎる値は空
+  function _planReqNum(v) {
+    if (typeof v !== 'string' && typeof v !== 'number') return '';
+    var t = String(v).normalize('NFKC').replace(/,/g, '').trim();
+    if (!/^\d+(\.\d+)?$/.test(t)) return '';
+    var n = Number(t);
+    return (n > 0 && n <= 1000000) ? t : '';
+  }
+
+  // このカードにある名前（お客様・家族）。計画地に名前が混じっていないかを見るためだけに読む。依頼書には渡さない
+  function _planReqNames(card) {
+    var out = [];
+    [card.name].concat((Array.isArray(card.family) ? card.family : []).map(function (m) { return m && m.name; })).forEach(function (v) {
+      if (typeof v !== 'string') return;
+      v.normalize('NFKC').split(/[^\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff々ヶぁ-んァ-ヺー]+/).forEach(function (t) {
+        t = t.replace(/(様|さま|さん|氏|殿)+$/, '');
+        if (t) out.push(t);
+      });
+    });
+    return out;
+  }
+
+  // 計画地にこのカードの名前が混じっているか。混じっていれば、途中で切らずに場所の全部を空ける（短く切ると別の場所に読めるため）
+  //  - 名字・氏名の全部・名前の後ろ側（2文字以上）が、町名の先頭でない所にある。氏名は空白を詰めて保存されるので、前からも後ろからも見る
+  //  - 3文字以上が町名の先頭から続く。2文字だけなら残す（立石さんの「立石」）
+  //  - 町名の最後の1文字が、名前の先頭の1文字と同じ（1文字の名字。石川さんの「立石」のような本当の町名も空く）
+  //  - 県・市・郡の頭に付いている（「田中松戸市」）。県や市の名前と同じ名字（千葉さんの千葉市）は残す。東京23区は名前の一覧で切り出すので混じらない
+  //  - 弱点：カードに無い人の名前・字の違う書き方（かな・旧字）・町名を書かずに名字だけを続けた形（田中さんの「葛飾区田中5-6」）・1文字の下の名前だけを続けた形（田中実さんの「立石実」）・氏名を詰めて書いた1文字の名字が市の頭に付く形（林太郎さんの「林松戸市」）は見分けられずに残る
+  function _planReqHasName(sp, names) {
+    var town = sp.town, areas = /県$/.test(sp.pref) ? [sp.pref] : [];
+    if (MAPS_TOKYO23.indexOf(sp.muni.slice(0, -1)) < 0) areas = areas.concat(sp.muni.match(/.+?[市区郡]|.+$/g) || []);
+    return names.some(function (t) {
+      if (town.length > 1 && town.slice(-1) === t.charAt(0)) return true;
+      if (t.length >= 3 && town.indexOf(t.slice(0, 3)) === 0) return true;
+      var parts = t.length === 1 ? [t] : [];
+      for (var n = 2; n <= t.length; n++) parts.push(t.slice(0, n), t.slice(-n));
+      return parts.some(function (p) {
+        return town.indexOf(p, 1) > 0 || areas.some(function (a) { return a.indexOf(p) === 0 && t.indexOf(a.slice(0, -1)) !== 0; });
+      });
+    });
+  }
+
+  // 計画地 → 市区町村＋町名＋丁目。番地は渡さない。迷う形は空（最後は人が依頼書の画面で見る）
+  //  - 丁目は「丁目」の字があるときだけ採る（「市谷本村町5-1」の5は丁目ではない）
+  //  - 数字も丁目も無い形は、建物名・名前との見分けが付かないので「町」で終わる町名だけ
+  function _planReqPlace(raw, names) {
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    var src = raw.normalize('NFKC');
+    if (/@/.test(src) || /(^|\D)0\d{1,4}-?\d{1,4}-?\d{3,4}(\D|$)/.test(src.replace(/[‐‑–—―−]/g, '-').replace(/^\s*〒?\s*\d{3}-?\d{4}/, ''))) return '';
+    var a = _mapsAddrNorm(src);
+    var sp = _mapsSplitHead(a);
+    if (!sp.muni || !sp.town || sp.town.length > 12) return '';
+    var town = sp.town, flat = a.replace(/\s+/g, ''), head = sp.pref + sp.muni + town;
+    if (flat.indexOf(head) !== 0) return '';
+    // 町名の途中に空白がある（「立石 ○○」）ときは、後ろが町名でないかもしれない
+    if (a.indexOf(' ') >= 0 && a.indexOf(town) < 0) return '';
+    if (/[^\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff々ヶぁ-んァ-ヺー]/.test(town)) return '';
+    if (/[ァ-ヺー]{3,}/.test(town)) return '';
+    if (/[号宅邸様棟荘]|さん|氏|番(?!町$)/.test(town)) return '';
+    var rest = flat.slice(head.length);
+    if (_planReqHasName(sp, names || [])) return '';
+    var cm = rest.match(/^([一二三四五六七八九十]+|\d{1,2})丁目/);
+    if (cm) return head + cm[0];
+    if (/[裏隣畑脇]|付近|近く|向い|向かい|空き地|駐車場|病院|学校|公園|駅/.test(town)) return '';
+    if (/^\d/.test(rest)) return head;
+    return (rest === '' && /町$/.test(town)) ? head : '';
+  }
+
+  // カード → 依頼書の下書き。カードは読むだけ。値は全部文字列、選択は「欄__選択肢:true」
+  function _planReqBuild(card) {
+    var c = (card && typeof card === 'object') ? card : {};
+    var fields = {}, notes = [], more = [], placeSkipped = false;
+    PLANREQ_MAP.forEach(function (m) {
+      var v = c[m.from], t = '';
+      if (m.kind === 'place') {
+        t = _planReqPlace(v, _planReqNames(c));
+        if (t) fields[m.to] = t; else placeSkipped = !!String(v == null ? '' : v).trim();
+      } else if (m.kind === 'number') {
+        t = _planReqNum(v);
+        if (t) fields[m.to] = t;
+      } else if (m.kind === 'word') {
+        if (m.words.indexOf(v) >= 0) fields[m.to] = v;
+      } else if (m.kind === 'choice') {
+        if (Object.prototype.hasOwnProperty.call(m.to, v)) fields[m.to[v]] = true;
+        else if (Object.prototype.hasOwnProperty.call(m.notes, v)) notes.push(m.notes[v]);
+      } else if (m.kind === 'roads') {
+        // 古いカードは文字列1つのことがある
+        (Array.isArray(v) ? v : [v]).filter(function (d, i, all) { return PLANREQ_DIRS.indexOf(d) >= 0 && all.indexOf(d) === i; })
+          .forEach(function (d, i) {
+            if (i < 4) fields['road' + (i + 1) + '_direction'] = d;
+            // 5本目からは、依頼書が「依頼側の備考」に書き足すのと同じ形（読み込むと道路の欄へ戻る）
+            else more.push('道路' + (i + 1) + '：方角 ' + d + '／幅 未確認／接する長さ 未確認');
+          });
+      } else if (m.kind === 'note') {
+        t = _planReqNum(v);
+        if (t) notes.push(m.head + t + m.tail);
+        else if (m.words && Object.prototype.hasOwnProperty.call(m.words, v)) notes.push(m.words[v]);
+      } else if (m.kind === 'flag') {
+        if (v === true) notes.push(m.text);
+      }
+    });
+    return {
+      data: { format: PLANREQ_FORMAT, fields: fields, owner_notes: more.join('\n'), sales_notes: notes.join('\n'), sketch: [] },
+      placeSkipped: placeSkipped
+    };
+  }
+
+  // 依頼書の画面（source/plan/index.template.html → AibisPlan.html）へ1回だけ渡す箱。向こうが読んだら消す
+  var PLANREQ_HANDOFF_KEY = 'aibis_plan_handoff_v1';
+  var PLANREQ_HANDOFF_MS = 5 * 60 * 1000; // 依頼書の画面の HANDOFF_MS と同じ
+  // 依頼書の窓が本体へ移った後もこの名前が残ると、次に押した時に本体の窓が依頼書に替わる（カメラの 'aibiscam' と同じ）
+  try { if (window.name === 'aibisplan') window.name = ''; } catch (eName) {}
+
+  function _planReqDropBox(token) {
+    try {
+      var box = JSON.parse(localStorage.getItem(PLANREQ_HANDOFF_KEY) || 'null');
+      if (box && box.token === token) localStorage.removeItem(PLANREQ_HANDOFF_KEY);
+    } catch (e) {}
+  }
+
+  function openPlanRequest() {
+    if (typeof cur === 'undefined' || !cur || !cur.id) { toast('カードを開いてね'); return; }
+    collectForm();
+    var built = _planReqBuild(cur);
+    var token = Array.from(crypto.getRandomValues(new Uint32Array(4))).map(function (n) { return n.toString(36); }).join('');
+    try {
+      localStorage.setItem(PLANREQ_HANDOFF_KEY, JSON.stringify({ token: token, at: Date.now(), card: String(cur.id), placeSkipped: built.placeSkipped, data: built.data }));
+    } catch (e) { toast('端末の空きが足りず、依頼書に値を渡せませんでした'); return; }
+    var w = null;
+    try { w = window.open('AibisPlan.html?h=' + token, 'aibisplan'); } catch (e) {}
+    if (!w) {
+      _planReqDropBox(token);
+      toast('依頼書を開けませんでした。ブラウザのポップアップの許可を確かめて、もう一度押してください');
+      return;
+    }
+    try { w.focus(); } catch (e) {}
+    // 開いた画面が読まなかったとき（通信できない等）も、期限が来たら消す
+    setTimeout(function () { _planReqDropBox(token); }, PLANREQ_HANDOFF_MS);
+  }
+
+  // テスト専用の非列挙アクセス（openCustomerStory と同じ型。window に名前を増やさない）
+  Object.defineProperty(openPlanRequest, '_build', { value: _planReqBuild, enumerable: false });
+  Object.defineProperty(openPlanRequest, '_place', { value: _planReqPlace, enumerable: false });
+  Object.defineProperty(openPlanRequest, '_map', { value: PLANREQ_MAP, enumerable: false });
+  window.openPlanRequest = openPlanRequest;
+})();
+
 
 // ===== ロープレ内ネーム：カードの id から決まる仮のフルネーム（S2・2026-10-23 高田さん承認） =====
 // - 名字の一覧と名前の一覧（読みつき）と、仮名を作る関数 pseudoNameFor だけを置く。
@@ -28127,7 +28408,7 @@ function workMeterInner(){
     var llg='<div class="z-sub">負荷率 ＝ 保有カードの<b>工数合計</b>（日/月）÷ 稼働可能日<b>'+ZWL.CAP.workdays+'</b>。<span style="color:#2f9e44;font-weight:700">適正0.6–1.0</span>／<span style="color:#e8920c;font-weight:700">1.0超は持ちすぎ</span>。工数は心理段階から自動算出（暗定値）。</div>';
     var larr=reps.map(function(r){return {r:r,L:ZWL.load(g[r])};}).filter(function(x){return x.L.n>0;}).sort(function(a,b){return b.L.overrate-a.L.overrate;});
     // 負荷率タブの「放置」は、一覧の放置注意（list_core.js の _statusBadges）と同じ境目（ちょうど 1 から入る）。KPI のペース遅れは超過（ちょうど 1 は入らない）のままで、名前が違う
-    var lrows=larr.length?larr.map(function(x,i){var L=x.L,rate=L.overrate,stt=ZWL.status(L),col=stt.color;var _pv=L.propViol,_ng=(g[x.r]||[]).filter(function(c){return isNeglected03(c)||calcPaceOverrate(c)>=1;}).length,_warn=[];if(_pv>0)_warn.push('<span style="color:#B7791F">⭐提案依頼未取得'+_pv+'件</span>');if(_ng>0)_warn.push('<span style="color:#C53030">🚨放置'+_ng+'件</span>');
+    var lrows=larr.length?larr.map(function(x,i){var L=x.L,rate=L.overrate,stt=ZWL.status(L),col=stt.color;var _pv=L.propViol,_ng=(g[x.r]||[]).filter(function(c){return isNeglected03(c)||calcPaceOverrate(c)>=1;}).filter(function(c){return !zVisitStop(c);}).length,_warn=[];if(_pv>0)_warn.push('<span style="color:#B7791F">⭐提案依頼未取得'+_pv+'件</span>');if(_ng>0)_warn.push('<span style="color:#C53030">🚨放置'+_ng+'件</span>');
       return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--z-line)">'+rankc(i)+nm(x.r)
         +'<div style="flex:1;min-width:120px">'
           +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px"><span style="font-size:10px;color:var(--z-dim)">負荷率 <span style="color:'+col+';font-weight:700">'+stt.label+'</span></span><span style="font-size:14px;font-weight:800;color:'+col+'">'+Math.round(rate*100)+'%</span></div>'
@@ -28231,13 +28512,14 @@ function _zTeamCoach(g,reps){
 // 受け取る物：土地見込みを除いた後の配列（中では除かない）
 function _zTeamSignals(tE){
  var dg=tE.map(function(c){var r=zNeglectRisk(c);return r?{c:c,r:r}:null;}).filter(Boolean).sort(function(a,b){return b.r.level-a.r.level;});
- var noc=tE.map(function(c){return {c:c,d:lastContactDays(c)};}).filter(function(o){return o.d>=_zNOC_DAYS;}).sort(function(a,b){return b.d-a.d;});
+ var noc=tE.map(function(c){return {c:c,d:lastContactDays(c)};}).filter(function(o){return o.d>=_zNOC_DAYS;}).filter(function(o){return !zVisitStop(o.c);}).sort(function(a,b){return b.d-a.d;});
  return {dg:dg,noc:noc};
 }
 // 重点案件の材料：S・A か連想以上（止めている物を除く）を急ぐ順に。rs＝理由、urg＝急ぐ度合い
 // 受け取る物：土地見込みを含んだカードのままでよい（中では除かない。除くのは呼ぶ側）
 function _zCandAll(t){
  return t.filter(function(c){var st=+(c.stage||0);
+   if(zVisitStop(c)) return false; // 訪問を止めた方（打ち切り・訪問不要）は候補に入れない
    if((typeof ZWL!=='undefined')&&ZWL.tempoDiff(c).state==='park') return false;
    return c.pursuit_judge==='S'||c.pursuit_judge==='A'||st>=3;}).map(function(c){
    var st=+(c.stage||0),rank=c.pursuit_judge||'',rs=[];
@@ -28333,7 +28615,7 @@ function renderAnalysis(){
    var rr=_zTeamRich(g,reps);
    byRep='<div style="margin-top:9px;border-top:1px solid rgba(255,255,255,.08);padding-top:7px"><div class="z-sub" style="margin-bottom:4px">担当別 高品質率（\ud83d\udc8e＋\ud83e\udd47）</div><div style="display:grid;grid-template-columns:1fr 2.6em 6.6em;gap:3px 12px;font-size:11.5px;align-items:baseline">'+rr.map(function(o){return '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">'+e(o.r)+'</span><b style="text-align:right;white-space:nowrap">'+o.pct+'%</b><span style="opacity:.55;text-align:right;white-space:nowrap">（'+o.hi+'/'+o.n+'）</span>';}).join('')+'</div></div>';
   }
-  return '<div class="z-card z-c2"><h3>\ud83d\udcd0 カード品質ピラミッド</h3><div class="z-sub">内容の濃さ（入力率・記述量・「」引用・→反応・家族把握・録音）で5階層。幅＝全体に占める割合。</div><div style="margin-top:6px">'+rows+'</div>'+byRep+'</div>';
+  return '<div class="z-card z-c2"><h3>\ud83d\udcd0 カード品質ピラミッド</h3><div class="z-sub">内容の濃さ（入力率・記述量・「」引用・→反応・家族把握・お話の要約）で5階層。幅＝全体に占める割合。</div><div style="margin-top:6px">'+rows+'</div>'+byRep+'</div>';
  })();
  var _k3=_zTeamK3(g,reps);
  var _k3rows=_k3.some(function(x){return x.tot>0;})?_k3.map(function(x,i){return '<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--z-line)"><div style="width:20px;height:20px;border-radius:50%;background:'+_zAVAS[reps.indexOf(x.r)%8]+';color:#06121f;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+1)+'</div><div style="width:70px;flex-shrink:0;font-weight:700;font-size:12px;color:var(--z-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+e(x.r)+'</div><div style="display:flex;gap:9px;margin-left:auto;flex-shrink:0;align-items:center">'+[['#e03131',x.p],['#2f9e44',x.d],['var(--z-win-ink)',x.f]].map(function(m){return '<div style="font-size:15px;font-weight:800;color:'+m[0]+';min-width:24px;text-align:center">'+m[1]+'</div>';}).join('')+'<div style="font-weight:800;color:var(--z-ink);font-size:13px;min-width:30px;text-align:right;border-left:1px solid var(--z-line);padding-left:8px">'+x.tot+'</div></div></div>';}).join('')+'<div class="z-legend" style="margin-top:7px"><span><i style="background:#e03131"></i>提案依頼</span><span><i style="background:#2f9e44"></i>同行</span><span><i style="background:#efc010"></i>家族構成</span></div>':'<div class="z-empty">今月の記録がまだありません（各項目を設定すると当月から計上）</div>';
@@ -28470,7 +28752,7 @@ var achH=reps.map(function(r){var bs=_achBadges(g[r]);if(!bs.length)return '';re
  var _rdScores=t1.map(_readyScore);
  var rdHi=_rdScores.filter(function(v){return v>=70;}).length, rdMid=_rdScores.filter(function(v){return v>=30&&v<70;}).length, rdLo=_rdScores.filter(function(v){return v<30;}).length;
  var rdAvg=t1.length?Math.round(_rdScores.reduce(function(s,v){return s+v;},0)/t1.length):0;
- var rdList=t1.filter(function(c){var st=+(c.stage||0);return (c.pursuit_judge==='S'||c.pursuit_judge==='A'||st>=3)&&_readyScore(c)<70;}).map(function(c){return {c:c,sc:_readyScore(c)};}).sort(function(a,b){return a.sc-b.sc;}).slice(0,6);
+ var rdList=t1.filter(function(c){var st=+(c.stage||0);return !zVisitStop(c)&&(c.pursuit_judge==='S'||c.pursuit_judge==='A'||st>=3)&&_readyScore(c)<70;}).map(function(c){return {c:c,sc:_readyScore(c)};}).sort(function(a,b){return a.sc-b.sc;}).slice(0,6);
  var rdListH=rdList.length?rdList.map(function(o){var c=o.c;var _rsid=String(c.id||'').replace(/[^\w-]/g,'');return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--z-line)"><b style="font-size:13px;color:var(--z-ink);min-width:72px;flex-shrink:0;cursor:pointer" onclick="zJumpCard(\''+_rsid+'\')">'+e(c.name||'無名')+'様 \u203a</b><span style="font-size:11px;color:var(--z-mut);flex:1">'+_readyGap(c)+'</span><span style="font-size:11px;color:var(--z-dim);flex-shrink:0">'+e(c.manager||'')+'</span></div>';}).join(''):'<div class="z-empty">有望案件はすべて次の一手が準備済み◎</div>';
  var readyH='<div class="z-tiles"><div class="z-tile"><b style="color:#34e3d0">'+rdHi+'</b><span>準備OK（70+）</span></div><div class="z-tile"><b style="color:var(--z-warn-ink)">'+rdMid+'</b><span>要準備（30〜69）</span></div><div class="z-tile"><b style="color:#ff5d7d">'+rdLo+'</b><span>未設定（〜29）</span></div></div><div class="z-sub" style="margin:8px 0 4px"><span style="color:var(--z-cyan);font-weight:700">平均準備度：'+rdAvg+'%</span>　次の接点が未設定の有望案件↓</div>'+'<div class="z-list2">'+rdListH+'</div>';
  var readyCard=_zc('🎯','次の一手 準備度','次回アポ・家族・KP・提案依頼・連想到達から自動算出（入力欄は増やしていません）',readyH,'z-cf');
@@ -28496,7 +28778,7 @@ var achH=reps.map(function(r){var bs=_achBadges(g[r]);if(!bs.length)return '';re
  function _extrasFor(secKey){return _deepItems.filter(function(it){if(it.id==='treasure'||it.id==='jobs9')return false;return (it.sec||'state')===secKey;}).map(function(it){var bd='';try{bd=it.render(_deepCtx)||'';}catch(err){bd='<div class="z-sub">⚠ 「'+(it.id||'?')+'」の描画でエラー（'+String(err&&err.message||err).slice(0,80)+'）</div>';}return _zc(it.e||'📈',it.t||it.id||'分析',it.s||'',bd,it.sp||'z-c2');}).join('');}
  var _cardInsights=_zc('🧠','傾向と対策（AIインサイト）','データから打ち手を自動抽出。',ins,'z-cf');
  // 段階4: 放置危険・契約前進・家族合意は 1対1 の札（選んだ範囲 t1。課全体のときは前と同じ全カード）
- var dangerCard=_zc('🚨','放置危険アラート','このままだと流れる見込み。<br>至急→要フォロー→注意の順。タップでカードへ。',zDangerCardHTML(t1,true),'z-cf'); var contractCard=_zc('✅','契約前進チェックリスト','契約に進むための不足を1行で。<br>不足が少ない順＝契約に近い。','<div class="z-list2">'+zContractListHTML(t1,true)+'</div>','z-cf'); var familyCard=_zc('👪','家族合意マップ','賛成●/反対●/未接触○・決裁者・KP・次に会う人。反対や未接触決裁者を優先。','<div class="z-list2">'+zFamilyMapHTML(t1,true)+'</div>','z-cf');
+ var dangerCard=_zc('🚨','放置危険アラート','このままだと流れる見込み。<br>至急→要フォロー→注意の順。タップでカードへ。',zDangerCardHTML(t1,true),'z-cf'); var contractCard=_zc('✅','契約前進チェックリスト','契約に進むための不足を1行で。<br>不足が少ない順＝契約に近い。','<div class="z-list2">'+zContractListHTML(t1.filter(function(c){return !zVisitStop(c);}),true)+'</div>','z-cf'); var familyCard=_zc('👪','家族合意マップ','賛成●/反対●/未接触○・決裁者・KP・次に会う人。反対や未接触決裁者を優先。','<div class="z-list2">'+zFamilyMapHTML(t1.filter(function(c){return !zVisitStop(c);}),true)+'</div>','z-cf');
  // #74: 初期見込みの無接触は 1対1 の札（選んだ範囲 t1。課全体のときは全担当）。日数の文字は INITIAL_IDLE から作る。知らせるだけで担当は替えない
  var idleCard=typeof zInitialIdle==='function'?(function(){
    var g=_zInitialIdleList(t1), S=INITIAL_IDLE, showMgr=one==='all';
@@ -28707,7 +28989,7 @@ function _aiPick(isMember, memberName){
   var target=isMember?cards.filter(function(c){ return (c.manager||'')===memberName; }):cards;
   var scored=target.map(function(c){ return Object.assign({},c,{_score:calcScore(c)}); });
   scored.sort(function(a,b){ return b._score-a._score; });
-  return {target:target, scored:scored, top:scored.slice(0, isMember?5:10)};
+  return {target:target, scored:scored, top:scored.filter(function(c){ return !(typeof zVisitStop==='function'&&zVisitStop(c)); }).slice(0, isMember?5:10)};
 }
 // 直前に抽出したときの結果（{key:'all' か担当名, rows:[{n:順位, label:仮名, real:本当の名前}]}）。メモリだけ（端末に書かない）。
 // 結果貼り付けの対応の行は、これと同じ対象のときだけ、抽出したときのままを出す（表示のときに選び直さない）。
@@ -28987,7 +29269,7 @@ function printDashboardReport(){
       +'<div class="hh-m"><div class="rk-s">今月の活動</div><div class="rk-v">+'+hd.mg+'<small>pt</small></div><div class="rk-s">保有 '+t1.length+'件</div></div></div>'
       +'<div class="hq"><div class="rcl">🌱 次のクエスト：'+e(qz.next)+'（'+e(qz.type)+'・育成度 '+qz.lv+'）</div><div class="rcl">📐 高品質率 '+hd.hiPct+'%（'+hd.hi+'/'+mine.length+'枚）</div></div>'
       +'<div class="hb-w"><div class="rh">今月の的</div><div class="hb">'+bdH+'</div></div>'
-      +'<div class="h2c"><div class="hmv"><div class="rh">本人の今日の3手</div>'+(mvH||'<div class="rp">まだ見込みカードがありません</div>')+'</div>'
+      +'<div class="h2c"><div class="hmv"><div class="rh">本人の今日の3手</div>'+(mvH||'<div class="rp">'+(mine.length?'いま動くカードはありません（打ち切り・訪問不要を除く）':'まだ見込みカードがありません')+'</div>')+'</div>'
       +'<div class="hdg"><div class="rh">危険</div>'+(dgH||'<div class="rp">放置危険なし</div>')+'</div></div>'
       +'<div class="hnx"><div class="rh">次の行動</div>'+(nxH||'<div class="rp">今日の候補なし</div>')+'</div>'
       +'</div>';
@@ -29059,9 +29341,10 @@ function copySelfPrompt(){
   var stageNm=['面識','注意','興味','連想','欲求','比較','信念','決心'];
   var sc=[0,0,0,0,0,0,0,0]; mine.forEach(function(c){var s=+(c.stage||0);if(s>=0&&s<=7)sc[s]++;}); var stageTxt=stageNm.map(function(l,i){return l+':'+sc[i]+'件';}).join(' ／ ');
   var order=['ピンポン','立ち話','玄関内','連れ出し','上り込み']; var kc=[0,0,0,0,0]; mine.forEach(function(c){var lv=getKaiwaLevel(c);if(lv>=0)kc[lv]++;}); var kaiwaTxt=order.map(function(l,i){return l+':'+kc[i]+'件';}).join(' ／ ');
-  var late=mine.filter(function(c){return lastContactDays(c)>=(typeof _zNOC_DAYS==='number'?_zNOC_DAYS:21);}).length; var c3=mine.filter(function(c){return +(c.stage||0)===3;}).length; var comp=mine.filter(function(c){return c.family_headcount;}).length;
+  var _act=mine.filter(function(c){return !(typeof zVisitStop==='function'&&zVisitStop(c));}); // 訪問を止めた方は「ご無沙汰」「動くべき客」に入れない（全体の件数はそのまま）
+  var late=_act.filter(function(c){return lastContactDays(c)>=(typeof _zNOC_DAYS==='number'?_zNOC_DAYS:21);}).length; var c3=mine.filter(function(c){return +(c.stage||0)===3;}).length; var comp=mine.filter(function(c){return c.family_headcount;}).length;
   var ips=mine.map(function(c){return basicInputStat(c).pct;}); var avgIp=ips.length?Math.round(ips.reduce(function(s,p){return s+p;},0)/ips.length):0;
-  var actionList=mine.map(function(c){return {c:c,d:lastContactDays(c)};}).filter(function(o){return o.d>=14;}).sort(function(a,b){return b.d-a.d;}).slice(0,8);
+  var actionList=_act.map(function(c){return {c:c,d:lastContactDays(c)};}).filter(function(o){return o.d>=14;}).sort(function(a,b){return b.d-a.d;}).slice(0,8);
   var p='';
   p+='あなたは土地活用会社のベテラン相続コンサルタント課長です。私（担当者）自身の見込み客全体を見て、自主自立を促す前向きなコーチングをしてください。\n\n';
   p+='【判断軸】購買心理8段階（3連想で提案依頼の許可取りが最重要）。会話状況は上り込みが信頼のゴール。ヒアリング最重要は家族構成・土地の量・土地の持ち方。ランク別に訪問ペースを変える。\n\n';
@@ -29646,7 +29929,7 @@ function sgPlanCandidatesHTML(en){
     ((typeof _plan!=='undefined' && _plan && _plan.entries)||[]).forEach(function(x){ if(x.cardId) inPlan[x.cardId]=1; });
     if(!_sgPlanShown) _sgPlanShown={};
     // rank順。自分自身・当日plan掲載中（実体あり）・同一描画内で既出は除外
-    var show=g.validMemberIds.filter(function(t){ return t!==en.cardId && !inPlan[t] && !_sgPlanShown[t]; });
+    var show=g.validMemberIds.filter(function(t){ return t!==en.cardId && !inPlan[t] && !_sgPlanShown[t] && !(typeof zVisitStop==='function'&&zVisitStop(_sggCard(t))); }); // 訪問を止めた方は候補に出さない（組そのものは変えない）
     if(!show.length) return '';
     show.forEach(function(t){ _sgPlanShown[t]=1; });
     var skipMap=(typeof _plan!=='undefined' && _plan && _plan.sgSkip)||{};
@@ -30135,7 +30418,7 @@ function _sggOpenPickModal(title){
     ov.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;align-items:center;justify-content:center;padding:16px';
     ov.innerHTML='<div style="background:#fff;border-radius:12px;max-width:420px;width:100%;max-height:70vh;display:flex;flex-direction:column;overflow:hidden" onclick="event.stopPropagation()">'
       +'<div style="padding:12px 14px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px"><span id="sggPickTitle" style="flex:1;font-size:14px;font-weight:800;color:#1a202c"></span><button type="button" onclick="sggClosePick()" style="border:none;background:none;font-size:18px;color:#a0aec0;cursor:pointer">✕</button></div>'
-      +'<div style="padding:10px 14px 0;display:flex;gap:6px;align-items:center"><button type="button" id="sggPickMicBtn" class="mic-btn" onclick="micStart(\'sggPickSearch\',this)" style="flex-shrink:0;margin-top:0" title="音声で絞り込み">🎤</button><input id="sggPickSearch" oninput="sggPickFilter(this.value)" placeholder="氏名・住所で絞り込み…" style="flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e0;border-radius:7px;font-size:13px"></div>'
+      +'<div style="padding:10px 14px 0;display:flex;gap:6px;align-items:center"><button type="button" id="sggPickMicBtn" class="mic-btn" onclick="micStart(\'sggPickSearch\',this)" style="flex-shrink:0;margin-top:0" title="音声で絞り込み">🎤</button><input id="sggPickSearch" oninput="sggPickFilter(this.value)" placeholder="氏名・住所で検索（スペースで絞り込み）" style="flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e0;border-radius:7px;font-size:13px"></div>'
       +'<div style="padding:8px 14px 0" id="sggPickSortRow"></div>'
       +'<div id="sggPickList" style="flex:1;overflow-y:auto;padding:8px 14px 14px"></div></div>';
     ov.onclick=sggClosePick;
@@ -30164,8 +30447,10 @@ function sggPickSetSort(mode){
  * （書式はバイト一致させ表記は統一するが、依存は作らない）。 */
 function _sggRankTag(c){ return '4Eye-'+(c.pursuit_judge||'未')+' / AI-'+(c.pursuit_judge_ai||'未'); }
 /* 第192弾: 推奨候補判定。フォーアイズ判定(pursuit_judge)がS/A、またはAIランク(pursuit_judge_ai)が
- * Aのいずれかを満たせば推奨（OR条件・狭めすぎ防止）。非該当は除外せず「その他」へ回すだけ。 */
+ * Aのいずれかを満たせば推奨（OR条件・狭めすぎ防止）。非該当は除外せず「その他」へ回すだけ。
+ * [SUPERSEDED visit-stop 2026-12-29] 訪問を止めた方（zVisitStop）は推奨にしない。氏名・住所で絞り込んでいないときは「その他」にも出さない（sggPickFilter 側）。上の「除外せず」は止めていない方だけの話。 */
 function _sggPickIsRecommend(o){
+  if(typeof zVisitStop==='function'&&zVisitStop(o)) return false; // 訪問を止めた方は、氏名・住所で絞り込んだときも推奨にしない
   var pj=String(o.pursuit_judge||'').toUpperCase();
   if(pj==='S'||pj==='A') return true;
   return String(o.pursuit_judge_ai||'').toUpperCase()==='A';
@@ -30197,10 +30482,10 @@ function sggPickFilter(q){
     if(!o||!o.id) return false;
     if(o.sg && o.sg.gid) return false; // 既所属（同一gid含む）は候補に出さない＝1カード1グループ
     if(String(o.pursuit_judge||'').toUpperCase()==='X') return false;
-    if(!q) return true;
-    var hay=(o.name||'')+' '+(o.address||'')+' '+(o.plan_address||'');
-    return hay.indexOf(q)>=0;
+    if(!q) return !(typeof zVisitStop==='function'&&zVisitStop(o)); // 訪問を止めた方は、氏名・住所で絞り込んだときだけ出す（訪問不要と協議だけ打ち切りの方が「その他の候補」に出る。保存値が X の方は上の行で出ない）
+    return true;
   });
+  if(q) hit=zSearchFilter(hit, q, function(o){ return (o.name||'')+' '+(o.address||'')+' '+(o.plan_address||''); });
   /* 第192弾: 検索後・sort/件数制限前に推奨／その他へ分類する（分類前の全体slice(0,30)は行わない）。 */
   var rec=[], oth=[];
   hit.forEach(function(o){ (_sggPickIsRecommend(o)?rec:oth).push(o); });
@@ -30636,7 +30921,7 @@ function renderPlanner(){
 function planUpdateAddState(){
   var t=document.getElementById('plEvTime'); var on=!!(t&&t.value);
   var bs=document.querySelectorAll('.pl-evbtn'); for(var k=0;k<bs.length;k++){ bs[k].style.opacity=on?'1':'0.55'; bs[k].title=on?'':'行事は時刻を選んでから'; }
-  var ps=document.getElementById('plSearch'); if(ps){ ps.style.opacity='1'; ps.placeholder='氏名・住所・地名で検索（スペース区切りで複数）'; }
+  var ps=document.getElementById('plSearch'); if(ps){ ps.style.opacity='1'; ps.placeholder='氏名・住所・地名で検索（スペースで絞り込み）'; }
 }
 function planEntryTags(en){
   if(en.cardId){ var s=''; var w=planAreaOf(en);
@@ -30839,7 +31124,8 @@ function planOpenShotgunPick(){
   } else {
     inner+='<div style="font-size:11px;color:#718096;line-height:1.6;margin-bottom:8px">☑のメンバーを中心から順に、時間なしの予定として一括追加します（1日'+SG_PLAN_BLOCK_MAX+'箇所まで）。<br>本日の空き：時間未定 '+freeU+'／'+PLAN_UNTIMED_MAX+'件・ショットガン '+freeB+'／'+SG_PLAN_BLOCK_MAX+'箇所</div>';
     inner+=groups.map(function(g){
-      var rows=(g.validMemberIds||[]).map(function(id){
+      var ids=(g.validMemberIds||[]).filter(function(id){ return !(typeof zVisitStop==='function'&&zVisitStop((typeof _cardById==='function')?_cardById(id):null)); }); // 訪問を止めた方は出さない（組そのものは変えない）
+      var rows=ids.map(function(id){
         var c=(typeof _cardById==='function')?_cardById(id):null; if(!c) return '';
         var isAnchor=(id===g.effectiveAnchorId);
         var already=!!inPlan[id];
@@ -30852,7 +31138,7 @@ function planOpenShotgunPick(){
           +'</label>';
       }).join('');
       return '<div style="border:1px solid #e2e8f0;border-radius:9px;padding:9px 11px;margin-bottom:8px">'
-        +'<div style="font-size:13px;font-weight:800;color:#2c5282;margin-bottom:5px">🎯 '+e(g.name)+' <span style="font-size:10px;font-weight:400;color:#a0aec0">'+ (g.validMemberIds||[]).length +'名</span></div>'
+        +'<div style="font-size:13px;font-weight:800;color:#2c5282;margin-bottom:5px">🎯 '+e(g.name)+' <span style="font-size:10px;font-weight:400;color:#a0aec0">'+ ids.length +'名</span></div>'
         +(rows?('<div style="margin-bottom:7px">'+rows+'</div>'
           +'<button type="button" onclick="planSgPickApply(\''+g.gid+'\')" style="width:100%;background:#faf089;color:#744210;border:1px solid #f6e05e;border-radius:7px;padding:7px 8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">🎯 選択したメンバーを予定に追加</button>')
           :'<span style="font-size:11px;color:#a0aec0">有効なメンバーがいません</span>')
@@ -31054,13 +31340,10 @@ function planAddCard(id){
 function planSearch(q){
   var box=document.getElementById('plSearchResults'); if(!box)return; q=(q||'').trim();
   if(!q){ box.innerHTML=''; return; }
-  // 一覧検索と同じマッチング：氏名・住所・計画地住所・担当・支店・課／スペース区切りで複数キーワード
-  var keywords=q.split(/[\s　]+/).filter(Boolean);
-  var hits=cards.filter(function(c){
-    if(_plan.entries.some(function(en){return en.cardId===c.id;})) return false;
-    var haystack=[c.name,c.address,c.plan_address,c.manager,c.branch,c.section].filter(Boolean).join(' ');
-    return keywords.some(function(kw){ return haystack.indexOf(kw)>=0; });
-  }).slice(0,10);
+  // 一覧検索と同じ決まり（search_words.js）：氏名・住所・計画地住所／空白で区切った語の全部に当たる方だけ
+  var hits=zSearchFilter(cards.filter(function(c){
+    return !_plan.entries.some(function(en){return en.cardId===c.id;});
+  }), q, function(c){ return [c.name,c.address,c.plan_address].filter(Boolean).join(' '); }).slice(0,10);
   if(!hits.length){ box.innerHTML='<span style="font-size:12px;color:#a0aec0">該当なし（既に追加済みの可能性）</span>'; return; }
   box.innerHTML=hits.map(function(c){
     var ad=planAddrTail(c);
@@ -31351,15 +31634,16 @@ function _sortiePriPool(){
     var fill=cards.filter(function(c){return !pids0[c.id]&&calcPaceOverrate(c)>=1&&fresh(c);}).sort(byUrg).slice(0,9-pri.length);
     pri=pri.concat(fill);
   }
-  if(!pri.length) pri=cards.filter(function(c){return +(c.stage||0)>=3&&fresh(c);}).sort(byScore).slice(0,9);
-  if(!pri.length) pri=cards.filter(fresh).sort(byScore).slice(0,9);
+  if(!pri.length) pri=cards.filter(function(c){return +(c.stage||0)>=3&&fresh(c)&&!(typeof zVisitStop==='function'&&zVisitStop(c));}).sort(byScore).slice(0,9);
+  if(!pri.length) pri=cards.filter(fresh).filter(function(c){return !(typeof zVisitStop==='function'&&zVisitStop(c));}).sort(byScore).slice(0,9);
   return pri;
 }
 /* 第172弾: 表示上限(.slice(0,9))を撤廃し、全件ソート済み配列を返す。ページwindow表示は
- * _sortiePaintPicker側で行う。緊急度式(u)・除外条件は無変更。 */
+ * _sortiePaintPicker側で行う。緊急度式(u)・除外条件は無変更。
+ * [SUPERSEDED visit-stop 2026-12-29] 除外条件に、訪問を止めた方（zVisitStop）を足した。緊急度式(u)は無変更のまま。 */
 function _sortieRevPool(){
   var pri=_sortiePriPool(); var pids={}; pri.forEach(function(c){pids[c.id]=1;});
-  return cards.filter(function(c){return !pids[c.id];}).map(function(c){
+  return cards.filter(function(c){return !pids[c.id]&&!(typeof zVisitStop==='function'&&zVisitStop(c));}).map(function(c){
     var u=(calcPaceOverrate(c)>1?1000:0)+(_dTrigSoon(c)?800:0)+Math.min(+lastContactDays(c)||0,365)+(100-((basicInputStat(c)||{}).pct||0))*0.5;
     return {c:c,u:u};
   }).sort(function(a,b){return b.u-a.u;}).map(function(o){return o.c;});
@@ -31388,7 +31672,7 @@ function _sortieHearingMissingCount(c){
 function _sortieHearingPool(){
   return cards.filter(function(c){
     var st=+(c.stage||0);
-    return st>=2 && st<=3 && c.pursuit_judge!=='X' && _sortieHearingMissingCount(c)>=SORTIE_HEARING_MISSING_THRESHOLD;
+    return st>=2 && st<=3 && c.pursuit_judge!=='X' && !(typeof zVisitStop==='function'&&zVisitStop(c)) && _sortieHearingMissingCount(c)>=SORTIE_HEARING_MISSING_THRESHOLD;
   }).sort(function(a,b){
     var ma=_sortieHearingMissingCount(a), mb=_sortieHearingMissingCount(b);
     if(mb!==ma) return mb-ma; // 1) 情報不足が多い順
@@ -31408,6 +31692,7 @@ function _sortieAreaCities(){
   var foldMap = buildTownFoldMap();
   var seen={}, full=[], bare=[];
   cards.forEach(function(c){
+    if(typeof zVisitStop==='function'&&zVisitStop(c)) return; // 訪問を止めた方だけの町は一覧に出さない（選ぶと候補が0人になるため）
     var key=_sortieEffectiveAreaKey(c,foldMap); if(!key||seen[key]) return; seen[key]=1;
     var p=extractAddressParts(c);
     (p.cityKey?full:bare).push(key);
@@ -31418,7 +31703,7 @@ function _sortieAreaCities(){
 }
 function _sortieAreaPool(city){
   var foldMap = buildTownFoldMap();
-  return cards.filter(function(c){ return _sortieEffectiveAreaKey(c,foldMap)===city; }).sort(function(a,b){ return calcScore(b)-calcScore(a); });
+  return cards.filter(function(c){ return _sortieEffectiveAreaKey(c,foldMap)===city&&!(typeof zVisitStop==='function'&&zVisitStop(c)); }).sort(function(a,b){ return calcScore(b)-calcScore(a); });
 }
 
 /* ---- 6コマンド定義（人数チップ含む。ショットガン2系統はchips:null＝チップなし即橋渡し＝修正A） ---- */
@@ -32770,6 +33055,7 @@ function qaTkKey(k){
     if(qaTkBufV){
       var el=document.getElementById(qaTkTarget);
       if(el){ el.value=(el.value||'')+qaTkBufV; toast('番地を追加しました'); }
+      if(typeof zChibanCheck==='function') zChibanCheck(qaTkTarget);
     }
     qaTenkeyClose(); return;
   }
@@ -32891,6 +33177,252 @@ function _qaApplyCamReturn(d){
 window.addEventListener('load',function(){
   try{ var raw=localStorage.getItem('aibis_qa_return'); if(raw){ localStorage.removeItem('aibis_qa_return'); var d=JSON.parse(raw); if(d) setTimeout(function(){ _qaApplyCamReturn(d); },300); } }catch(_e){}
 });
+// 自動で作った表。手で直さない（作る台本: family/tools/jukyo-count/make-towns.js）
+// 出典: 「全国 町字マスター」（デジタル庁 アドレス・ベース・レジストリ）
+//   https://data.address-br.digital.go.jp/mt_town/mt_town_all.csv.zip
+//   利用条件: https://www.digital.go.jp/policies/base_registry_address_tos （公共データ利用規約（第1.0版））
+//   更新日 2026-12-24（UTC） sha256 8e851fd4965d0da911323d74da6175b5a221e060fbabb38fa3c1207d34e234f9
+// 出典: 「電子国土基本図（地名情報）住居表示住所」（国土地理院） https://saigai.gsi.go.jp/jusho/download/pref/13.html （点の無い町を外すのに使用）
+// 上の2つを加工して作成。国が作った表ではない。
+// 町の数（かっこは丁目の数。丁目の無い町は1）: 台東区34(108) 墨田区26(104) 江東区45(153) 足立区82(259) 葛飾区29(154) 江戸川区40(172)
+// 形: 区: { 町: [最大の丁目, [入れてよい丁目], 印] }。[0,[]] は丁目の無い町。最大の丁目は対象外の丁目も含む
+// 印 A=同じ町に対象外の丁目がある（丁目を省いた書き方では黙る） B=1都3県のほかの市区町村に同じ名の町がある（区を省いた書き方では黙る）
+// この表に無い町・丁目では黙る
+const CHIBAN_TOWNS = {
+'台東区':{
+'下谷':[3,[1,2,3],'B'],'柳橋':[2,[1,2],'B'],'蔵前':[4,[1,2,3,4]],'浅草橋':[5,[1,2,3,4,5]],'三筋':[2,[1,2]],
+'鳥越':[2,[1,2],'B'],'台東':[4,[1,2,3,4]],'上野':[7,[1,2,3,4,5,6,7],'B'],'秋葉原':[0,[]],'駒形':[2,[1,2],'B'],
+'寿':[4,[1,2,3,4],'B'],'浅草':[7,[1,2,3,4,5,6,7]],'西浅草':[3,[1,2,3]],'元浅草':[4,[1,2,3,4]],'松が谷':[4,[1,2,3,4],'B'],
+'雷門':[2,[1,2]],'東上野':[6,[1,2,3,4,5,6]],'小島':[2,[1,2],'B'],'池之端':[4,[1,2,3,4]],'今戸':[2,[1,2]],'花川戸':[2,[1,2]],
+'東浅草':[2,[1,2]],'千束':[4,[1,2,3,4]],'橋場':[2,[1,2]],'入谷':[2,[1,2],'B'],'竜泉':[3,[1,2,3]],'北上野':[2,[1,2]],
+'根岸':[5,[1,2,3,4,5],'B'],'上野桜木':[2,[1,2]],'谷中':[7,[1,2,3,4,5,6,7],'B'],'上野公園':[0,[]],'清川':[2,[1,2],'B'],
+'日本堤':[2,[1,2]],'三ノ輪':[2,[1,2]],
+},
+'墨田区':{
+'緑':[4,[1,2,3,4],'B'],'石原':[4,[1,2,3,4],'B'],'向島':[5,[1,2,3,4,5]],'八広':[6,[1,2,3,4,5,6]],
+'立花':[6,[1,2,3,4,5,6]],'亀沢':[4,[1,2,3,4],'B'],'菊川':[3,[1,2,3]],'立川':[4,[1,2,3,4]],'千歳':[3,[1,2,3]],
+'太平':[4,[1,2,3,4]],'横川':[5,[1,2,3,4,5]],'江東橋':[5,[1,2,3,4,5]],'錦糸':[4,[1,2,3,4]],'本所':[4,[1,2,3,4]],
+'東駒形':[4,[1,2,3,4]],'吾妻橋':[3,[1,2,3]],'横網':[2,[1,2]],'両国':[4,[1,2,3,4]],'文花':[3,[1,2,3]],'京島':[3,[1,2,3]],
+'業平':[5,[1,2,3,4,5]],'押上':[3,[1,2,3]],'東墨田':[3,[1,2,3]],'東向島':[6,[1,2,3,4,5,6]],'堤通':[2,[1,2]],
+'墨田':[5,[1,2,3,4,5],'B'],
+},
+'江東区':{
+'有明':[4,[1,2,3,4]],'若洲':[3,[1,2],'A'],'青海':[4,[1,2,3,4]],'南砂':[7,[1,2,3,4,5,6,7]],'富岡':[2,[1,2],'B'],
+'牡丹':[3,[1,2,3]],'東砂':[8,[1,2,3,4,5,6,7,8]],'東陽':[7,[1,2,3,4,5,6,7]],'木場':[6,[1,2,3,4,5,6]],'越中島':[3,[1,2,3]],
+'古石場':[3,[1,2,3]],'新木場':[4,[1,2,3,4]],'豊洲':[6,[1,2,3,4,5,6]],'辰巳':[3,[1,2,3]],'東雲':[2,[1,2]],'枝川':[3,[1,2,3]],
+'新砂':[3,[1,2,3]],'潮見':[2,[1,2],'B'],'塩浜':[2,[1,2],'B'],'平野':[4,[1,2,3,4],'B'],'永代':[2,[1,2]],'深川':[2,[1,2]],
+'北砂':[7,[1,2,3,4,5,6,7]],'海辺':[0,[]],'千石':[3,[1,2,3],'B'],'千田':[0,[],'B'],'石島':[0,[]],'三好':[4,[1,2,3,4]],
+'扇橋':[3,[1,2,3]],'高橋':[0,[]],'冬木':[0,[]],'門前仲町':[2,[1,2]],'福住':[2,[1,2]],'常盤':[2,[1,2],'B'],
+'清澄':[3,[1,2,3],'B'],'佐賀':[2,[1,2]],'大島':[9,[1,2,3,4,5,6,7,8,9],'B'],'亀戸':[9,[1,2,3,4,5,6,7,8,9]],
+'毛利':[2,[1,2]],'森下':[5,[1,2,3,4,5]],'猿江':[2,[1],'A'],'白河':[4,[1,2,3,4]],'新大橋':[3,[1,2,3]],'住吉':[2,[1,2],'B'],
+'海の森':[3,[1,2,3]],
+},
+'足立区':{
+'千住緑町':[3,[1,2,3]],'千住河原町':[0,[]],'千住':[5,[1,4,5],'A'],'千住桜木':[2,[1,2]],'千住旭町':[0,[]],'日ノ出町':[0,[],'B'],
+'千住柳町':[0,[]],'千住寿町':[0,[]],'千住元町':[0,[]],'鹿浜':[8,[1,2,3,4,5,6,7,8]],'新田':[3,[1,2,3],'B'],'柳原':[2,[1,2],'B'],
+'千住仲町':[0,[]],'千住関屋町':[0,[]],'千住曙町':[0,[]],'千住東':[2,[1,2]],'千住宮元町':[0,[]],'千住中居町':[0,[]],'千住龍田町':[0,[]],
+'西竹の塚':[2,[1,2]],'大谷田':[5,[1,2,3,4,5]],'伊興本町':[2,[1,2]],'江北':[7,[1,2,3,4,5,6,7]],'中川':[5,[1,2,3,4,5],'B'],
+'谷中':[5,[1,2,3,4,5],'B'],'東和':[5,[1,2,3,4,5]],'綾瀬':[7,[1,2,3,4,5,6,7],'B'],'東綾瀬':[3,[1,2,3]],'加平':[3,[1,2,3]],
+'西綾瀬':[4,[1,2,3,4]],'青井':[6,[1,2,3,4,5,6]],'千住大川町':[0,[]],'弘道':[2,[1,2]],'西加平':[2,[1,2]],'足立':[4,[1,2,3,4]],
+'梅田':[8,[1,2,3,4,5,6,7,8],'B'],'中央本町':[5,[1,2,3,4,5]],'梅島':[3,[1,2,3]],'関原':[3,[1,2,3],'B'],
+'西新井栄町':[3,[1,2,3]],'本木東町':[0,[]],'本木北町':[0,[]],'興野':[2,[1,2]],'本木':[2,[1,2]],'西新井本町':[5,[1,2,3,4,5]],
+'本木西町':[0,[]],'扇':[3,[1,2,3]],'小台':[2,[1,2],'B'],'本木南町':[0,[]],'宮城':[2,[1,2],'B'],'堀之内':[2,[1,2],'B'],
+'佐野':[2,[1,2],'B'],'六木':[4,[1,2,3,4]],'辰沼':[2,[1,2]],'一ツ家':[4,[1,2,3,4]],'六町':[4,[1,2,3,4]],'神明南':[2,[1,2]],
+'北加平町':[0,[]],'神明':[3,[1,2,3],'B'],'南花畑':[5,[1,2,3,4,5]],'平野':[3,[1,2,3],'B'],'保塚町':[0,[]],
+'島根':[4,[1,2,3,4],'B'],'六月':[3,[1,2,3]],'東六月町':[0,[]],'竹の塚':[7,[1,2,3,4,5,6,7]],'保木間':[5,[1,2,3,4,5]],
+'栗原':[4,[1,2,3,4],'B'],'西新井':[7,[1,2,3,4,5,6,7],'B'],'伊興':[5,[1,2,3,4,5]],'谷在家':[3,[1,2,3]],'椿':[2,[1,2],'B'],
+'皿沼':[3,[1,2,3],'B'],'西伊興':[4,[1,2,3,4]],'加賀':[2,[1,2],'B'],'花畑':[8,[1,2,3,4,5,6,7,8]],'東保木間':[2,[1,2]],
+'西保木間':[4,[1,2,3,4]],'東伊興':[4,[1,2,3,4]],'古千谷本町':[4,[1,2,3,4]],'舎人':[6,[1,2,3,4,5,6]],
+'入谷':[9,[1,2,3,4,5,7,8,9],'AB'],
+},
+'葛飾区':{
+'柴又':[7,[1,2,3,4,5,6,7]],'細田':[5,[1,2,3,4,5]],'奥戸':[9,[1,2,3,4,5,6,7,8,9]],'高砂':[8,[1,2,3,4,5,6,7,8],'B'],
+'金町':[6,[1,2,3,4,5,6]],'水元公園':[0,[]],'東金町':[8,[1,2,3,4,5,6,7,8]],'小菅':[4,[1,2,3,4],'B'],
+'青戸':[8,[1,2,3,4,5,6,7,8]],'東堀切':[3,[1,2,3]],'東水元':[6,[1,2,3,4,5,6]],'白鳥':[4,[1,2,3,4],'B'],
+'お花茶屋':[3,[1,2,3]],'堀切':[8,[1,2,3,4,5,6,7,8],'B'],'鎌倉':[4,[1,2,3,4],'B'],'東新小岩':[8,[1,2,3,4,5,6,7,8]],
+'四つ木':[5,[1,2,3,4,5]],'新小岩':[4,[1,2,3,4]],'西新小岩':[5,[1,2,3,4,5]],'東四つ木':[4,[1,2,3,4]],
+'立石':[8,[1,2,3,4,5,6,7,8],'B'],'東立石':[4,[1,2,3,4]],'宝町':[2,[1,2],'B'],'南水元':[4,[1,2,3,4]],'西亀有':[4,[1,2,3,4]],
+'新宿':[6,[1,2,3,4,5,6],'B'],'亀有':[5,[1,2,3,4,5]],'水元':[5,[1,2,3,4,5]],'西水元':[6,[1,2,3,4,5,6]],
+},
+'江戸川区':{
+'瑞江':[4,[1,2,3,4]],'東瑞江':[3,[1,3],'A'],'篠崎町':[8,[3,4,5,6,7,8],'A'],'臨海町':[6,[2],'A'],
+'中葛西':[8,[1,2,3,4,5,6,7,8]],'南葛西':[7,[1,2,3,4,5,6,7]],'東葛西':[9,[1,2,3,4,5,6,7,8,9]],'中央':[4,[1,2,3,4],'B'],
+'本一色':[3,[1,2,3]],'上一色':[3,[1,2,3]],'北葛西':[5,[1,2,3,4,5]],'西葛西':[8,[1,2,3,4,5,6,7,8]],'春江町':[5,[1,2,3],'A'],
+'西一之江':[4,[1,2,3,4]],'船堀':[7,[1,2,3,4,5,6,7]],'松江':[7,[1,2,3,4,5,6,7],'B'],'清新町':[2,[1,2]],
+'南篠崎町':[5,[1,2,3,4,5]],'西篠崎':[2,[1,2]],'一之江':[8,[1,2,3,4,5,6,7,8]],'鹿骨':[6,[1,2,3,4,5,6]],'東篠崎':[2,[1,2]],
+'下篠崎町':[0,[]],'東松本':[2,[1,2]],'上篠崎':[4,[1,2,3,4]],'新堀':[2,[1,2],'B'],'大杉':[5,[1,2,3,4,5],'B'],'谷河内':[2,[1,2]],
+'東小岩':[6,[1,2,3,4,5,6]],'北篠崎':[2,[1,2],'B'],'南小岩':[8,[1,2,3,4,5,6,7,8]],'松本':[2,[1,2],'B'],'興宮町':[0,[]],
+'北小岩':[8,[1,2,3,4,5,6,7,8]],'西小岩':[5,[1,2,3,4,5]],'東小松川':[4,[1,2,3,4]],'小松川':[4,[1,2],'AB'],
+'松島':[4,[1,2,3,4]],'平井':[7,[1,2,3,4,5,6,7],'B'],'西小松川町':[0,[]],
+},
+};
+
+// ===== 地番のお知らせ（住所の欄に地番らしい番号が入ったら、小さく知らせる） =====
+/* 対象は 自宅 f_addr・光速入力の自宅 qaAddr・家族 famAddr の3つだけ（計画地は地番で書くのが普通なので出さない）。
+ * 表は main/content/chiban_towns.js の CHIBAN_TOWNS（台東・墨田・江東・足立・葛飾・江戸川の、住居表示をしている町だけ）。
+ * 迷う書き方では黙る。住所を書き換えない・保存を止めない・端末に書かない・通信しない。 */
+var CHIBAN_NOTICE_MIN = 100; // 丁目の後の最初の番号がこの数以上なら知らせる（6区の街区符号は最大89）
+
+/* 住所を読み、丁目の後（丁目の無い町は町名の後）の最初の番号を {first:数} で返す。読めない・表に無い・迷うときは null。
+ * 印 A=同じ町に対象外の丁目がある（丁目が読めなければ黙る） B=ほかの市区町村に同じ名の町がある（区が無ければ黙る） */
+function zChibanRead(s){
+  // 「8丁目 123」は _mapsAddrNorm が空白から後ろを建物名として外すので、先に丁目の後ろの空白を取る
+  var a=_mapsAddrNorm(String(s==null?'':s).replace(/丁目[\s　]+/g,'丁目')).replace(/\s+/g,'');
+  var sp=_mapsSplitHead(a);
+  if(!sp.town || (sp.pref && sp.pref!=='東京都')) return null;
+  var has=function(o,k){ return Object.prototype.hasOwnProperty.call(o,k); };
+  var ent=null;
+  if(sp.muni){
+    if(!has(CHIBAN_TOWNS,sp.muni) || !has(CHIBAN_TOWNS[sp.muni],sp.town)) return null;
+    ent=CHIBAN_TOWNS[sp.muni][sp.town];
+  } else {
+    var hit=Object.keys(CHIBAN_TOWNS).filter(function(w){ return has(CHIBAN_TOWNS[w],sp.town); });
+    if(hit.length!==1) return null;
+    ent=CHIBAN_TOWNS[hit[0]][sp.town];
+    if(String(ent[2]||'').indexOf('B')>=0) return null;
+  }
+  var head=sp.pref+sp.muni+sp.town;
+  if(a.indexOf(head)!==0) return null;
+  var rest=a.slice(head.length), max=ent[0], chome=0;
+  var m=rest.match(/^([一二三四五六七八九十]+|\d+)丁目[-の]?/);
+  if(m) chome=_mapsKanjiNum(m[1]);
+  else if(max && (m=rest.match(/^(\d+)[-の](?=\d)/)) && +m[1]<=max) chome=+m[1];
+  else m=null;
+  if(m){
+    if(ent[1].indexOf(chome)<0) return null;
+    rest=rest.slice(m[0].length);
+  } else if(String(ent[2]||'').indexOf('A')>=0) return null;
+  var n=rest.match(/^(\d+)(号?)/);
+  if(!n || n[2]) return null; // 「101号室」などは部屋の番号
+  return {first:parseInt(n[1],10)};
+}
+/* 知らせる住所なら zChibanRead の結果、違えば null。 */
+function _zChibanHit(s){
+  var r=zChibanRead(s);
+  return (r && r.first>=CHIBAN_NOTICE_MIN) ? r : null;
+}
+
+/* ----- 画面の部分 -----
+ * 欄を離れたとき（change）に確かめ、少し待ってから欄のすぐ下に出す。押している間は出さない（保存のボタンが動いて押し損ねるのを防ぐ）。
+ * 覚えるのは画面の中の変数だけ。 */
+var CHIBAN_FIELDS=['f_addr','qaAddr','famAddr'];
+var CHIBAN_WAIT_MS=350, CHIBAN_WATCH_MS=300, CHIBAN_OFF_MS=400, CHIBAN_MIC_MS=800;
+var _zChibanOk={};       // 「はい」を押した文字
+var _zChibanWait=null;   // 出すのを待っている物 {id, text, card, fam}
+var _zChibanShown={};    // 出ている物（欄ごとに1つ。上に加えて box）
+var _zChibanDown=false, _zChibanTimer=null, _zChibanWatch=null, _zChibanMicTimer=null;
+
+/* card は作った時から変わらないカードの id（curId は新規カードの最初の保存で null から変わるので使わない）。
+ * fam は家族の欄だけ。seen は自宅の欄だけ、タブで隠れていてもカードの画面が開いていれば true（戻ったときにお知らせがあるように）。 */
+function _zChibanNow(id){
+  var el=document.getElementById(id);
+  var view=id==='f_addr' ? document.getElementById('editView') : el;
+  return {id:id, text:el?String(el.value||''):'', card:cur?cur.id:null, fam:id==='famAddr'?famEditIdx:-1, seen:!!(view && view.getClientRects().length)};
+}
+function _zChibanSame(w){
+  var n=_zChibanNow(w.id);
+  return n.seen && n.text===w.text && n.card===w.card && n.fam===w.fam;
+}
+/* 欄の文字を確かめ、地番らしければ出すのを待つ。計画地など3つ以外の欄では何もしない。 */
+function zChibanCheck(id){
+  if(CHIBAN_FIELDS.indexOf(id)<0) return;
+  var n=_zChibanNow(id);
+  if(!_zChibanHit(n.text) || Object.prototype.hasOwnProperty.call(_zChibanOk,n.text)){
+    if(_zChibanWait && _zChibanWait.id===id) _zChibanWait=null;
+    return;
+  }
+  // 同じ文字でもう出ている（テンキーで足した後、ボタンを押して欄を離れたときの change など）なら、聞き直さない
+  if(_zChibanShown[id] && _zChibanSame(_zChibanShown[id])) return;
+  _zChibanWait=n;
+  _zChibanArm();
+}
+function _zChibanArm(){
+  clearTimeout(_zChibanTimer);
+  _zChibanTimer=setTimeout(function(){
+    if(!_zChibanWait || _zChibanDown) return; // 押している間は待つ（離したときに待ち直す）
+    var w=_zChibanWait; _zChibanWait=null;
+    if(_zChibanSame(w)) _zChibanShow(w);
+  }, CHIBAN_WAIT_MS);
+}
+/* fn で高さが変わっても、下の欄で打っている人の欄が動かないように、ずれた分だけスクロールを足す。 */
+function _zChibanHold(anchor, fn){
+  var ae=document.activeElement;
+  var below=!!(ae && ae!==document.body && (anchor.compareDocumentPosition(ae) & Node.DOCUMENT_POSITION_FOLLOWING) && !anchor.contains(ae));
+  var before=below?ae.getBoundingClientRect().top:0;
+  fn();
+  if(!below || !ae.isConnected) return;
+  var d=ae.getBoundingClientRect().top-before;
+  if(!d) return;
+  var sc=ae.parentElement;
+  while(sc && !(sc.scrollHeight>sc.clientHeight && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc=sc.parentElement;
+  (sc || document.scrollingElement).scrollTop+=d;
+}
+function _zChibanHide(id){
+  var s=_zChibanShown[id];
+  if(!s) return;
+  delete _zChibanShown[id];
+  if(!Object.keys(_zChibanShown).length){ clearInterval(_zChibanWatch); _zChibanWatch=null; }
+  if(s.box.parentNode) _zChibanHold(s.box, function(){ s.box.parentNode.removeChild(s.box); });
+}
+function _zChibanShow(w){
+  _zChibanHide(w.id);
+  var el=document.getElementById(w.id);
+  var row=w.id==='f_addr' ? el.closest('.addr-row') : (w.id==='qaAddr' ? el.closest('.hand-row') : el.parentElement);
+  if(!row) return;
+  var box=document.createElement('div');
+  box.id='zChibanNotice_'+w.id; box.className='no-print'; box.setAttribute('role','status');
+  box.style.cssText='box-sizing:border-box;width:100%;margin:6px 0 10px;padding:8px 10px;border:1px solid var(--za-amber-line);border-radius:8px;background:var(--za-amber-soft);color:var(--za-amber-ink);white-space:normal;overflow-wrap:anywhere';
+  var big=document.createElement('div');
+  big.style.cssText='font-size:14px;font-weight:700;line-height:1.5'; big.textContent='住居表示ですか？';
+  var btns=document.createElement('div');
+  btns.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:6px';
+  var mk=function(name, label, aria, fn){
+    var b=document.createElement('button');
+    b.type='button'; b.setAttribute('data-chiban',name); b.setAttribute('aria-label',aria); b.textContent=label;
+    b.style.cssText='flex:1 1 110px;min-width:0;min-height:40px;box-sizing:border-box;padding:6px 8px;border:1px solid var(--za-amber-line);border-radius:8px;background:var(--za-amber-paper);color:var(--za-amber-ink);font-size:13px;font-weight:700;font-family:inherit;white-space:normal;cursor:pointer';
+    b.addEventListener('click',fn); btns.appendChild(b);
+    return b;
+  };
+  var keep=mk('keep','はい','はい、住居表示です',function(){
+    _zChibanOk[w.text]=true;
+    // 二度押しの2回目が下の計画地の📍に当たらないよう、押せない形のまま少し残してから消す（ほかの欄に同じ文字で出ている物も消す）
+    keep.disabled=true; redo.disabled=true;
+    setTimeout(function(){ Object.keys(_zChibanShown).forEach(function(k){ if(_zChibanShown[k].text===w.text) _zChibanHide(k); }); }, CHIBAN_OFF_MS);
+  });
+  var redo=mk('redo','いいえ','いいえ、入力し直します',function(){ _zChibanSelect(el); });
+  box.appendChild(big); box.appendChild(btns);
+  _zChibanHold(row, function(){ row.parentNode.insertBefore(box, row.nextSibling); });
+  _zChibanShown[w.id]={id:w.id, text:w.text, card:w.card, fam:w.fam, box:box};
+  if(!_zChibanWatch) _zChibanWatch=setInterval(function(){ Object.keys(_zChibanShown).forEach(function(k){ if(!_zChibanSame(_zChibanShown[k])) _zChibanHide(k); }); }, CHIBAN_WATCH_MS);
+}
+/* 文字は消さず、知らせた番号の数字だけを選ぶ。どの数字か決められなければ欄へ移るだけ。 */
+function _zChibanSelect(el){
+  var v=String(el.value||''), r=_zChibanHit(v), re=/[0-9０-９]+/g, m;
+  el.focus();
+  if(!r) return;
+  while((m=re.exec(v))){
+    var end=m.index+m[0].length;
+    var n=parseInt(m[0].replace(/[０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); }),10);
+    var up=(n===r.first) ? zChibanRead(v.slice(0,end)) : null; // 郵便番号などの同じ数字を選ばないよう、そこまで読んで同じ番号になる所だけ
+    if(up && up.first===r.first){ el.setSelectionRange(m.index,end); return; }
+  }
+}
+document.addEventListener('change',function(ev){ if(ev.target) zChibanCheck(ev.target.id); });
+/* 音声入力は input だけが届く。欄にいないときの input は、録音が終わって少ししてから確かめる。 */
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(!t || CHIBAN_FIELDS.indexOf(t.id)<0 || document.activeElement===t) return;
+  var later=function(){
+    clearTimeout(_zChibanMicTimer);
+    _zChibanMicTimer=setTimeout(function(){ if(micActive) later(); else zChibanCheck(t.id); }, CHIBAN_MIC_MS);
+  };
+  later();
+});
+document.addEventListener('pointerdown',function(){ _zChibanDown=true; },true);
+['pointerup','pointercancel'].forEach(function(k){
+  document.addEventListener(k,function(){ _zChibanDown=false; if(_zChibanWait) _zChibanArm(); },true);
+});
+
 window.newCard=newCard; window.openCard=openCard; window.saveCard=saveCard; window.saveAll=saveAll;
 window.delCard=delCard; window.doDelCard=doDelCard; window.switchTab=switchTab;
 window.clearAllCards=clearAllCards; window.clearAllCards2=clearAllCards2; window.doClearAllCards=doClearAllCards;
@@ -38227,7 +38759,7 @@ function doListPrint(mode){
   var html='<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><style>'+css+'</style></head><body>';
 
   if(mode==='top10'){
-    var top=sorted.slice(0,10);
+    var top=sorted.filter(function(c){return !(typeof zVisitStop==='function'&&zVisitStop(c));}).slice(0,10); // 訪問を止めた方は「優先」に載せない（全件リストには残る）
     html+=makeHdr('⭐ 優先10客リスト','今週訪問すべき優先案件');
     html+='<table class="t10"><thead><tr>'
       +'<th style="width:20px">順</th>'
@@ -38281,7 +38813,7 @@ function doListPrint(mode){
     html+='</tbody></table>';
 
   } else if(mode==='top50'){
-    var top50=sorted.slice(0,40);
+    var top50=sorted.filter(function(c){return !(typeof zVisitStop==='function'&&zVisitStop(c));}).slice(0,40);
     var p1=top50.slice(0,20), p2=top50.slice(20);
     function make50rows(rows,offset){
       var r='';
@@ -38315,7 +38847,7 @@ function doListPrint(mode){
     }
 
   } else if(mode==='tel'){
-    var telCards=sorted.filter(function(c){return c.tel&&c.tel.trim();});
+    var telCards=sorted.filter(function(c){return c.tel&&c.tel.trim();}).filter(function(c){return c.pursuit_judge==='E'||!(typeof zVisitStop==='function'&&zVisitStop(c));}); // 打ち切りだけ外す（訪問不要の方への電話は残す）
     var telN=telCards.length;
     var telH='11.5';
     html+=makeHdr('📞 テレコールリスト','電話番号登録済みのお客様');
@@ -39565,6 +40097,7 @@ document.addEventListener('DOMContentLoaded', function(){ init(); });
             <button onclick="closeCardMenu();undoCardEdit()" title="開いた時点の状態に戻します">⏪ 1つ前に戻す<span class="za-mm-d">開いた時点の状態に戻します</span></button>
             <button id="kcvOpenBtn" onclick="closeCardMenu()" title="6項目の進み具合を見ます">📊 カード進捗<span class="za-mm-d">6項目の進み具合を見ます</span></button>
             <button onclick="closeCardMenu();openCustomerStory()" title="訪問や状態変化の流れを見ます">🧭 顧客ストーリー<span class="za-mm-d">訪問や状態変化の流れを見ます</span></button>
+            <button onclick="closeCardMenu();openPlanRequest()" title="カードの値で設計への依頼書を作ります">📐 プラン依頼書<span class="za-mm-d">カードの値で設計への依頼書を作ります</span></button>
             <div style="height:1px;background:#e2e8f0;margin:4px 0"></div>
             <div class="za-mm-h">設定と使い方</div>
             <button onclick="closeCardMenu();showSetup()" title="名前・所属・保存先などを設定します">⚙&#xFE0F; 初期設定<span class="za-mm-d">名前・所属・保存先などを設定します</span></button>
@@ -40028,8 +40561,8 @@ document.addEventListener('DOMContentLoaded', function(){ init(); });
       </div>
       <textarea id="f_content" rows="5" placeholder="When（いつ） Where（どこで） Who（誰が） What（何を） Why（なぜ） How（どうする）&#10;テスクロに対し、相手の反応を書く。"></textarea>
       <div class="no-print" style="margin-top:8px;padding:8px 10px;background:#f0fff4;border:1px solid #c6f6d5;border-radius:6px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:12px;font-weight:600;color:#276749">🎙 録音要約・メール等貼り付け</label><button type="button" onclick="clearStrategyField('f_content_rec')" style="background:none;border:none;color:#c53030;font-size:15px;padding:0 2px;cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1">🗑</button></div>
-        <textarea id="f_content_rec" rows="3" placeholder="録音要約・メールなどを貼り付け" style="font-size:13px;background:transparent;border-color:#c6f6d5"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0;font-size:12px;font-weight:600;color:#276749">🎙 お話の要約・メール等貼り付け</label><button type="button" onclick="clearStrategyField('f_content_rec')" style="background:none;border:none;color:#c53030;font-size:15px;padding:0 2px;cursor:pointer;font-family:inherit;flex-shrink:0;line-height:1">🗑</button></div>
+        <textarea id="f_content_rec" rows="3" placeholder="お話の要約・メールなどを貼り付け" style="font-size:13px;background:transparent;border-color:#c6f6d5"></textarea>
       </div>
       <button type="button" style="width:100%;margin-top:10px;padding:11px;font-size:14px;background:#553c9a;color:white;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-weight:600" onclick="switchTab('ta')">💭 戦略協議へ →</button>
     </div>
